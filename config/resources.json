@@ -3,8 +3,7 @@
     {
       "id": "prompts",
       "name": "Prompts",
-      "icon": "file-text",
-      "color": "#818cf8",
+      "icon": "message",
       "primary": true,
       "description": "LLM prompts for coding, system design, agentic AI, planning, and more",
       "categories": [
@@ -12,7 +11,6 @@
           "id": "coding",
           "name": "Coding",
           "icon": "code",
-          "color": "#818cf8",
           "items": [
             {
               "id": "code-review",
@@ -128,8 +126,7 @@
         {
           "id": "system-design",
           "name": "System Design",
-          "icon": "cpu",
-          "color": "#38bdf8",
+          "icon": "network",
           "items": [
             {
               "id": "system-design-interview",
@@ -205,8 +202,7 @@
         {
           "id": "agentic-ai",
           "name": "Agentic AI",
-          "icon": "zap",
-          "color": "#a78bfa",
+          "icon": "robot",
           "items": [
             {
               "id": "agent-system-prompt",
@@ -281,8 +277,7 @@
         {
           "id": "planning",
           "name": "Planning",
-          "icon": "file-text",
-          "color": "#fb923c",
+          "icon": "plan",
           "items": [
             {
               "id": "feature-planning",
@@ -344,8 +339,7 @@
         {
           "id": "writing",
           "name": "Writing",
-          "icon": "pen",
-          "color": "#34d399",
+          "icon": "write",
           "items": [
             {
               "id": "blog-post",
@@ -373,8 +367,7 @@
         {
           "id": "data",
           "name": "Data",
-          "icon": "cpu",
-          "color": "#f472b6",
+          "icon": "data",
           "items": [
             {
               "id": "data-analysis",
@@ -403,8 +396,7 @@
         {
           "id": "system",
           "name": "System Prompts",
-          "icon": "zap",
-          "color": "#fb923c",
+          "icon": "settings",
           "items": [
             {
               "id": "assistant-base",
@@ -455,8 +447,7 @@
         {
           "id": "ai-ops",
           "name": "AI Ops",
-          "icon": "search",
-          "color": "#a78bfa",
+          "icon": "experiment",
           "items": [
             {
               "id": "model-eval",
@@ -510,8 +501,7 @@
     {
       "id": "skills",
       "name": "Skills",
-      "icon": "zap",
-      "color": "#2dd4bf",
+      "icon": "toolkit",
       "primary": true,
       "description": "Reusable agent skills for Claude Code, Codex, and general AI workflows",
       "categories": [
@@ -519,7 +509,6 @@
           "id": "claude-code",
           "name": "Claude Code",
           "icon": "terminal",
-          "color": "#f97316",
           "items": [
             {
               "id": "claude-init",
@@ -583,7 +572,6 @@
           "id": "codex",
           "name": "Codex",
           "icon": "code",
-          "color": "#10b981",
           "items": [
             {
               "id": "codex-agent",
@@ -635,7 +623,6 @@
           "id": "coding",
           "name": "Coding",
           "icon": "code",
-          "color": "#818cf8",
           "items": [
             {
               "id": "test-writer",
@@ -665,7 +652,6 @@
           "id": "research",
           "name": "Research",
           "icon": "search",
-          "color": "#2dd4bf",
           "items": [
             {
               "id": "deep-research",
@@ -694,8 +680,7 @@
         {
           "id": "planning",
           "name": "Planning",
-          "icon": "cpu",
-          "color": "#fb923c",
+          "icon": "plan",
           "items": [
             {
               "id": "task-decompose",
@@ -724,8 +709,7 @@
         {
           "id": "tools",
           "name": "Tool Use",
-          "icon": "zap",
-          "color": "#f472b6",
+          "icon": "toolkit",
           "items": [
             {
               "id": "tool-selector",
@@ -757,7 +741,6 @@
       "id": "commands",
       "name": "Commands",
       "icon": "terminal",
-      "color": "#f97316",
       "primary": true,
       "description": "Reference for Claude Code and Codex commands, tips, and prompting techniques",
       "categories": [
@@ -765,7 +748,6 @@
           "id": "claude-code-commands",
           "name": "Claude Code",
           "icon": "terminal",
-          "color": "#f97316",
           "items": [
             {
               "id": "slash-commands",
@@ -925,8 +907,7 @@
         {
           "id": "codex-commands",
           "name": "Codex",
-          "icon": "code",
-          "color": "#10b981",
+          "icon": "command",
           "items": [
             {
               "id": "codex-cli",
@@ -1025,8 +1006,7 @@
         {
           "id": "techniques",
           "name": "Prompting Techniques",
-          "icon": "zap",
-          "color": "#a78bfa",
+          "icon": "brain",
           "items": [
             {
               "id": "chain-of-thought",
@@ -1092,15 +1072,13 @@
     {
       "id": "workflows",
       "name": "Workflows",
-      "icon": "cpu",
-      "color": "#f472b6",
+      "icon": "branch",
       "description": "End-to-end agentic workflows and automation pipelines",
       "categories": [
         {
           "id": "agentic",
           "name": "Agentic",
-          "icon": "zap",
-          "color": "#f472b6",
+          "icon": "robot",
           "items": [
             {
               "id": "research-report",
@@ -1140,8 +1118,7 @@
         {
           "id": "automation",
           "name": "Automation",
-          "icon": "code",
-          "color": "#a78bfa",
+          "icon": "lightning",
           "items": [
             {
               "id": "daily-digest",
@@ -1170,8 +1147,7 @@
         {
           "id": "devops",
           "name": "DevOps",
-          "icon": "cpu",
-          "color": "#34d399",
+          "icon": "branch",
           "items": [
             {
               "id": "ci-cd-pipeline",
@@ -1215,15 +1191,13 @@
     {
       "id": "evals",
       "name": "Evals",
-      "icon": "search",
-      "color": "#34d399",
+      "icon": "experiment",
       "description": "Evaluation frameworks for LLM outputs and agent behaviour",
       "categories": [
         {
           "id": "output",
           "name": "Output Quality",
-          "icon": "file-text",
-          "color": "#34d399",
+          "icon": "checklist",
           "items": [
             {
               "id": "hallucination-check",
@@ -1252,8 +1226,7 @@
         {
           "id": "agents",
           "name": "Agent Evals",
-          "icon": "cpu",
-          "color": "#818cf8",
+          "icon": "robot",
           "items": [
             {
               "id": "task-completion",
@@ -1282,8 +1255,7 @@
         {
           "id": "safety",
           "name": "Safety Evals",
-          "icon": "zap",
-          "color": "#f87171",
+          "icon": "shield",
           "items": [
             {
               "id": "prompt-injection",

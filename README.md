@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Promptuary AI Vault
 
-## Getting Started
+Prompts, skills, commands, workflows and evals for Claude Code, Codex and any LLM. Search, fill in the blanks, copy.
+Part of [Promptuary](https://promptuary.in), the unified hub for AI skills, knowledge, and dev tools.
 
-First, run the development server:
+Runs in your browser. Favourites, notes and filled-in variables are saved on your device; nothing is uploaded.
+
+## What it does
+
+- **Search everything** with ⌘K / Ctrl+K: titles, tags, categories and the full text of every entry.
+- **Browse and filter** each section by category and tag.
+- **Fill in the blanks:** `{{VARIABLES}}` in a prompt become fields; values are remembered per entry.
+- **Copy** as filled-in Markdown, as a `SKILL.md`, or as a Claude Code slash command; download `.md`; open in Claude or ChatGPT.
+- **Favourites and personal notes**, kept in this browser, with backup and restore in Settings → Storage.
+- Light, dark and high contrast themes, keyboard shortcuts (`?`), a link for every entry, works offline after the first visit.
+
+## Adding content
+
+1. Put the file in `resources/<section>/<category>/<id>.md` (or a `.json` reference page, see `lib/types.ts` → `ReferenceData`).
+2. Add an entry to `config/resources.json`: `id` (lowercase slug), `title`, `description`, `file`, `tags`, and optionally `added` (`YYYY-MM-DD`).
+3. Use `{{UPPER_SNAKE_CASE}}` for blanks the reader fills in.
+4. Run `npm test`. It validates the config, checks every file exists and every reference file parses. The build fails with the same messages.
+
+Category and section `icon` values come from `ICON_NAMES` in `lib/schema.ts`.
+
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev            # http://localhost:3000
+npm run check          # lint, types, unit tests (incl. content validation)
+npm run build          # static export to out/
+npm run test:browser   # Playwright in real Chrome + axe, against out/ (build first)
+npm run preview        # serve out/ on http://127.0.0.1:4320
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Stack: Next.js (App Router, static export), Tailwind v4 with the Promptuary tokens (`styles/`), IconPark icons via `icons.tsx`, Inter and JetBrains Mono self-hosted by `next/font`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Deploys to GitHub Pages from `main` after lint, tests, build and browser tests pass. Domain: `public/CNAME`.

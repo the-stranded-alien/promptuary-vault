@@ -1,0 +1,77 @@
+/** Shapes shared by the server loader and the client app. */
+
+export type ItemKind = "markdown" | "reference";
+
+export interface ItemMeta {
+  /** `section/category/item`: the stable key for favourites, notes and links. */
+  key: string;
+  id: string;
+  sectionId: string;
+  categoryId: string;
+  title: string;
+  description: string;
+  tags: string[];
+  /** Path under resources/<section>/. */
+  file: string;
+  kind: ItemKind;
+  /** `{{VARIABLE}}` names found in the content, in order of first use. */
+  vars: string[];
+  /** Approximate words in the content (for the "n min read" hint). */
+  words: number;
+  /** Date the entry was added (YYYY-MM-DD), when the config gives one. */
+  added?: string;
+}
+
+export interface CategoryMeta {
+  id: string;
+  name: string;
+  icon: string;
+  items: ItemMeta[];
+}
+
+export interface SectionMeta {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  primary: boolean;
+  categories: CategoryMeta[];
+}
+
+export interface VaultIndex {
+  sections: SectionMeta[];
+}
+
+/** One searchable record per item, served at /search-index.json. */
+export interface SearchDoc {
+  key: string;
+  text: string;
+}
+
+/* ── Reference pages (resources/commands/**.json with "type": "reference") ── */
+
+export interface CmdItem { cmd: string; desc: string; example?: string; badge?: string }
+export interface ShortcutItem { keys: string[]; action: string; note?: string }
+export interface TipItem { title: string; body: string; type?: "info" | "warning" | "good" | "bad" }
+export interface CardItem { title: string; subtitle?: string; body: string; badge?: string; badgeColor?: string }
+
+export type RefSection =
+  | { variant: "commands"; title: string; description?: string; items: CmdItem[] }
+  | { variant: "shortcuts"; title: string; description?: string; items: ShortcutItem[] }
+  | { variant: "code"; title: string; description?: string; language: string; code: string; note?: string }
+  | { variant: "table"; title: string; description?: string; columns: string[]; rows: string[][] }
+  | { variant: "tips"; title: string; description?: string; items: TipItem[] }
+  | { variant: "cards"; title: string; description?: string; items: CardItem[] }
+  | { variant: "text"; title?: string; content: string };
+
+export interface ReferenceData {
+  type: "reference";
+  intro?: string;
+  sections: RefSection[];
+}
+
+export interface ItemContent {
+  /** The raw file: Markdown, or the reference JSON rendered back to Markdown. */
+  markdown: string;
+  reference: ReferenceData | null;
+}
