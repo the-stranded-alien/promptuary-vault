@@ -1,0 +1,232 @@
+{
+  "type": "reference",
+  "intro": "Where each coding tool looks for your instructions, skills and commands. A path that starts with ~ is in your home folder and works in every project. The others belong to one project.",
+  "checked": "2026-12-24",
+  "sources": [
+    {
+      "title": "Claude Code: memory",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "title": "Claude Code: skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "title": "Codex: AGENTS.md",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    },
+    {
+      "title": "Codex: skills",
+      "url": "https://learn.chatgpt.com/docs/build-skills"
+    },
+    {
+      "title": "Codex: hooks",
+      "url": "https://learn.chatgpt.com/docs/hooks"
+    },
+    {
+      "title": "Kiro: steering",
+      "url": "https://kiro.dev/docs/steering"
+    },
+    {
+      "title": "Kiro: skills",
+      "url": "https://kiro.dev/docs/skills"
+    },
+    {
+      "title": "Kiro: hooks",
+      "url": "https://kiro.dev/docs/hooks"
+    },
+    {
+      "title": "Grok Build: rules",
+      "url": "https://docs.grok.com/build/agents-window/rules"
+    },
+    {
+      "title": "Grok Build: skills",
+      "url": "https://docs.grok.com/build/agents-window/skills"
+    },
+    {
+      "title": "Copilot: customisation",
+      "url": "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"
+    },
+    {
+      "title": "Antigravity: where it looks",
+      "url": "https://antigravity.google/docs/customization-discovery/"
+    }
+  ],
+  "related": [
+    "commands/compare/which-tool",
+    "commands/claude-code-commands/claude-md-reference",
+    "commands/codex-commands/agents-md",
+    "skills/tools/tool-selector"
+  ],
+  "sections": [
+    {
+      "variant": "table",
+      "plain": true,
+      "title": "Instructions",
+      "columns": [
+        "Tool",
+        "In a project",
+        "For you, everywhere"
+      ],
+      "rows": [
+        [
+          "Claude Code",
+          "CLAUDE.md",
+          "~/.claude/CLAUDE.md"
+        ],
+        [
+          "Codex",
+          "AGENTS.md",
+          "~/.codex/AGENTS.md"
+        ],
+        [
+          "Kiro",
+          ".kiro/steering/*.md",
+          "~/.kiro/steering/*.md"
+        ],
+        [
+          "Grok Build, editor",
+          ".cursor/rules/*.mdc",
+          "User rules, in Customize"
+        ],
+        [
+          "Grok Build, terminal",
+          "AGENTS.md",
+          "~/.grok/"
+        ],
+        [
+          "GitHub Copilot",
+          ".github/copilot-instructions.md",
+          "Personal instructions, on GitHub"
+        ],
+        [
+          "Antigravity",
+          "AGENTS.md or GEMINI.md",
+          "~/.gemini/GEMINI.md"
+        ]
+      ]
+    },
+    {
+      "variant": "table",
+      "plain": true,
+      "title": "Skills",
+      "description": "Each skill is a folder with a SKILL.md in it.",
+      "columns": [
+        "Tool",
+        "In a project",
+        "For you, everywhere"
+      ],
+      "rows": [
+        [
+          "Claude Code",
+          ".claude/skills/",
+          "~/.claude/skills/"
+        ],
+        [
+          "Codex",
+          ".agents/skills/",
+          "~/.agents/skills/"
+        ],
+        [
+          "Kiro",
+          ".kiro/skills/",
+          "~/.kiro/skills/"
+        ],
+        [
+          "Grok Build, editor",
+          ".agents/skills/ or .cursor/skills/",
+          "~/.agents/skills/"
+        ],
+        [
+          "Grok Build, terminal",
+          ".grok/skills/",
+          "~/.agents/skills/"
+        ],
+        [
+          "GitHub Copilot",
+          ".github/skills/ or .agents/skills/",
+          "~/.copilot/skills/ or ~/.agents/skills/"
+        ],
+        [
+          "Antigravity",
+          ".agents/skills/",
+          "~/.agents/skills/"
+        ]
+      ]
+    },
+    {
+      "variant": "table",
+      "plain": true,
+      "title": "Commands and hooks",
+      "description": "In all of these tools you can start a skill by its name, so write a skill for anything new.",
+      "columns": [
+        "Tool",
+        "Your own commands",
+        "Hooks"
+      ],
+      "rows": [
+        [
+          "Claude Code",
+          "A skill. .claude/commands/ still works",
+          ".claude/settings.json"
+        ],
+        [
+          "Codex",
+          "A skill, called with $name",
+          ".codex/hooks.json"
+        ],
+        [
+          "Kiro",
+          "A skill, or a steering file set to manual",
+          ".kiro/hooks/*.json"
+        ],
+        [
+          "Grok Build, editor",
+          "A skill",
+          ".cursor/hooks.json"
+        ],
+        [
+          "Grok Build, terminal",
+          "A skill",
+          ".grok/hooks/*.json"
+        ],
+        [
+          "GitHub Copilot",
+          "A skill. Prompt files end in February 2027",
+          ".github/hooks/*.json"
+        ],
+        [
+          "Antigravity",
+          "A skill",
+          ".agents/hooks.json"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "One set of files for several tools",
+      "items": [
+        {
+          "title": "Write AGENTS.md first",
+          "body": "Codex, Kiro, Grok Build, Copilot in the cloud and Antigravity read it. Claude Code can read it too.",
+          "type": "good"
+        },
+        {
+          "title": "Put shared skills in .agents/skills",
+          "body": "Codex, Copilot, Antigravity and the Grok Build editor look there. For Claude Code and Kiro, copy or link the folder.",
+          "type": "good"
+        },
+        {
+          "title": "Don't keep the same rule twice",
+          "body": "When two files disagree, you can't be sure which one wins.",
+          "type": "good"
+        },
+        {
+          "title": "Keep your master copies here",
+          "body": "Sync AI Vault to a folder, or export a skill as a ZIP and unpack it where the tool looks.",
+          "type": "good"
+        }
+      ]
+    }
+  ]
+}

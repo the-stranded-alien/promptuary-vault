@@ -1,0 +1,272 @@
+{
+  "type": "reference",
+  "intro": "Cursor has been called Grok Build since 30 November 2026. It's the same editor with a built-in coding agent, plus a terminal version. Your .cursor folder still works.",
+  "checked": "2026-12-24",
+  "sources": [
+    {
+      "title": "Get started",
+      "url": "https://docs.grok.com/build/"
+    },
+    {
+      "title": "Agent",
+      "url": "https://docs.grok.com/build/agents-window/agent/overview"
+    },
+    {
+      "title": "Plan mode",
+      "url": "https://docs.grok.com/build/agents-window/agent/plan-mode"
+    },
+    {
+      "title": "Prompting",
+      "url": "https://docs.grok.com/build/agents-window/agent/prompting"
+    },
+    {
+      "title": "Rules",
+      "url": "https://docs.grok.com/build/agents-window/rules"
+    },
+    {
+      "title": "Skills",
+      "url": "https://docs.grok.com/build/agents-window/skills"
+    },
+    {
+      "title": "Keyboard shortcuts",
+      "url": "https://docs.grok.com/build/agents-window/reference/keyboard-shortcuts"
+    },
+    {
+      "title": "Terminal version",
+      "url": "https://docs.grok.com/build/overview"
+    },
+    {
+      "title": "Modes and commands",
+      "url": "https://docs.grok.com/build/modes-and-commands"
+    },
+    {
+      "title": "Best practices (from when it was Cursor)",
+      "url": "https://cursor.com/blog/agent-best-practices"
+    }
+  ],
+  "related": [
+    "prompts/coding/refactor",
+    "prompts/coding/code-explainer",
+    "prompts/coding/debug",
+    "skills/coding/pr-review",
+    "workflows/agentic/code-feature"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Install it",
+          "body": "Get the editor from cursor.com/downloads, or use the command below for the terminal. They're one product, but a few files and commands differ."
+        },
+        {
+          "title": "Ask before you change",
+          "body": "“Explain this codebase. Point me to the main entry points and anything I should read first.”"
+        },
+        {
+          "title": "Make one small change",
+          "body": "Ask for three small, safe improvements, choose one, and let it do that."
+        },
+        {
+          "title": "Read the changes and run your checks",
+          "body": "Ask it to run the tests, the type checker or the build your project already has."
+        }
+      ]
+    },
+    {
+      "variant": "code",
+      "title": "Install the terminal version",
+      "language": "bash",
+      "code": "# macOS and Linux\ncurl -fsSL https://x.ai/cli/unified/install.sh | bash\n\n# Windows PowerShell\nirm https://x.ai/cli/unified/install.ps1 | iex\n\n# Then, in your project\ngrok"
+    },
+    {
+      "variant": "table",
+      "title": "What the new name changes",
+      "plain": true,
+      "columns": [
+        "",
+        "Now"
+      ],
+      "rows": [
+        [
+          "The editor",
+          "Grok Build. Its agent view is called the Agents Window"
+        ],
+        [
+          "Project rules in the editor",
+          "Still .cursor/rules, in files that end in .mdc"
+        ],
+        [
+          "Project skills in the editor",
+          ".agents/skills or .cursor/skills"
+        ],
+        [
+          "The terminal version",
+          "The command is grok. It also reads AGENTS.md, CLAUDE.md and .grok/rules"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Write short rules",
+          "body": "Commands to run, patterns to follow, and a good example file to copy from. Keep each rule under 500 lines.",
+          "type": "info"
+        },
+        {
+          "title": "Choose when a rule applies",
+          "body": "Always, for some files, when the agent thinks it's relevant, or only when you mention it with @.",
+          "type": "info"
+        },
+        {
+          "title": "Use AGENTS.md if you use other tools too",
+          "body": "It's a plain file in the project's main folder, and it needs no settings.",
+          "type": "info"
+        },
+        {
+          "title": "Put personal skills in ~/.agents/skills",
+          "body": "It's the one folder that both the editor and the terminal read.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Plan bigger changes",
+          "body": "Press Shift+Tab for Plan mode. It asks questions and writes a plan that you can edit before it builds.",
+          "type": "good"
+        },
+        {
+          "title": "Let it find the files",
+          "body": "Tag a file with @ when you know which one. If you don't, describe it: unrelated files confuse the agent.",
+          "type": "good"
+        },
+        {
+          "title": "Start a new chat for a new task",
+          "body": "Do it too when the agent keeps making the same mistake. Mention an old chat with @ to bring its context back.",
+          "type": "good"
+        },
+        {
+          "title": "Give it a target it can check",
+          "body": "Tests, types and lint tell the agent when it's finished.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Go back to the plan",
+          "body": "When the result is wrong, undo it, make the plan clearer and run it again. It's often faster than correcting the code.",
+          "type": "good"
+        },
+        {
+          "title": "Write the tests first",
+          "body": "Ask for tests, check that they fail, and commit them. Then ask for code that passes them without changing them.",
+          "type": "good"
+        },
+        {
+          "title": "Keep a skill on",
+          "body": "Choose it from the / menu and press Option+Enter or Alt+Enter. It stays for the whole chat, not one message.",
+          "type": "good"
+        },
+        {
+          "title": "Ask on the side",
+          "body": "/btw opens a side chat, so a question doesn't disturb the work.",
+          "type": "good"
+        },
+        {
+          "title": "Hand small jobs to the cloud",
+          "body": "Cloud agents fix bugs, add tests or update docs, then open a pull request. You can close your laptop.",
+          "type": "good"
+        },
+        {
+          "title": "Show it",
+          "body": "Paste a screenshot of the design or the error.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "Shift+Tab",
+          "desc": "Change mode, including Plan"
+        },
+        {
+          "cmd": "Cmd+I or Ctrl+I",
+          "desc": "Open the agent"
+        },
+        {
+          "cmd": "Enter, while it works",
+          "desc": "Add your message to the queue in the editor"
+        },
+        {
+          "cmd": "Cmd+Enter or Ctrl+Enter",
+          "desc": "Send it now instead"
+        },
+        {
+          "cmd": "@",
+          "desc": "Mention a file, folder, chat or your changes",
+          "example": "@Branch"
+        },
+        {
+          "cmd": "/create-rule",
+          "desc": "Write a rule from your description"
+        },
+        {
+          "cmd": "/create-skill",
+          "desc": "Write a skill"
+        },
+        {
+          "cmd": "/review",
+          "desc": "Review the changes"
+        },
+        {
+          "cmd": "/loop",
+          "desc": "Repeat a prompt or skill"
+        },
+        {
+          "cmd": "grok inspect",
+          "desc": "In the terminal version, list the rules files it found"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Naming a rule .md in .cursor/rules",
+          "body": "The editor reads only .mdc files there. The terminal version reads both.",
+          "type": "bad"
+        },
+        {
+          "title": "Copying a whole style guide into the rules",
+          "body": "Let a linter do that work.",
+          "type": "bad"
+        },
+        {
+          "title": "Asking for something large without a plan",
+          "body": "The agent guesses, and changes files you didn't mean.",
+          "type": "bad"
+        },
+        {
+          "title": "Treating checkpoints as a backup",
+          "body": "They only undo the agent's changes on this computer. Commit to Git as well.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

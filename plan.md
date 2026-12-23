@@ -24,7 +24,7 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - The folder holds only your entries and favourites.
 - Part 2 tools: Kiro, Cursor, GitHub Copilot, Gemini.
 - Restyle now, within the current family look.
-- Push each phase to main when its checks pass. Paused after phase 7 (2026-12-23): start phase 8 only when asked.
+- Push each phase to main when its checks pass. Phases 8 to 10 started again on 2026-12-24.
 
 ## Progress
 
@@ -35,16 +35,14 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - [x] Phase 5 (1.6.0, 2026-12-23)
 - [x] Phase 6 (1.7.0, 2026-12-23)
 - [x] Phase 7 (1.8.0, live 2026-12-23). The section keeps its old address, `/commands/`, so saved links and favourites still work
-- [ ] Phase 8
+- [x] Phase 8 (1.9.0, 2026-12-24). Cursor is now called Grok Build, and Antigravity replaced Gemini CLI, so the guides use those names
 - [ ] Phase 9
 - [ ] Phase 10
 
 ## Where to pick up
 
-**Next: phase 8.** Kiro, Cursor, GitHub Copilot and Gemini guides, "which tool for what", the table of where each tool keeps things, and the 90-day test.
-- Add each tool as a category in the `commands` section, with `resources/commands/<tool>/guide.json` first in it. Copy the parts from an existing guide, and add the tool to `tools` in `tests/content.test.ts`.
-- Write from the official pages, and put them in `sources`.
+**Next: phase 9.** Ready-made bundles, and about 60 new entries.
 
 **Still to check:**
 - Folder sync with a real folder chosen in Chrome's own window. So far it's tested with a folder in memory and Chrome's private file system (planned for phase 10).
-- On 2027-01-15 OpenAI ends support for Intel Macs, and ChatGPT's combined Chat and Work is still rolling out. Read those guides again in phase 8.
+- On 2027-01-15 OpenAI ends support for Intel Macs, and ChatGPT's combined Chat and Work is still rolling out. Read those guides again when it has.

@@ -12,7 +12,8 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "Finding something", a: "Search looks through titles, tags and the full text. Home and every section also have filters: favourites, notes, blanks and tags." },
   ] },
   { title: "Tool guides", items: [
-    { q: "Get better at Claude, ChatGPT or Codex", a: "Open Tools and choose one. Its guide has first steps, set-up, daily habits, tips, shortcuts and common mistakes, and entries here that go well with it." },
+    { q: "Get better at Claude, ChatGPT, Copilot or another tool", a: "Open Tools and choose one. Its guide has first steps, set-up, daily habits, tips, shortcuts and common mistakes, and entries here that go well with it." },
+    { q: "Not sure which tool to use?", a: "Open Tools, then Compare Tools. One page matches jobs to tools. The other shows where each tool keeps instructions, skills and commands." },
     { q: "Is a guide up to date?", a: "The end of each guide names its official sources and the day it was checked. These tools change often, so trust the source if they differ." },
   ] },
   { title: "Your own entries", items: [

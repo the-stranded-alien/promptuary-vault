@@ -1,0 +1,280 @@
+{
+  "type": "reference",
+  "intro": "GitHub Copilot suggests code while you type, answers questions in your editor, works in your terminal, and takes on issues in the cloud and returns a pull request.",
+  "checked": "2026-12-24",
+  "sources": [
+    {
+      "title": "Best practices",
+      "url": "https://docs.github.com/en/copilot/get-started/best-practices"
+    },
+    {
+      "title": "Plans",
+      "url": "https://docs.github.com/en/copilot/get-started/plans"
+    },
+    {
+      "title": "Terminal version: best practices",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices"
+    },
+    {
+      "title": "Install the terminal version",
+      "url": "https://docs.github.com/en/copilot/how-tos/copilot-cli/install-copilot-cli"
+    },
+    {
+      "title": "Give Copilot tasks in the cloud",
+      "url": "https://docs.github.com/en/copilot/tutorials/cloud-agent/get-the-best-results"
+    },
+    {
+      "title": "Repository instructions",
+      "url": "https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions"
+    },
+    {
+      "title": "Customisation cheat sheet",
+      "url": "https://docs.github.com/en/copilot/reference/customization-cheat-sheet"
+    },
+    {
+      "title": "Chat cheat sheet",
+      "url": "https://docs.github.com/en/copilot/reference/chat-cheat-sheet"
+    },
+    {
+      "title": "Keyboard shortcuts",
+      "url": "https://docs.github.com/en/copilot/reference/keyboard-shortcuts"
+    },
+    {
+      "title": "Prompt files in VS Code",
+      "url": "https://code.visualstudio.com/docs/copilot/customization/prompt-files"
+    }
+  ],
+  "related": [
+    "prompts/coding/test-generator",
+    "prompts/coding/code-review",
+    "skills/coding/pr-review",
+    "workflows/automation/pr-lifecycle",
+    "workflows/devops/ci-cd-pipeline"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Turn it on",
+          "body": "There's a free plan with a monthly allowance. Sign in to GitHub in VS Code, JetBrains, Visual Studio, Xcode or Eclipse."
+        },
+        {
+          "title": "Write a comment, then press Tab",
+          "body": "Say what the next function should do. Tab accepts the suggestion, Esc dismisses it."
+        },
+        {
+          "title": "Ask about code you didn't write",
+          "body": "Select it and ask what it does, or type /explain."
+        },
+        {
+          "title": "Give it one small issue",
+          "body": "On a paid plan, assign a well-written issue to Copilot. It works in the cloud and opens a pull request for you to review."
+        }
+      ]
+    },
+    {
+      "variant": "code",
+      "title": "Install the terminal version",
+      "language": "bash",
+      "code": "# macOS and Linux\ncurl -fsSL https://gh.io/copilot-install | bash\n\n# Windows\nwinget install GitHub.Copilot\n\n# Any system, with Node.js 22 or later\nnpm install -g @github/copilot\n\n# Then, in your project\ncopilot"
+    },
+    {
+      "variant": "table",
+      "title": "Which part to use",
+      "plain": true,
+      "columns": [
+        "You want",
+        "Use"
+      ],
+      "rows": [
+        [
+          "The next few lines while you type",
+          "Inline suggestions"
+        ],
+        [
+          "An explanation, a fix or tests in the editor",
+          "Chat"
+        ],
+        [
+          "A change across several files on your computer",
+          "Agent mode in the editor, or the terminal version"
+        ],
+        [
+          "A clear task done while you do something else",
+          "Copilot in the cloud: an issue, or /delegate in the terminal"
+        ],
+        [
+          "A first look at a pull request",
+          "Copilot code review"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Write .github/copilot-instructions.md",
+          "body": "How to build and test, the code style, and what to run before a commit. Keep it short.",
+          "type": "info"
+        },
+        {
+          "title": "Add rules for some files only",
+          "body": "Files in .github/instructions that end in .instructions.md apply to the paths you name.",
+          "type": "info"
+        },
+        {
+          "title": "Reuse AGENTS.md",
+          "body": "Copilot in the cloud reads it, and CLAUDE.md or GEMINI.md in the main folder. Don't let two files disagree.",
+          "type": "info"
+        },
+        {
+          "title": "Let it run your checks",
+          "body": "A pull request is much better when Copilot can build and test the project itself.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Open the files that matter, close the rest",
+          "body": "In the editor, Copilot takes its hints from what's open.",
+          "type": "good"
+        },
+        {
+          "title": "Break a big task into small ones",
+          "body": "And give an example of the input and output you expect.",
+          "type": "good"
+        },
+        {
+          "title": "Write an issue like a prompt",
+          "body": "The problem, what a good result includes, and which files to change.",
+          "type": "good"
+        },
+        {
+          "title": "Put your review comments in one review",
+          "body": "Mention @copilot, then choose Start a review instead of single comments. It starts as soon as you send.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Plan in the terminal",
+          "body": "Shift+Tab or /plan makes it ask questions and write a plan before any code.",
+          "type": "good"
+        },
+        {
+          "title": "Let a second model review",
+          "body": "/review can compare your branch with main using a different model from the one that wrote it.",
+          "type": "good"
+        },
+        {
+          "title": "Move prompt files to skills",
+          "body": "In VS Code, prompt files run only in the old Local mode, which goes away in February 2027. Skills replace them, in .github/skills or .agents/skills.",
+          "type": "good"
+        },
+        {
+          "title": "Work across repositories",
+          "body": "Start copilot in the folder above them, or add one with /add-dir.",
+          "type": "good"
+        },
+        {
+          "title": "Split a large job",
+          "body": "/fleet divides it among several helpers that work at the same time.",
+          "type": "good"
+        },
+        {
+          "title": "Set a limit on credits",
+          "body": "You can cap what one terminal session may spend.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "Tab",
+          "desc": "Accept a suggestion"
+        },
+        {
+          "cmd": "Option+] or Alt+]",
+          "desc": "See the next suggestion"
+        },
+        {
+          "cmd": "/explain",
+          "desc": "Explain the code (editor)"
+        },
+        {
+          "cmd": "/fix",
+          "desc": "Suggest a fix for the selected code (editor)"
+        },
+        {
+          "cmd": "/tests",
+          "desc": "Write tests for the selected code (editor)"
+        },
+        {
+          "cmd": "#file",
+          "desc": "Add a file to your question (VS Code)"
+        },
+        {
+          "cmd": "/plan",
+          "desc": "Plan first (terminal)"
+        },
+        {
+          "cmd": "/review",
+          "desc": "Review your changes (terminal)"
+        },
+        {
+          "cmd": "/delegate",
+          "desc": "Send the task to the cloud (terminal)",
+          "example": "/delegate Add dark mode to the settings page"
+        },
+        {
+          "cmd": "/model",
+          "desc": "Choose the model (terminal)"
+        },
+        {
+          "cmd": "/context",
+          "desc": "See what fills the context window (terminal)"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Accepting code you don't understand",
+          "body": "Ask it to explain first, then check it with tests and a review.",
+          "type": "bad"
+        },
+        {
+          "title": "Giving the cloud agent a vague or risky job",
+          "body": "Keep sign-in, personal data, urgent production faults and unclear work for yourself.",
+          "type": "bad"
+        },
+        {
+          "title": "Allowing every command",
+          "body": "Allow what you need, such as git, and deny git push.",
+          "type": "bad"
+        },
+        {
+          "title": "One long terminal session for everything",
+          "body": "Use /clear between unrelated tasks.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

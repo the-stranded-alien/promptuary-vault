@@ -10,7 +10,7 @@ const THEMES = [
   { name: "light high contrast", prefs: { theme: "light", highContrast: true } },
   { name: "dark high contrast", prefs: { theme: "dark", highContrast: true } },
 ];
-const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/", "/commands/claude-duet/guide/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
+const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/", "/commands/claude-duet/guide/", "/commands/github-copilot/guide/", "/commands/compare/where-files-live/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
 
 async function axe(page: Page) {
   await page.waitForTimeout(450); // let entrance animations settle

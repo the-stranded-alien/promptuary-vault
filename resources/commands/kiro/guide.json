@@ -1,0 +1,260 @@
+{
+  "type": "reference",
+  "intro": "Kiro is an AI coding tool built around specs: it writes down what you want, how it will be built and the tasks, and you approve each before the code. It works as an editor, a VS Code extension, in the terminal, on the web and on your phone.",
+  "checked": "2026-12-24",
+  "sources": [
+    {
+      "title": "Installation",
+      "url": "https://kiro.dev/docs/getting-started/installation"
+    },
+    {
+      "title": "Specs",
+      "url": "https://kiro.dev/docs/specs"
+    },
+    {
+      "title": "Spec best practices",
+      "url": "https://kiro.dev/docs/specs/best-practices"
+    },
+    {
+      "title": "Steering",
+      "url": "https://kiro.dev/docs/steering"
+    },
+    {
+      "title": "Skills",
+      "url": "https://kiro.dev/docs/skills"
+    },
+    {
+      "title": "Hooks",
+      "url": "https://kiro.dev/docs/hooks"
+    },
+    {
+      "title": "Powers",
+      "url": "https://kiro.dev/docs/powers"
+    },
+    {
+      "title": "Slash commands",
+      "url": "https://kiro.dev/docs/ide/chat/slash-commands"
+    },
+    {
+      "title": "Permissions",
+      "url": "https://kiro.dev/docs/permissions"
+    },
+    {
+      "title": "Keyboard shortcuts",
+      "url": "https://kiro.dev/docs/ide/editor/keyboard-shortcuts"
+    }
+  ],
+  "related": [
+    "prompts/planning/feature-planning",
+    "prompts/planning/rfc-template",
+    "skills/planning/task-decompose",
+    "prompts/coding/test-generator",
+    "workflows/agentic/code-feature"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Install it and sign in",
+          "body": "Download the editor from kiro.dev, or use the command below for the terminal. If you come from VS Code, it can import your settings and extensions."
+        },
+        {
+          "title": "Open a project and generate steering files",
+          "body": "Kiro writes product.md, tech.md and structure.md, which tell it what the project is, what it's built with and how it's laid out. Read them and correct them."
+        },
+        {
+          "title": "Try a spec on one small feature",
+          "body": "Describe the feature. Kiro writes requirements, then a design, then tasks. Change each one before you go on."
+        },
+        {
+          "title": "Run the tasks and read the changes",
+          "body": "Tasks that don't depend on each other can run at the same time."
+        }
+      ]
+    },
+    {
+      "variant": "code",
+      "title": "Install the terminal version",
+      "language": "bash",
+      "code": "# macOS and Linux\ncurl -fsSL https://cli.kiro.dev/install | bash\n\n# Then, in your project\nkiro-cli"
+    },
+    {
+      "variant": "table",
+      "title": "Which way to work",
+      "plain": true,
+      "columns": [
+        "The job",
+        "Use"
+      ],
+      "rows": [
+        [
+          "A question or a small change",
+          "An ordinary chat, which Kiro calls a Vibe session"
+        ],
+        [
+          "A feature where you know how it should behave",
+          "A feature spec that starts with requirements"
+        ],
+        [
+          "A feature with a fixed design or strict limits",
+          "A feature spec that starts with the design"
+        ],
+        [
+          "A feature you understand well",
+          "Quick Spec: all three documents at once, with no approval steps"
+        ],
+        [
+          "A bug that keeps coming back",
+          "A bugfix spec. It also writes down what must not change"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Give each steering file one topic",
+          "body": "Put it in .kiro/steering for one project, or ~/.kiro/steering for all of them. The project's file wins when they disagree.",
+          "type": "info"
+        },
+        {
+          "title": "Choose when each file loads",
+          "body": "Set inclusion at the top of the file: always, fileMatch for some file types, auto when it's relevant, or manual when you call it with /.",
+          "type": "info"
+        },
+        {
+          "title": "Reuse the AGENTS.md you have",
+          "body": "Kiro reads it, and always includes it.",
+          "type": "info"
+        },
+        {
+          "title": "Decide what needs your approval",
+          "body": "Permissions can allow, ask or deny by kind of action, such as shell commands or writing files. A deny always wins.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Describe a bug in four parts",
+          "body": "How to make it happen, what it does now, what it should do, and what must stay the same.",
+          "type": "good"
+        },
+        {
+          "title": "Keep the documents in step",
+          "body": "After you change the requirements or design, choose Sync Files in tasks.md so new tasks appear.",
+          "type": "good"
+        },
+        {
+          "title": "Commit your specs",
+          "body": "They sit in the project beside the code, so the team can review them like code.",
+          "type": "good"
+        },
+        {
+          "title": "Undo with a checkpoint",
+          "body": "Go back to an earlier point in the session when a change goes wrong.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Use hooks for what must always happen",
+          "body": "A hook in .kiro/hooks runs on an event, such as saving a file or finishing a turn. A shell command is faster than asking the agent, and uses no credits.",
+          "type": "good"
+        },
+        {
+          "title": "Keep hooks narrow",
+          "body": "Match src/**/*.ts, not every file.",
+          "type": "good"
+        },
+        {
+          "title": "Turn a routine into a skill",
+          "body": "Put it in .kiro/skills/<name>/SKILL.md. It starts by itself when it fits, or when you type its name after /.",
+          "type": "good"
+        },
+        {
+          "title": "Add powers for the services you use",
+          "body": "A power brings a service's tools and skills together, and loads when your words match it.",
+          "type": "good"
+        },
+        {
+          "title": "Test the idea first",
+          "body": "Start one spec from the design to see if it can work, then write a second from the requirements. A spec can't change its type later.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "/quick-spec",
+          "desc": "Requirements, design and tasks in one go. Only in a spec session"
+        },
+        {
+          "cmd": "/bug-fix",
+          "desc": "Start a guided bug fix. Only in a spec session",
+          "example": "/bug-fix The login page returns 403 after the upgrade"
+        },
+        {
+          "cmd": "/context-gatherer",
+          "desc": "Send a helper to explore the code",
+          "example": "/context-gatherer How does sign-in work here?"
+        },
+        {
+          "cmd": "/<name>",
+          "desc": "Start a skill, a custom agent or a manual steering file"
+        },
+        {
+          "cmd": "Cmd+L or Ctrl+L",
+          "desc": "Open the chat, with the selected code"
+        },
+        {
+          "cmd": "Cmd+Shift+L or Ctrl+Shift+L",
+          "desc": "Start a new chat with the selected code"
+        },
+        {
+          "cmd": "Cmd+Shift+P or Ctrl+Shift+P",
+          "desc": "Find any command"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Writing a spec for a typo",
+          "body": "Ask in chat. Specs are for work you'd want to plan.",
+          "type": "bad"
+        },
+        {
+          "title": "Approving the requirements without reading them",
+          "body": "The design, the tasks and the code all follow from them.",
+          "type": "bad"
+        },
+        {
+          "title": "Putting text above a steering file's settings",
+          "body": "The block between the --- lines must come first in the file, or Kiro doesn't read it.",
+          "type": "bad"
+        },
+        {
+          "title": "Expecting a custom agent to know your rules",
+          "body": "Custom agents don't load steering or skills unless you add them.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

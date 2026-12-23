@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "1.9.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,15 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.9.0",
+    date: "2026-12-24",
+    notes: [
+      "New guides for Kiro, GitHub Copilot, Gemini and Grok Build, which is the new name for Cursor.",
+      "Which tool for what: match a job to the assistant or coding tool that suits it.",
+      "Where each tool keeps your files: instructions, skills, commands and hooks, side by side.",
+    ],
+  },
   {
     version: "1.8.0",
     date: "2026-12-23",

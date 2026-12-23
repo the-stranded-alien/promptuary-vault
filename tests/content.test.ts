@@ -70,8 +70,9 @@ describe("validateReference", () => {
 });
 
 describe("tool guides", () => {
-  const tools = ["claude", "claude-duet", "claude-code", "chatgpt", "codex"];
-  const files = tools.flatMap((d) => fs.readdirSync(path.join(root, "resources/commands", d)).map((f) => path.join("resources/commands", d, f)));
+  const tools = ["claude", "claude-duet", "claude-code", "chatgpt", "codex", "kiro", "grok-build", "github-copilot", "gemini"];
+  const notTools = ["compare", "techniques"];
+  const files = [...tools, "compare"].flatMap((d) => fs.readdirSync(path.join(root, "resources/commands", d)).map((f) => path.join("resources/commands", d, f)));
 
   it("name their sources and the day they were checked", () => {
     for (const f of files) {
@@ -80,10 +81,17 @@ describe("tool guides", () => {
       expect(data.sources?.length, f).toBeGreaterThan(0);
     }
   });
+  // Tools change fast. At 90 days this asks for a fresh look; at 180 it stops the build.
+  it("were checked against their sources recently", () => {
+    const age = (f: string) => Math.floor((Date.now() - Date.parse(JSON.parse(fs.readFileSync(path.join(root, f), "utf-8")).checked)) / 864e5);
+    const old = files.filter((f) => age(f) > 90);
+    if (old.length) console.warn(`Guides to check again (over 90 days old):\n${old.map((f) => `  ${f}: ${age(f)} days`).join("\n")}`);
+    expect(files.filter((f) => age(f) > 180), "check these against their sources, then change `checked`").toEqual([]);
+  });
   it("give every tool a guide with the same parts, first in its category", () => {
     const section = config.sections.find((s: { id: string }) => s.id === "commands");
     const keys = new Set(config.sections.flatMap((s: RawSection) => s.categories.flatMap((c) => c.items.map((i) => `${s.id}/${c.id}/${i.id}`))));
-    const guides = section.categories.filter((c: RawCategory) => c.id !== "techniques").map((c: RawCategory) => c.items[0]);
+    const guides = section.categories.filter((c: RawCategory) => !notTools.includes(c.id)).map((c: RawCategory) => c.items[0]);
     expect(guides.map((g: { file: string }) => g.file)).toEqual(tools.map((t) => `${t}/guide.json`));
     for (const g of guides) {
       expect(g.id, g.file).toBe("guide");

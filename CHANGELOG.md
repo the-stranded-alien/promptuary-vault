@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0 (2026-12-24)
+
+- New guides for Kiro, Grok Build (called Cursor until 30 November 2026), GitHub Copilot, and Gemini with Antigravity (which replaced Gemini CLI for personal accounts). Search still finds them by their old names.
+- Compare Tools: "Which tool for what", and "Where each tool keeps your files".
+- The tests warn when a guide was last checked more than 90 days ago, and fail at 180 days.
+
 ## 1.8.0 (2026-12-23)
 
 - The Commands section is now called Tools. Its address (`/commands/`) and every entry's address are unchanged, so favourites, notes and links still work.

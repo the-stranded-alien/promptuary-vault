@@ -1,0 +1,182 @@
+{
+  "type": "reference",
+  "intro": "Most people need one assistant for everyday work and one tool for code. Start with what you already pay for, and change only when a real job goes badly.",
+  "checked": "2026-12-24",
+  "sources": [
+    {
+      "title": "Claude",
+      "url": "https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude"
+    },
+    {
+      "title": "Claude Code",
+      "url": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "title": "ChatGPT",
+      "url": "https://learn.chatgpt.com/docs/get-started-with-chatgpt"
+    },
+    {
+      "title": "Codex",
+      "url": "https://learn.chatgpt.com/docs/codex/cli"
+    },
+    {
+      "title": "Kiro",
+      "url": "https://kiro.dev/docs/specs"
+    },
+    {
+      "title": "Grok Build",
+      "url": "https://docs.grok.com/build/overview"
+    },
+    {
+      "title": "GitHub Copilot",
+      "url": "https://docs.github.com/en/copilot/get-started/plans"
+    },
+    {
+      "title": "Gemini",
+      "url": "https://support.google.com/gemini/answer/17094507"
+    },
+    {
+      "title": "Antigravity",
+      "url": "https://antigravity.google/docs/overview/"
+    }
+  ],
+  "related": [
+    "commands/claude/guide",
+    "commands/claude-code-commands/guide",
+    "commands/chatgpt/guide",
+    "commands/codex-commands/guide",
+    "commands/kiro/guide",
+    "commands/grok-build/guide",
+    "commands/github-copilot/guide",
+    "commands/gemini/guide"
+  ],
+  "sections": [
+    {
+      "variant": "table",
+      "title": "For everyday work",
+      "plain": true,
+      "columns": [
+        "The job",
+        "Good places to start"
+      ],
+      "rows": [
+        [
+          "Write, edit or think something through",
+          "Claude, ChatGPT or Gemini. Use the one that knows your files"
+        ],
+        [
+          "Work inside Gmail, Drive and Calendar",
+          "Gemini is closest to them. Claude and ChatGPT can connect to them"
+        ],
+        [
+          "A long question answered with sources",
+          "Research in Claude, Deep research in ChatGPT, or Deep Research in Gemini"
+        ],
+        [
+          "The same job every week",
+          "A scheduled task in Claude or ChatGPT, or a schedule in Gemini"
+        ],
+        [
+          "An assistant that starts work by itself",
+          "Claude Duet, your dot in ChatGPT, or the agent in Gemini"
+        ]
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "For code",
+      "plain": true,
+      "columns": [
+        "The job",
+        "Good places to start"
+      ],
+      "rows": [
+        [
+          "Suggestions while you type",
+          "GitHub Copilot or Grok Build"
+        ],
+        [
+          "Work in the terminal",
+          "Claude Code, Codex, or the terminal version of any tool here"
+        ],
+        [
+          "Agree on the requirements before any code",
+          "Kiro"
+        ],
+        [
+          "Hand over a GitHub issue and get a pull request",
+          "GitHub Copilot"
+        ],
+        [
+          "Keep the editor you have",
+          "Claude Code, Codex, Copilot, Kiro and Antigravity all have an extension for VS Code"
+        ],
+        [
+          "An editor built around an agent",
+          "Grok Build, Kiro or Antigravity"
+        ]
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "What makes each one different",
+      "plain": true,
+      "columns": [
+        "Tool",
+        "Known for"
+      ],
+      "rows": [
+        [
+          "Claude Code",
+          "Hooks, skills, subagents and work in parallel"
+        ],
+        [
+          "Codex",
+          "One allowance and one app with ChatGPT, and a strict sandbox"
+        ],
+        [
+          "Kiro",
+          "Specs: requirements, design and tasks that you approve"
+        ],
+        [
+          "Grok Build",
+          "The editor that was Cursor, with a choice of models"
+        ],
+        [
+          "GitHub Copilot",
+          "It's inside GitHub: issues, pull requests and reviews"
+        ],
+        [
+          "Antigravity",
+          "Google's coding agents, as an app, on the web and in the terminal"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "How to choose",
+      "items": [
+        {
+          "title": "Try them on your own work",
+          "body": "Give two tools the same real task, with the same words. Compare what you had to fix.",
+          "type": "good"
+        },
+        {
+          "title": "Look at the limits, not only the price",
+          "body": "Plans count usage in different ways, and they change often. Check the tool's own page.",
+          "type": "good"
+        },
+        {
+          "title": "Make it easy to change",
+          "body": "Keep instructions in AGENTS.md and routines as skills. Most of these tools read both.",
+          "type": "good"
+        },
+        {
+          "title": "Let a second tool review",
+          "body": "A different model notices different mistakes.",
+          "type": "good"
+        }
+      ]
+    }
+  ]
+}

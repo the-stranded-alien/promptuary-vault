@@ -742,7 +742,7 @@
       "name": "Tools",
       "icon": "terminal",
       "primary": true,
-      "description": "Guides to Claude, Claude Duet, Claude Code, ChatGPT and Codex, with commands and prompting techniques",
+      "description": "Guides to Claude, ChatGPT, Codex, Kiro, Grok Build (Cursor), GitHub Copilot, Gemini and more, with commands and prompting techniques",
       "categories": [
         {
           "id": "claude",
@@ -1089,6 +1089,114 @@
                 "batch",
                 "automation"
               ]
+            }
+          ]
+        },
+        {
+          "id": "kiro",
+          "name": "Kiro",
+          "icon": "plan",
+          "items": [
+            {
+              "id": "guide",
+              "title": "Kiro guide",
+              "description": "Specs, steering, hooks and skills, and when to use each",
+              "file": "kiro/guide.json",
+              "tags": [
+                "guide",
+                "kiro",
+                "specs"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "grok-build",
+          "name": "Grok Build (Cursor)",
+          "icon": "code",
+          "items": [
+            {
+              "id": "guide",
+              "title": "Grok Build guide",
+              "description": "Cursor under its new name: rules, plans, skills and shortcuts",
+              "file": "grok-build/guide.json",
+              "tags": [
+                "guide",
+                "grok build",
+                "cursor"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "github-copilot",
+          "name": "GitHub Copilot",
+          "icon": "branch",
+          "items": [
+            {
+              "id": "guide",
+              "title": "GitHub Copilot guide",
+              "description": "Suggestions, chat, the terminal version and tasks in the cloud",
+              "file": "github-copilot/guide.json",
+              "tags": [
+                "guide",
+                "copilot",
+                "github"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "gemini",
+          "name": "Gemini",
+          "icon": "search",
+          "items": [
+            {
+              "id": "guide",
+              "title": "Gemini guide",
+              "description": "Deep Research, skills, schedules, and Antigravity for code",
+              "file": "gemini/guide.json",
+              "tags": [
+                "guide",
+                "gemini",
+                "antigravity",
+                "gemini cli"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "name": "Compare Tools",
+          "icon": "network",
+          "items": [
+            {
+              "id": "which-tool",
+              "title": "Which tool for what",
+              "description": "Match the job to the assistant or coding tool that suits it",
+              "file": "compare/which-tool.json",
+              "tags": [
+                "compare",
+                "choose"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "where-files-live",
+              "title": "Where each tool keeps your files",
+              "description": "Instructions, skills, commands and hooks, tool by tool",
+              "file": "compare/where-files-live.json",
+              "tags": [
+                "compare",
+                "skills",
+                "agents.md",
+                "claude.md"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },

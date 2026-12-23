@@ -1,0 +1,283 @@
+{
+  "type": "reference",
+  "intro": "Gemini is Google's assistant, with your Gmail, Drive and Calendar close by. For code, Google's tool is now Antigravity: it replaced Gemini CLI for personal accounts on 18 June 2026. This guide covers both.",
+  "checked": "2026-12-24",
+  "sources": [
+    {
+      "title": "Release notes",
+      "url": "https://gemini.google/release-notes/"
+    },
+    {
+      "title": "Skills",
+      "url": "https://support.google.com/gemini/answer/17094296"
+    },
+    {
+      "title": "Gems",
+      "url": "https://support.google.com/gemini/answer/15236321"
+    },
+    {
+      "title": "Deep Research",
+      "url": "https://support.google.com/gemini/answer/15719111"
+    },
+    {
+      "title": "Schedules",
+      "url": "https://support.google.com/gemini/answer/16316416"
+    },
+    {
+      "title": "Tasks",
+      "url": "https://support.google.com/gemini/answer/17094507"
+    },
+    {
+      "title": "Files",
+      "url": "https://support.google.com/gemini/answer/14903178"
+    },
+    {
+      "title": "Start with Antigravity",
+      "url": "https://antigravity.google/docs/getting-started/"
+    },
+    {
+      "title": "Antigravity terminal: best practices",
+      "url": "https://antigravity.google/docs/cli/best-practices/"
+    },
+    {
+      "title": "Antigravity rules",
+      "url": "https://antigravity.google/docs/rules/"
+    },
+    {
+      "title": "Antigravity commands and shortcuts",
+      "url": "https://antigravity.google/docs/cheatsheet/"
+    },
+    {
+      "title": "Moving from Gemini CLI",
+      "url": "https://antigravity.google/docs/cli/gcli-migration/"
+    }
+  ],
+  "related": [
+    "prompts/writing/technical-doc",
+    "prompts/data/data-analysis",
+    "skills/research/deep-research",
+    "skills/research/summarise",
+    "workflows/agentic/research-report"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Open gemini.google.com and ask",
+          "body": "Give it the task, the context and the form you want the answer in. There are apps for phones, Mac and Windows too."
+        },
+        {
+          "title": "Connect the Google apps you use",
+          "body": "With Google Workspace connected, it can look in Gmail and Drive for the answer."
+        },
+        {
+          "title": "Ask a big question with Deep Research",
+          "body": "Choose it under Add files. Read the plan it shows you, change it, then start. It usually takes 5 to 10 minutes."
+        },
+        {
+          "title": "Save what you repeat as a skill",
+          "body": "In the sidebar, choose Customize, then Skills. Gemini can write one with you, or you can upload a SKILL.md."
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "Which part to use",
+      "plain": true,
+      "columns": [
+        "You want",
+        "Use"
+      ],
+      "rows": [
+        [
+          "A quick answer, or help with a file",
+          "An ordinary chat. You can add up to 10 files"
+        ],
+        [
+          "A report with sources",
+          "Deep Research"
+        ],
+        [
+          "The same instructions every time",
+          "A skill. Gems on personal accounts started turning into skills in November 2026"
+        ],
+        [
+          "The same thing every day or week",
+          "A schedule. You can have 10 at a time"
+        ],
+        [
+          "A job with several steps across apps and websites",
+          "A task. It isn't available in the UK, the EEA, Switzerland or Nigeria yet"
+        ],
+        [
+          "Changes to code",
+          "Antigravity, as an app or in the terminal"
+        ]
+      ]
+    },
+    {
+      "variant": "code",
+      "title": "Install Antigravity in the terminal",
+      "language": "bash",
+      "code": "# macOS and Linux\ncurl -fsSL https://antigravity.google/cli/install.sh | bash\n\n# Windows PowerShell\nirm https://antigravity.google/cli/install.ps1 | iex\n\n# Then, in your project\nagy",
+      "note": "Coming from Gemini CLI? The first run offers to bring your settings. Company licences and paid API keys can still use Gemini CLI."
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Write your instructions once",
+          "body": "On a personal account, tell Gemini how to answer you. It uses that in every chat.",
+          "type": "info"
+        },
+        {
+          "title": "Choose the sources for research",
+          "body": "Google Search is on by default. Add Gmail or Drive, or turn Search off to use only your own files.",
+          "type": "info"
+        },
+        {
+          "title": "In a project, write AGENTS.md or GEMINI.md",
+          "body": "Antigravity reads either from the project's main folder. Your own rules for every project go in ~/.gemini/GEMINI.md.",
+          "type": "info"
+        },
+        {
+          "title": "Keep project skills in .agents/skills",
+          "body": "Antigravity doesn't read the old .gemini/skills folder in a project.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Edit the research plan",
+          "body": "Fix the scope before it starts, not after the report.",
+          "type": "good"
+        },
+        {
+          "title": "Ask for the finished file",
+          "body": "A document, a spreadsheet or slides, not only text.",
+          "type": "good"
+        },
+        {
+          "title": "Say when, in your own words",
+          "body": "“Every weekday at 8, summarise my unread email” makes a schedule.",
+          "type": "good"
+        },
+        {
+          "title": "In Antigravity, name the check",
+          "body": "“Add this feature, then run npm test” lets it find its own mistakes.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Combine skills",
+          "body": "One task can use several, and a skill can call another one.",
+          "type": "good"
+        },
+        {
+          "title": "Bring skills from other tools",
+          "body": "Gemini takes a SKILL.md, or a folder or ZIP that contains one. Scripts that need the internet don't work. Export one from AI Vault to try it.",
+          "type": "good"
+        },
+        {
+          "title": "Explore, plan, then build",
+          "body": "In Antigravity, ask how the code works now, then for a plan, then for the change.",
+          "type": "good"
+        },
+        {
+          "title": "Try two ways",
+          "body": "/fork copies the conversation, so you can test an idea without losing your place.",
+          "type": "good"
+        },
+        {
+          "title": "Load detailed rules only when they're needed",
+          "body": "In .agents/rules, trigger: model_decision shows Antigravity a short description, and it reads the rest when it fits.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "Alt+G",
+          "desc": "Open the small chat window (Gemini app on Windows)"
+        },
+        {
+          "cmd": "agy",
+          "desc": "Start Antigravity in a project"
+        },
+        {
+          "cmd": "agy -c",
+          "desc": "Continue the last conversation"
+        },
+        {
+          "cmd": "Shift+Tab",
+          "desc": "Change mode, including plan (Antigravity terminal)"
+        },
+        {
+          "cmd": "Esc",
+          "desc": "Stop the agent (Antigravity terminal)"
+        },
+        {
+          "cmd": "/rewind",
+          "desc": "Go back to an earlier point"
+        },
+        {
+          "cmd": "/compact",
+          "desc": "Shorten a long conversation"
+        },
+        {
+          "cmd": "/diff",
+          "desc": "See what changed (Antigravity terminal)"
+        },
+        {
+          "cmd": "@",
+          "desc": "Mention a file"
+        },
+        {
+          "cmd": "!",
+          "desc": "Run a shell command, in an empty box (Antigravity terminal)"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Following an old Gemini CLI tutorial",
+          "body": "With a personal account it no longer answers. Use agy instead.",
+          "type": "bad"
+        },
+        {
+          "title": "Scheduling prices or live figures",
+          "body": "Answers are prepared up to an hour early.",
+          "type": "bad"
+        },
+        {
+          "title": "Leaving out the block at the top of an Antigravity rule",
+          "body": "A file in .agents/rules without a valid trigger is ignored, and nothing tells you.",
+          "type": "bad"
+        },
+        {
+          "title": "Putting passwords or card numbers in a task",
+          "body": "Take over its browser and type them on the website yourself.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}
