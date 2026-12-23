@@ -24,7 +24,7 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - The folder holds only your entries and favourites.
 - Part 2 tools: Kiro, Cursor, GitHub Copilot, Gemini.
 - Restyle now, within the current family look.
-- Keep going from phase to phase, and push each one to main when its checks pass (changed 2026-12-23).
+- Push each phase to main when its checks pass. Paused after phase 7 (2026-12-23): start phase 8 only when asked.
 
 ## Progress
 
@@ -34,7 +34,17 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - [x] Phase 4 (1.5.0, 2026-12-23)
 - [x] Phase 5 (1.6.0, 2026-12-23)
 - [x] Phase 6 (1.7.0, 2026-12-23)
-- [ ] Phase 7
+- [x] Phase 7 (1.8.0, live 2026-12-23). The section keeps its old address, `/commands/`, so saved links and favourites still work
 - [ ] Phase 8
 - [ ] Phase 9
 - [ ] Phase 10
+
+## Where to pick up
+
+**Next: phase 8.** Kiro, Cursor, GitHub Copilot and Gemini guides, "which tool for what", the table of where each tool keeps things, and the 90-day test.
+- Add each tool as a category in the `commands` section, with `resources/commands/<tool>/guide.json` first in it. Copy the parts from an existing guide, and add the tool to `tools` in `tests/content.test.ts`.
+- Write from the official pages, and put them in `sources`.
+
+**Still to check:**
+- Folder sync with a real folder chosen in Chrome's own window. So far it's tested with a folder in memory and Chrome's private file system (planned for phase 10).
+- On 2027-01-15 OpenAI ends support for Intel Macs, and ChatGPT's combined Chat and Work is still rolling out. Read those guides again in phase 8.
