@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-23)
+
+- Shared links show a picture (`share.png`, drawn by `brand/share/build.mjs` in the hub's repo). Added `sitemap.xml` and `robots.txt`.
+
 ## 1.1.0 (2026-12-23)
 
 - The whole vault opens offline after one visit; install from Settings → App; a message when a new version is ready.

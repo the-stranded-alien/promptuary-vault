@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.1.0";
+export const APP_VERSION = "1.1.1";
 
 export interface Release {
   version: string;
@@ -8,6 +8,11 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.1.1",
+    date: "2026-12-23",
+    notes: ["A link to AI Vault or to one of its entries now shows a picture when you share it."],
+  },
   {
     version: "1.1.0",
     date: "2026-12-23",

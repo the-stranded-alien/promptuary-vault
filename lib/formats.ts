@@ -3,7 +3,7 @@ import type { ItemMeta } from "./types";
 
 export const SITE_URL = "https://vault.promptuary.in";
 /** For link previews. A page that sets its own openGraph replaces all of it, so it spreads this first. */
-export const OG = { siteName: "Promptuary AI Vault", type: "website" as const, images: ["/icon-512.png"] };
+export const OG = { siteName: "Promptuary AI Vault", type: "website" as const, images: [{ url: "/share.png", width: 1200, height: 630, alt: "Promptuary AI Vault: logo and address" }] };
 
 export function itemPath(item: Pick<ItemMeta, "key">): string {
   return `/${item.key}/`;
