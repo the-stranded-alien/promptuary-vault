@@ -11,6 +11,10 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "What are the blanks?", a: "Words such as {{LANGUAGE}} in an entry. Each one is a field beside the text. What you type is remembered for that entry." },
     { q: "Finding something", a: "Search looks through titles, tags and the full text. Home and every section also have filters: favourites, notes, blanks and tags." },
   ] },
+  { title: "Tool guides", items: [
+    { q: "Get better at Claude, ChatGPT or Codex", a: "Open Tools and choose one. Its guide has first steps, set-up, daily habits, tips, shortcuts and common mistakes, and entries here that go well with it." },
+    { q: "Is a guide up to date?", a: "The end of each guide names its official sources and the day it was checked. These tools change often, so trust the source if they differ." },
+  ] },
   { title: "Your own entries", items: [
     { q: "Write your own", a: "Choose New at the top, or press N. It saves as you type. Put {{NAME}} in capitals wherever something changes each time, and it becomes a blank to fill in." },
     { q: "Change a built-in entry", a: "Open it and choose Make it mine. You get a copy to edit, and the original stays as it is." },

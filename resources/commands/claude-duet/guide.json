@@ -1,0 +1,227 @@
+{
+  "type": "reference",
+  "intro": "Claude Duet is an assistant you message like a colleague. It watches the apps you connect, starts work before you ask, and brings decisions back to you.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Get started with Claude Duet",
+      "url": "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet"
+    },
+    {
+      "title": "Use Claude Duet for everyday tasks",
+      "url": "https://academy.claude.com/tutorials/use-claude-duet"
+    }
+  ],
+  "related": [
+    "workflows/automation/daily-digest",
+    "prompts/planning/sprint-planning",
+    "skills/planning/task-decompose",
+    "skills/research/summarise"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Check that you can use it",
+          "body": "It's included in Pro, Max, Ultra and Team plans in supported countries. When this was checked, plans billed in the UK, Switzerland and the EEA had a waitlist. On Team, an owner can turn it off. Enterprise is a private beta."
+        },
+        {
+          "title": "Get the app",
+          "body": "It's separate from the Claude app: iPhone, Android, Mac, or claude.ai/duet on the web. Sign in with the same Claude account."
+        },
+        {
+          "title": "Connect email and calendar first",
+          "body": "Apps you connected in Claude are already there. Add your drive and work apps next."
+        },
+        {
+          "title": "Turn on notifications",
+          "body": "That's how it reaches you when something is ready or needs a decision."
+        },
+        {
+          "title": "Give it one small task from today's list",
+          "body": "You see how it works in your apps before you trust it with more."
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "Claude or Claude Duet",
+      "plain": true,
+      "columns": [
+        "App",
+        "How it works"
+      ],
+      "rows": [
+        [
+          "Claude",
+          "You start each conversation, and work on one thing together"
+        ],
+        [
+          "Claude Duet",
+          "One ongoing thread. It checks your apps every few hours, sends a morning brief and follows up by itself"
+        ],
+        [
+          "Shared",
+          "The same account, memory, skills, connectors and usage limits"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Ask what it knows",
+          "body": "“What do you know about me and my work?” and “What do you think my priorities are?” Then correct what's wrong.",
+          "type": "info"
+        },
+        {
+          "title": "Say what's worth a message",
+          "body": "“Only tell me about email that needs a reply from me.” Give the reason too, so it can judge the next case.",
+          "type": "info"
+        },
+        {
+          "title": "Set standing rules with care",
+          "body": "You can tell it once which steps need no approval. Change these under Rules in Settings. It's still designed to ask before riskier actions, and before every payment.",
+          "type": "info"
+        },
+        {
+          "title": "Choose what it can see",
+          "body": "You decide which chats, projects and Claude Code sessions it can read and act on.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Read the morning brief, then answer it",
+          "body": "Reply in the thread: do this, drop that, wait until Friday.",
+          "type": "good"
+        },
+        {
+          "title": "Say your whole to-do list",
+          "body": "Type or speak it in any order, in one message. It answers the quick ones and turns the rest into tasks.",
+          "type": "good"
+        },
+        {
+          "title": "Look at the Tasks tab",
+          "body": "Tasks that need you are highlighted. Finished files are in the Make tab.",
+          "type": "good"
+        },
+        {
+          "title": "Read before you approve",
+          "body": "Check the recipient, the amount and the wording. Allow once approves only that action.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "Give it a responsibility, not a task",
+      "plain": true,
+      "description": "This is the change that gets the most from it.",
+      "columns": [
+        "Instead of",
+        "Say"
+      ],
+      "rows": [
+        [
+          "Draft replies to the emails waiting on me",
+          "Don't let anyone wait more than two days for a reply from me. Draft them and bring them to me to send"
+        ],
+        [
+          "Chase this overdue invoice",
+          "Keep my invoices paid on time. Bring me the reminders to approve"
+        ],
+        [
+          "Prepare me for my 2 pm meeting",
+          "The evening before each outside meeting, send me a one-page brief from our emails and shared docs"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Ask where a number came from",
+          "body": "It can name the email, file or spreadsheet. Open it before you rely on the number.",
+          "type": "good"
+        },
+        {
+          "title": "Tell it which source and what result",
+          "body": "“Use last month's report in my Drive as the template, and give me one page I can forward.”",
+          "type": "good"
+        },
+        {
+          "title": "Add a channel when a topic keeps returning",
+          "body": "One for each client or area, for example. They all share the same memory.",
+          "type": "good"
+        },
+        {
+          "title": "Let it start other work",
+          "body": "It can start a Claude Code session or post an update in a project. It can't message classic projects.",
+          "type": "good"
+        },
+        {
+          "title": "Control what it spends",
+          "body": "Briefs and check-ins count towards your weekly limit, not the five-hour one. Turn off the ones you don't read.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "What could you take on for me this week?",
+          "desc": "It suggests tasks from your email and calendar, and you choose"
+        },
+        {
+          "cmd": "Every Friday at 3 pm, list what I committed to this week",
+          "desc": "A routine"
+        },
+        {
+          "cmd": "Find everything I've promised people by email and haven't done",
+          "desc": "A good first bigger job"
+        },
+        {
+          "cmd": "Pause all scheduled tasks",
+          "desc": "A button in Settings. It stops briefs, check-ins and scheduled tasks, and keeps your data"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Relying on it for something urgent",
+          "body": "It checks at set times, so it can miss what arrives in between.",
+          "type": "bad"
+        },
+        {
+          "title": "Approving without reading",
+          "body": "It can misread a thread or misjudge what matters.",
+          "type": "bad"
+        },
+        {
+          "title": "Thinking that disconnecting an app erases what it read",
+          "body": "That information can stay in your chats, tasks and memory. Remove it there too.",
+          "type": "bad"
+        },
+        {
+          "title": "Leaving accounts signed in after you take control of its browser",
+          "body": "When you hand it back, Claude can use those sign-ins. Sign out of anything it shouldn't use.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

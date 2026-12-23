@@ -69,7 +69,7 @@ export function validateConfig(config: Json): string[] {
   return errors;
 }
 
-const VARIANTS = ["commands", "shortcuts", "code", "table", "tips", "cards", "text"];
+const VARIANTS = ["commands", "shortcuts", "code", "table", "steps", "tips", "cards", "text"];
 
 /** Checks a parsed reference file. Returns problems; empty means valid. */
 export function validateReference(data: Json, where: string): string[] {
@@ -78,6 +78,7 @@ export function validateReference(data: Json, where: string): string[] {
   if (data.intro !== undefined && typeof data.intro !== "string") errors.push(`${where}: "intro" must be text`);
   if (data.checked !== undefined && (!isStr(data.checked) || !DATE.test(data.checked))) errors.push(`${where}: "checked" must be a date like 2026-12-23`);
   if (data.sources !== undefined && (!Array.isArray(data.sources) || !data.sources.every((s) => isObj(s) && isStr(s.title) && isStr(s.url) && s.url.startsWith("https://")))) errors.push(`${where}: "sources" must be a list of { title, url } with https links`);
+  if (data.related !== undefined && (!Array.isArray(data.related) || !data.related.every(isStr))) errors.push(`${where}: "related" must be a list of entry keys`);
   if (!Array.isArray(data.sections)) return [...errors, `${where}: "sections" must be a list`];
   data.sections.forEach((sec, i) => {
     const at = `${where} sections[${i}]`;
@@ -86,6 +87,7 @@ export function validateReference(data: Json, where: string): string[] {
     switch (sec.variant) {
       case "commands":
       case "shortcuts":
+      case "steps":
       case "tips":
       case "cards":
         if (!Array.isArray(sec.items) || !sec.items.every(isObj)) errors.push(`${at}: "items" must be a list of objects`);

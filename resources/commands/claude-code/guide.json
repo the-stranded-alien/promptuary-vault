@@ -1,0 +1,218 @@
+{
+  "type": "reference",
+  "intro": "Claude Code works in your project: it reads the code, makes changes, runs commands and checks the result. Start here, then use the other pages in this group for detail.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Quickstart",
+      "url": "https://code.claude.com/docs/en/quickstart"
+    },
+    {
+      "title": "Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Tips from the Claude Code team",
+      "url": "https://support.claude.com/en/articles/14554000-claude-code-power-user-tips"
+    },
+    {
+      "title": "Cheatsheet",
+      "url": "https://support.claude.com/en/articles/14553413-claude-code-cheatsheet"
+    }
+  ],
+  "related": [
+    "skills/claude-code/claude-init",
+    "skills/claude-code/claude-pr-review",
+    "skills/claude-code/claude-hooks",
+    "prompts/system/claude-code-agent",
+    "workflows/agentic/code-feature"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Install it",
+          "body": "Use the command below in a terminal, or the desktop app, VS Code, JetBrains or claude.ai/code. You need a paid Claude plan, a Claude Console account or a supported cloud provider."
+        },
+        {
+          "title": "Open your project and run claude",
+          "body": "Sign in when it asks. Then ask what the project does, to see what it understands."
+        },
+        {
+          "title": "Run /init",
+          "body": "It reads the project and writes a first CLAUDE.md. Cut that down to what Claude couldn't work out alone."
+        },
+        {
+          "title": "Make one small change",
+          "body": "Say what should be different and how to check it. Then read the changes with /diff."
+        }
+      ]
+    },
+    {
+      "variant": "code",
+      "title": "Install",
+      "language": "bash",
+      "code": "# macOS, Linux and WSL\ncurl -fsSL https://claude.ai/install.sh | bash\n\n# Windows PowerShell\nirm https://claude.ai/install.ps1 | iex\n\n# Then, in your project\nclaude",
+      "note": "This version updates itself. Homebrew and WinGet work too, but you update those yourself."
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Keep CLAUDE.md short and shared",
+          "body": "Put build and test commands, conventions and surprises in it, and keep it in git.",
+          "type": "info"
+        },
+        {
+          "title": "Allow the safe commands",
+          "body": "Use /permissions for tests, lint and build, so you're asked only about what matters.",
+          "type": "info"
+        },
+        {
+          "title": "Know which mode you're in",
+          "body": "Recent versions start in auto mode, where a second check reviews risky actions. Shift+Tab changes the mode.",
+          "type": "info"
+        },
+        {
+          "title": "Connect the tools you copy from",
+          "body": "Add your issue tracker or database as an MCP server instead of pasting from it.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Plan first when it's unclear",
+          "body": "Use plan mode for changes across several files. Correct the plan, then let it build.",
+          "type": "good"
+        },
+        {
+          "title": "Give it a way to check its work",
+          "body": "A test, a build or a screenshot. The Claude Code team calls this the most important tip.",
+          "type": "good"
+        },
+        {
+          "title": "One task, one session",
+          "body": "Use /clear between tasks. Old conversation gets in the way.",
+          "type": "good"
+        },
+        {
+          "title": "Review before you commit",
+          "body": "Read the diff, and run /code-review for a second look.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Work in parallel",
+          "body": "claude --worktree starts a session in its own copy of the project. Three to five at once is common on the Claude Code team.",
+          "type": "good"
+        },
+        {
+          "title": "Turn corrections into rules",
+          "body": "After a mistake, say: “Update CLAUDE.md so you don't do that again.”",
+          "type": "good"
+        },
+        {
+          "title": "Make a skill of what you repeat",
+          "body": "If you do it more than once a day, put it in .claude/skills with a SKILL.md.",
+          "type": "good"
+        },
+        {
+          "title": "Use a hook for what must always happen",
+          "body": "Formatting after an edit, for example. An instruction can be missed, a hook can't.",
+          "type": "good"
+        },
+        {
+          "title": "Send noisy work to a subagent",
+          "body": "Searching and log reading stay out of your main conversation.",
+          "type": "good"
+        },
+        {
+          "title": "Ask it to prove it",
+          "body": "“Prove to me this works” or “Compare the behaviour with main”.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "/init",
+          "desc": "Write a first CLAUDE.md"
+        },
+        {
+          "cmd": "/plan",
+          "desc": "Plan before changing anything"
+        },
+        {
+          "cmd": "/clear",
+          "desc": "Start fresh, keeping project memory"
+        },
+        {
+          "cmd": "/context",
+          "desc": "See what fills the context window"
+        },
+        {
+          "cmd": "/rewind",
+          "desc": "Go back to an earlier point, in the conversation, the code or both"
+        },
+        {
+          "cmd": "/btw",
+          "desc": "Ask a side question without disturbing the work",
+          "example": "/btw what does the retry logic do?"
+        },
+        {
+          "cmd": "Shift+Tab",
+          "desc": "Change the permission mode"
+        },
+        {
+          "cmd": "Esc",
+          "desc": "Stop Claude and redirect it"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Correcting the same thing again and again",
+          "body": "After two tries, use /rewind or /clear and write a better first message.",
+          "type": "bad"
+        },
+        {
+          "title": "A long CLAUDE.md",
+          "body": "The important rules get lost. Remove any line that wouldn't cause a mistake if it were gone.",
+          "type": "bad"
+        },
+        {
+          "title": "Accepting work nobody checked",
+          "body": "It can look right and miss a case. No check, no merge.",
+          "type": "bad"
+        },
+        {
+          "title": "Running two sessions in the same folder",
+          "body": "They overwrite each other's changes. Give each one a worktree.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

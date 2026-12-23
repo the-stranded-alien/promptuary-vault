@@ -10,7 +10,7 @@ const THEMES = [
   { name: "light high contrast", prefs: { theme: "light", highContrast: true } },
   { name: "dark high contrast", prefs: { theme: "dark", highContrast: true } },
 ];
-const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
+const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/", "/commands/claude-duet/guide/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
 
 async function axe(page: Page) {
   await page.waitForTimeout(450); // let entrance animations settle
@@ -20,7 +20,7 @@ async function axe(page: Page) {
 
 for (const theme of THEMES) {
   test(`no axe violations, console errors or unmapped icon colours (${theme.name})`, async ({ page }) => {
-    test.setTimeout(90_000); // eight pages, each checked by axe
+    test.setTimeout(120_000); // ten pages, each checked by axe
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));
@@ -161,6 +161,19 @@ test("menus and dialogs open, stay on screen and close with Escape", async ({ pa
   await expect(help.getByRole("heading", { level: 4 })).toHaveCount(1);
   await help.getByRole("button", { name: "Open Storage" }).click();
   await expect(dialog.getByRole("heading", { level: 3, name: "Storage" })).toBeVisible();
+});
+
+test("a tool guide has its parts, leads to matching entries, and copies as a prompt of your own", async ({ page }) => {
+  await page.goto("/commands/chatgpt/");
+  await page.getByRole("main").getByRole("link", { name: /^ChatGPT guide/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "ChatGPT guide" })).toBeVisible();
+  for (const name of ["Start here", "Common mistakes", "Use these with it", "Sources"]) await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+  await page.getByRole("region", { name: "Use these with it" }).getByRole("link", { name: /Data Analysis/i }).click();
+  await expect(page).toHaveURL(/\/prompts\/data\/data-analysis\/$/);
+  await page.goBack();
+  await page.getByRole("button", { name: "Make it mine" }).click();
+  await expect(page).toHaveURL(/\/mine\/entry\/\?id=.*edit=1/);
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("ChatGPT guide");
 });
 
 test("320 and 390px wide: no horizontal scroll, the drawer opens and closes", async ({ page }) => {

@@ -77,6 +77,8 @@ const load = cache((): Loaded => {
     })),
   }));
 
+  for (const [key, c] of content) for (const r of c.reference?.related ?? []) if (!content.has(r)) errors.push(`${key}: "related" names an entry that doesn't exist (${r})`);
+
   if (errors.length) {
     throw new Error(`AI Vault content has ${errors.length} problem(s):\n  - ${errors.join("\n  - ")}`);
   }

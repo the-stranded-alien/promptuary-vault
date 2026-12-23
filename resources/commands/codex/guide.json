@@ -1,0 +1,230 @@
+{
+  "type": "reference",
+  "intro": "Codex is OpenAI's coding agent. It works in the ChatGPT desktop app, your terminal, your editor and the cloud. Start here, then use the other pages in this group for detail.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Best practices",
+      "url": "https://learn.chatgpt.com/guides/best-practices"
+    },
+    {
+      "title": "Codex CLI",
+      "url": "https://learn.chatgpt.com/docs/codex/cli"
+    },
+    {
+      "title": "AGENTS.md",
+      "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md"
+    },
+    {
+      "title": "Skills",
+      "url": "https://learn.chatgpt.com/docs/build-skills"
+    },
+    {
+      "title": "Prompting",
+      "url": "https://learn.chatgpt.com/docs/prompting"
+    }
+  ],
+  "related": [
+    "skills/codex/codex-agent",
+    "skills/codex/codex-workflow",
+    "prompts/system/codex-agent",
+    "prompts/coding/code-review",
+    "workflows/agentic/code-feature"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Install it",
+          "body": "Use the command below, or choose Codex in the ChatGPT desktop app. Sign in with your ChatGPT account."
+        },
+        {
+          "title": "Open your project and run codex",
+          "body": "Ask it to explain the project first."
+        },
+        {
+          "title": "Run /init",
+          "body": "It writes a first AGENTS.md. Edit it to match how you really build, test and review."
+        },
+        {
+          "title": "Give it four things",
+          "body": "The goal, the context (type @ to mention files), the constraints, and what must be true when it's done."
+        },
+        {
+          "title": "Run /review",
+          "body": "Check the changes before you accept them."
+        }
+      ]
+    },
+    {
+      "variant": "code",
+      "title": "Install",
+      "language": "bash",
+      "code": "# macOS and Linux\ncurl -fsSL https://chatgpt.com/codex/install.sh | sh\n\n# Or with npm or Homebrew\nnpm install -g @openai/codex\nbrew install --cask codex\n\n# Then, in your project\ncodex"
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Keep AGENTS.md practical",
+          "body": "Layout, commands, conventions, what not to do, and what done means. Your own defaults go in ~/.codex/AGENTS.md.",
+          "type": "info"
+        },
+        {
+          "title": "Put settings in the right file",
+          "body": "Yours in ~/.codex/config.toml, the project's in .codex/config.toml. The terminal, editor and desktop app share them.",
+          "type": "info"
+        },
+        {
+          "title": "Start with tight permissions",
+          "body": "Loosen the sandbox and approvals only for projects you trust, once you see the need.",
+          "type": "info"
+        },
+        {
+          "title": "Add one or two MCP servers",
+          "body": "Choose the ones that end a copying job you do often, not every tool you have.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Plan hard tasks first",
+          "body": "Use /plan or Shift+Tab. Or ask Codex to interview you until the idea is clear.",
+          "type": "good"
+        },
+        {
+          "title": "Say how to check it",
+          "body": "Name the tests, lint and build to run, in the prompt or in AGENTS.md.",
+          "type": "good"
+        },
+        {
+          "title": "Match the effort to the task",
+          "body": "Low for small, clear jobs. Medium or high for complex changes and debugging. Extra high for long ones.",
+          "type": "good"
+        },
+        {
+          "title": "One chat for each result",
+          "body": "Stay in the chat while it's the same problem. Use /fork when the work really splits.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Steer or queue while it works",
+          "body": "In the terminal, Enter adds your message to the current run. Tab saves it for the next one.",
+          "type": "good"
+        },
+        {
+          "title": "Learn from a repeated mistake",
+          "body": "The second time, ask for a short retrospective and an AGENTS.md update.",
+          "type": "good"
+        },
+        {
+          "title": "Make a skill, then schedule it",
+          "body": "The skill says how, the schedule says when. Start with $skill-creator, and schedule only what already works by hand.",
+          "type": "good"
+        },
+        {
+          "title": "Name skills after their job",
+          "body": "The terminal version lists skills by name only, so a clear name helps Codex choose the right one.",
+          "type": "good"
+        },
+        {
+          "title": "Give each task a worktree",
+          "body": "Two tasks can then change the same files without getting in each other's way.",
+          "type": "good"
+        },
+        {
+          "title": "Bring your set-up with you",
+          "body": "/import brings in set-up, projects and chats from Claude Code or Cursor.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "/init",
+          "desc": "Write a first AGENTS.md"
+        },
+        {
+          "cmd": "/plan",
+          "desc": "Plan before changing anything"
+        },
+        {
+          "cmd": "/review",
+          "desc": "Review uncommitted changes, a commit or a branch"
+        },
+        {
+          "cmd": "/permissions",
+          "desc": "Choose what it can do without asking"
+        },
+        {
+          "cmd": "/model",
+          "desc": "Choose the model and effort"
+        },
+        {
+          "cmd": "/diff",
+          "desc": "See the changes, including new files"
+        },
+        {
+          "cmd": "/compact",
+          "desc": "Shorten a long chat"
+        },
+        {
+          "cmd": "/resume",
+          "desc": "Go back to a saved chat"
+        },
+        {
+          "cmd": "$",
+          "desc": "Mention a skill",
+          "example": "$skill-creator"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Putting lasting rules in every prompt",
+          "body": "Move them to AGENTS.md or a skill.",
+          "type": "bad"
+        },
+        {
+          "title": "Not saying how to build and test",
+          "body": "Codex can't check what it can't run.",
+          "type": "bad"
+        },
+        {
+          "title": "Giving full access on day one",
+          "body": "Learn how it works first.",
+          "type": "bad"
+        },
+        {
+          "title": "One chat for the whole project",
+          "body": "It fills up with old detail and the results get worse.",
+          "type": "bad"
+        },
+        {
+          "title": "Watching every step",
+          "body": "Give it a clear task and do something else meanwhile.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

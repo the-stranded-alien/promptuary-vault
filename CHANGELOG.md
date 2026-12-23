@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0 (2026-12-23)
+
+- The Commands section is now called Tools. Its address (`/commands/`) and every entry's address are unchanged, so favourites, notes and links still work.
+- New guides for Claude, Claude Duet, Claude Code, ChatGPT and Codex, written from the official pages, with sources and the day they were checked. ChatGPT keyboard shortcuts too.
+- Reference pages can have numbered steps, tables of plain words, and `related` entries (the build checks that they exist).
+- Make it mine on a guide or technique now makes a prompt, not a slash command.
+
 ## 1.7.0 (2026-12-23)
 
 - Sync to a folder, both ways: `prompts/`, `skills/<name>/SKILL.md`, `commands/`, `workflows/`, `evals/` and `vault.json`. Favourites too. Chrome and Edge on a computer.

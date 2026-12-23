@@ -1,0 +1,270 @@
+{
+  "type": "reference",
+  "intro": "ChatGPT answers questions, researches, and makes documents, spreadsheets, slides and images. Chat and Work are now one place on most paid plans; if you still see two tabs, use Work for longer jobs.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Get started with ChatGPT",
+      "url": "https://learn.chatgpt.com/docs/get-started-with-chatgpt"
+    },
+    {
+      "title": "Prompting",
+      "url": "https://learn.chatgpt.com/docs/prompting"
+    },
+    {
+      "title": "Agentic tools in ChatGPT",
+      "url": "https://help.openai.com/en/articles/20001275-agentic-tools-in-chatgpt"
+    },
+    {
+      "title": "Projects",
+      "url": "https://help.openai.com/en/articles/10169521-projects-in-chatgpt"
+    },
+    {
+      "title": "Memory",
+      "url": "https://help.openai.com/en/articles/8590148-memory-in-chatgpt"
+    },
+    {
+      "title": "Custom instructions",
+      "url": "https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions"
+    },
+    {
+      "title": "Deep research",
+      "url": "https://help.openai.com/en/articles/10500283-deep-research-in-chatgpt"
+    },
+    {
+      "title": "Scheduled tasks",
+      "url": "https://learn.chatgpt.com/docs/automations"
+    },
+    {
+      "title": "Skills",
+      "url": "https://help.openai.com/en/articles/20001066-skills-in-chatgpt"
+    },
+    {
+      "title": "Your dot",
+      "url": "https://learn.chatgpt.com/docs/dots/getting-started"
+    },
+    {
+      "title": "Release notes",
+      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+    }
+  ],
+  "related": [
+    "prompts/writing/blog-post",
+    "prompts/data/data-analysis",
+    "skills/research/deep-research",
+    "commands/techniques/meta-prompting",
+    "prompts/ai-ops/prompt-optimizer"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Ask in your own words",
+          "body": "A short prompt is often enough. For bigger jobs add the goal, the context, the output you want and the limits."
+        },
+        {
+          "title": "Read it and ask for one change",
+          "body": "“Make the opening more direct and keep the evidence.” You don't need to start again."
+        },
+        {
+          "title": "Choose how hard it thinks",
+          "body": "Instant is for quick replies. Choose more reasoning in the message box for hard questions, files and work on the web."
+        },
+        {
+          "title": "Make a project for work that continues",
+          "body": "It keeps chats, files and instructions together."
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "Which part to use",
+      "plain": true,
+      "columns": [
+        "You want",
+        "Use"
+      ],
+      "rows": [
+        [
+          "A quick answer or idea",
+          "Instant"
+        ],
+        [
+          "A file, an analysis or a job with several steps",
+          "More reasoning, or the Work tab if you have one"
+        ],
+        [
+          "A report with sources",
+          "Deep research, in the + menu"
+        ],
+        [
+          "The same files and rules in every chat",
+          "A project"
+        ],
+        [
+          "Something done on a schedule",
+          "A scheduled task"
+        ],
+        [
+          "An assistant that follows up by itself",
+          "Your dot (paid plans, 18 and over, where it's available)"
+        ],
+        [
+          "A chat that memory doesn't keep",
+          "A temporary chat. Choose Unpersonalized if it shouldn't use existing memories either"
+        ],
+        [
+          "Changes to code",
+          "Codex"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Write custom instructions",
+          "body": "In Settings, under Personalization. Free and Go plans allow 1,500 characters, the other plans 5,000.",
+          "type": "info"
+        },
+        {
+          "title": "Check its memory",
+          "body": "Also under Personalization. Correct the summary, or delete what shouldn't be there.",
+          "type": "info"
+        },
+        {
+          "title": "Give a project its own rules",
+          "body": "Project instructions replace your general ones inside that project.",
+          "type": "info"
+        },
+        {
+          "title": "Keep a client or private topic apart",
+          "body": "Choose Project-only memory in the project's settings.",
+          "type": "info"
+        },
+        {
+          "title": "Add plugins for the apps you use",
+          "body": "Type @ in the message box to choose one. Each brings instructions, connections or both.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Say who it's for and how it'll be used",
+          "body": "“A one-page summary a director can scan before the meeting, decision first.”",
+          "type": "good"
+        },
+        {
+          "title": "Name the source",
+          "body": "“Use the latest plan in Drive and the project's Slack channel.” Attach only what matters, and say what to take from it.",
+          "type": "good"
+        },
+        {
+          "title": "Set one or two limits",
+          "body": "“Keep the approved figures unchanged.” “Prepare a draft, don't send it.”",
+          "type": "good"
+        },
+        {
+          "title": "Ask for a final check",
+          "body": "“Flag anything you couldn't verify.” Then read it yourself.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Change the research plan before it runs",
+          "body": "Deep research shows its plan first. Fix the scope and the sources there.",
+          "type": "good"
+        },
+        {
+          "title": "Save good answers into the project",
+          "body": "Add to project sources keeps a summary or decision for later chats.",
+          "type": "good"
+        },
+        {
+          "title": "Let events start a task",
+          "body": "On eligible plans, a new email, Slack message or GitHub change can start one. Set it up on the web or your phone.",
+          "type": "good"
+        },
+        {
+          "title": "Test the prompt before you schedule it",
+          "body": "Run it in a normal chat, then review the first few scheduled runs.",
+          "type": "good"
+        },
+        {
+          "title": "Turn a repeated job into a skill",
+          "body": "Skills hold instructions, examples and code. Where you can make them depends on your plan and on the app you use.",
+          "type": "good"
+        },
+        {
+          "title": "Watch one allowance",
+          "body": "On the combined experience, ChatGPT and Codex share it. See Settings, then Usage.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "/Deepresearch",
+          "desc": "Start deep research from the message box"
+        },
+        {
+          "cmd": "@",
+          "desc": "Choose a plugin or skill"
+        },
+        {
+          "cmd": "+",
+          "desc": "Tools, files and apps"
+        },
+        {
+          "cmd": "⌘K or Ctrl+K",
+          "desc": "Open the command menu in the desktop app"
+        },
+        {
+          "cmd": "⌘/ or Ctrl+/",
+          "desc": "See every shortcut in the desktop app"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Writing a long recipe",
+          "body": "Describe the result, and the process only when the process matters.",
+          "type": "bad"
+        },
+        {
+          "title": "Deleting a chat to make it forget",
+          "body": "A saved memory is stored separately. Delete both.",
+          "type": "bad"
+        },
+        {
+          "title": "Choosing high reasoning and expecting a research report",
+          "body": "That doesn't select Deep research. Choose it in the + menu.",
+          "type": "bad"
+        },
+        {
+          "title": "Trusting a shared project with private notes",
+          "body": "Everyone in it can see its chats, files and instructions.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}

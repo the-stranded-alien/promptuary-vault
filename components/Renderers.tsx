@@ -190,16 +190,24 @@ function RefBlock({ sec, id }: { sec: RefSection; id: string }) {
       );
     case "table":
       return (
-        <div className="v-ref-table" tabIndex={0} role="region" aria-labelledby={id}>
+        <div className="v-ref-table" tabIndex={0} role="group" aria-labelledby={id}>
           <table>
             <thead><tr>{sec.columns.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr></thead>
             <tbody>
               {sec.rows.map((row, ri) => (
-                <tr key={ri}>{row.map((cell, ci) => <td key={ci}>{ci === 0 ? <code>{cell}</code> : cell}</td>)}</tr>
+                <tr key={ri}>{row.map((cell, ci) => <td key={ci}>{ci === 0 ? (sec.plain ? <strong>{cell}</strong> : <code>{cell}</code>) : cell}</td>)}</tr>
               ))}
             </tbody>
           </table>
         </div>
+      );
+    case "steps":
+      return (
+        <ol className="v-steps">
+          {sec.items.map((s, i) => (
+            <li key={i}><div><div className="t">{s.title}</div><div className="b">{s.body}</div></div></li>
+          ))}
+        </ol>
       );
     case "tips":
       return (
@@ -234,7 +242,7 @@ function RefBlock({ sec, id }: { sec: RefSection; id: string }) {
   }
 }
 
-export function ReferenceView({ data }: { data: ReferenceData }) {
+export function ReferenceView({ data, related }: { data: ReferenceData; related?: ReactNode }) {
   return (
     <div className="v-ref">
       {data.intro && <p className="v-ref-intro">{data.intro}</p>}
@@ -244,6 +252,7 @@ export function ReferenceView({ data }: { data: ReferenceData }) {
           <RefBlock sec={sec} id={`ref-${i}`} />
         </section>
       ))}
+      {related}
       {data.sources && data.sources.length > 0 && (
         <footer className="v-ref-sources">
           <h2>Sources</h2>

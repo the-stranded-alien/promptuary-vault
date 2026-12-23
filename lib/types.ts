@@ -55,13 +55,15 @@ export interface SearchDoc {
 export interface CmdItem { cmd: string; desc: string; example?: string; badge?: string }
 export interface ShortcutItem { keys: string[]; action: string; note?: string }
 export interface TipItem { title: string; body: string; type?: "info" | "warning" | "good" | "bad" }
+export interface StepItem { title: string; body: string }
 export interface CardItem { title: string; subtitle?: string; body: string; badge?: string; badgeColor?: string }
 
 export type RefSection =
   | { variant: "commands"; title: string; description?: string; items: CmdItem[] }
   | { variant: "shortcuts"; title: string; description?: string; items: ShortcutItem[] }
   | { variant: "code"; title: string; description?: string; language: string; code: string; note?: string }
-  | { variant: "table"; title: string; description?: string; columns: string[]; rows: string[][] }
+  | { variant: "table"; title: string; description?: string; columns: string[]; rows: string[][]; /** The first column is words, not code. */ plain?: boolean }
+  | { variant: "steps"; title: string; description?: string; items: StepItem[] }
   | { variant: "tips"; title: string; description?: string; items: TipItem[] }
   | { variant: "cards"; title: string; description?: string; items: CardItem[] }
   | { variant: "text"; title?: string; content: string };
@@ -72,6 +74,8 @@ export interface ReferenceData {
   /** The day someone last compared this page with its sources (YYYY-MM-DD). */
   checked?: string;
   sources?: { title: string; url: string }[];
+  /** Keys of built-in entries that go well with this page. */
+  related?: string[];
   sections: RefSection[];
 }
 

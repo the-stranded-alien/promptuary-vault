@@ -1,0 +1,185 @@
+{
+  "type": "reference",
+  "intro": "Shortcuts for the ChatGPT desktop app on a Mac. On Windows most use Ctrl instead of ⌘ and Alt instead of ⌥. The app lists them all with ⌘/ or Ctrl+/.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Commands and shortcuts",
+      "url": "https://learn.chatgpt.com/docs/reference/commands"
+    }
+  ],
+  "related": [],
+  "sections": [
+    {
+      "variant": "shortcuts",
+      "title": "Everywhere",
+      "items": [
+        {
+          "keys": [
+            "⌘",
+            "K"
+          ],
+          "action": "Open the command menu"
+        },
+        {
+          "keys": [
+            "⌘",
+            "/"
+          ],
+          "action": "Show all shortcuts"
+        },
+        {
+          "keys": [
+            "⌘",
+            ","
+          ],
+          "action": "Settings"
+        },
+        {
+          "keys": [
+            "⌘",
+            "B"
+          ],
+          "action": "Show or hide the sidebar"
+        }
+      ]
+    },
+    {
+      "variant": "shortcuts",
+      "title": "Chats",
+      "items": [
+        {
+          "keys": [
+            "⌘",
+            "N"
+          ],
+          "action": "New chat"
+        },
+        {
+          "keys": [
+            "⌘",
+            "⇧",
+            "N"
+          ],
+          "action": "New temporary chat"
+        },
+        {
+          "keys": [
+            "⌘",
+            "F"
+          ],
+          "action": "Find in this chat"
+        },
+        {
+          "keys": [
+            "⌘",
+            "⌥",
+            "P"
+          ],
+          "action": "Pin or unpin"
+        },
+        {
+          "keys": [
+            "⌘",
+            "⌥",
+            "R"
+          ],
+          "action": "Rename"
+        },
+        {
+          "keys": [
+            "⌘",
+            "⇧",
+            "A"
+          ],
+          "action": "Archive"
+        },
+        {
+          "keys": [
+            "⌘",
+            "1–9"
+          ],
+          "action": "Go to chat 1 to 9"
+        }
+      ]
+    },
+    {
+      "variant": "shortcuts",
+      "title": "Writing",
+      "items": [
+        {
+          "keys": [
+            "⌃",
+            "⇧",
+            "M"
+          ],
+          "action": "Choose the effort",
+          "note": "Ctrl+Shift+M on Windows"
+        },
+        {
+          "keys": [
+            "⌃",
+            "⌘",
+            "M"
+          ],
+          "action": "Open recent models",
+          "note": "Alt+M on Windows"
+        },
+        {
+          "keys": [
+            "⌃",
+            "⇧",
+            "V"
+          ],
+          "action": "Start a voice chat",
+          "note": "Mac, where voice is available"
+        },
+        {
+          "keys": [
+            "↑"
+          ],
+          "action": "Bring back your last prompt",
+          "note": "when the box is empty"
+        }
+      ]
+    },
+    {
+      "variant": "shortcuts",
+      "title": "Browser and Codex",
+      "items": [
+        {
+          "keys": [
+            "⌘",
+            "T"
+          ],
+          "action": "Open a browser tab"
+        },
+        {
+          "keys": [
+            "⌃",
+            "3"
+          ],
+          "action": "Switch to Codex",
+          "note": "Alt+3 on Windows"
+        },
+        {
+          "keys": [
+            "⌘",
+            "J"
+          ],
+          "action": "Show or hide the bottom panel",
+          "note": "Codex"
+        },
+        {
+          "keys": [
+            "⌃",
+            "⇧",
+            "G"
+          ],
+          "action": "Open the review tab",
+          "note": "Codex"
+        }
+      ]
+    }
+  ]
+}

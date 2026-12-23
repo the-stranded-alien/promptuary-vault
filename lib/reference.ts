@@ -30,6 +30,9 @@ export function referenceToMarkdown(title: string, data: ReferenceData): string 
         out.push(`| ${sec.columns.join(" | ")} |`, `| ${sec.columns.map(() => "---").join(" | ")} |`);
         for (const row of sec.rows) out.push(`| ${row.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |`);
         break;
+      case "steps":
+        sec.items.forEach((s, i) => out.push(`${i + 1}. **${s.title}**: ${s.body}`));
+        break;
       case "tips":
         for (const t of sec.items) out.push(`- **${t.title}**: ${t.body}`);
         break;

@@ -24,7 +24,7 @@ export function SectionView({ sectionId, categoryId }: { sectionId: string; cate
         <span className="v-tile-icon"><NamedIcon name={category?.icon ?? section.icon} size={20} /></span>
         <div>
           <h1 className="v-page-title">{category ? category.name : section.name}</h1>
-          <p className="v-page-lede">{category ? `${category.items.length} ${section.name.toLowerCase()} in ${category.name}.` : section.description}</p>
+          <p className="v-page-lede">{category ? section.id === "commands" ? `${category.items.length} ${category.items.length === 1 ? "page" : "pages"} on ${category.name}.` : `${category.items.length} ${section.name.toLowerCase()} in ${category.name}.` : section.description}</p>
         </div>
       </div>
 

@@ -16,6 +16,7 @@ import type { ReferenceData } from "@/lib/types";
 import { extractVars, fillVars, fillVarsForPreview, varLabel } from "@/lib/vars";
 import { FilesPanel } from "./FilesPanel";
 import { HistoryDialog } from "./HistoryDialog";
+import { ItemList } from "./Browser";
 import { FavouriteButton } from "./ItemCard";
 import { MarkdownPreview, ReferenceView, SourceView } from "./Renderers";
 import { Kbd, Menu, isTyping, type MenuEntry } from "./ui";
@@ -151,7 +152,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
   /** A copy to edit, with the blanks as they're filled in here. */
   async function makeCopy() {
     const id = crypto.randomUUID();
-    const kind = own?.kind ?? kindOfSection(section.id);
+    const kind = own?.kind ?? (section.id === "commands" ? "prompt" : kindOfSection(section.id)) /* guides aren't slash commands */;
     try {
       const r = await saveEntry({ ...(own ?? blankEntry(id, kind)), id, title: own ? `${item.title} (copy)` : item.title, description: item.description, body: markdown, tags: item.tags, created: new Date().toISOString(), ...(own ? {} : { from: itemKey }) }, null);
       if (!r.ok) throw new Error();
@@ -181,6 +182,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const goesWith = (reference?.related ?? []).map((k) => byKey.get(k)?.item).filter((i) => i !== undefined);
   const filename = `${item.id}.md`;
   const menu: MenuEntry[] = [
     ...(own ? [
@@ -207,7 +209,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
     ...(own ? [{ divider: true } as const, { label: "Delete", icon: Trash, onSelect: () => void removeOwn(own).then((ok) => { if (ok) router.push("/mine/"); }) }] : []),
   ];
 
-  const kindLabel = own ? `Your ${kindOf(own.kind).name.toLowerCase()}` : reference ? "Reference" : section.id === "skills" ? "Skill" : section.name.replace(/s$/, "");
+  const kindLabel = own ? `Your ${kindOf(own.kind).name.toLowerCase()}` : reference ? (item.id === "guide" ? "Guide" : "Reference") : section.id === "commands" ? "Technique" : section.id === "skills" ? "Skill" : section.name.replace(/s$/, "");
   const clearVars = () => {
     const before = values;
     setVars(itemKey, {});
@@ -280,7 +282,12 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
               {view !== "preview" && <SourceView text={filled} />}
               {view !== "source" && (
                 <div className="v-doc-body" tabIndex={view === "split" ? 0 : undefined}>
-                  {reference ? <ReferenceView data={reference} /> : <MarkdownPreview markdown={preview} />}
+                  {reference ? <ReferenceView data={reference} related={goesWith.length > 0 && (
+                    <section aria-labelledby="goes-with">
+                      <div className="v-ref-head"><h2 id="goes-with">Use these with it</h2></div>
+                      <ItemList items={goesWith} showSection />
+                    </section>
+                  )} /> : <MarkdownPreview markdown={preview} />}
                 </div>
               )}
             </div>
@@ -306,7 +313,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
           {varsPanel && <div className="v-wide-only">{varsPanel}</div>}
           <NotesPanel itemKey={itemKey} title={item.title} />
           {own && <FilesPanel entry={own} />}
-          <section className="v-panel" aria-labelledby="related-h">
+          {category.items.length > 1 && <section className="v-panel" aria-labelledby="related-h">
             <div className="v-panel-head">
               <NamedIcon name={category.icon} size={16} />
               <h2 id="related-h">More in {category.name}</h2>
@@ -321,7 +328,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
         </aside>
       </div>
       {own && <HistoryDialog entry={own} open={history} onClose={() => setHistory(false)} />}

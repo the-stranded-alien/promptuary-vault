@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.7.0";
+export const APP_VERSION = "1.8.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.8.0",
+    date: "2026-12-23",
+    notes: [
+      "Commands is now Tools, with a guide each for Claude, Claude Duet, Claude Code, ChatGPT and Codex.",
+      "Every guide has first steps, set-up, daily habits, master tips, shortcuts and common mistakes.",
+      "Each one links to its official sources and to entries here that go well with it.",
+      "The Claude Code and Codex pages are in the same place, so your links, favourites and notes still work.",
+    ],
+  },
   {
     version: "1.7.0",
     date: "2026-12-23",

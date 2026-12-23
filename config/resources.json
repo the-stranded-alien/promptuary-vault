@@ -739,16 +739,64 @@
     },
     {
       "id": "commands",
-      "name": "Commands",
+      "name": "Tools",
       "icon": "terminal",
       "primary": true,
-      "description": "Reference for Claude Code and Codex commands, tips, and prompting techniques",
+      "description": "Guides to Claude, Claude Duet, Claude Code, ChatGPT and Codex, with commands and prompting techniques",
       "categories": [
+        {
+          "id": "claude",
+          "name": "Claude",
+          "icon": "message",
+          "items": [
+            {
+              "id": "guide",
+              "title": "Claude guide",
+              "description": "Projects, skills, Research and the habits that get better work from the Claude app",
+              "file": "claude/guide.json",
+              "tags": [
+                "guide",
+                "claude"
+              ],
+              "added": "2026-12-23"
+            }
+          ]
+        },
+        {
+          "id": "claude-duet",
+          "name": "Claude Duet",
+          "icon": "robot",
+          "items": [
+            {
+              "id": "guide",
+              "title": "Claude Duet guide",
+              "description": "Set up the assistant that starts work before you ask, and hand it the right things",
+              "file": "claude-duet/guide.json",
+              "tags": [
+                "guide",
+                "claude",
+                "claude duet"
+              ],
+              "added": "2026-12-23"
+            }
+          ]
+        },
         {
           "id": "claude-code-commands",
           "name": "Claude Code",
           "icon": "terminal",
           "items": [
+            {
+              "id": "guide",
+              "title": "Claude Code guide",
+              "description": "From install to working in parallel: set-up, habits, tips and mistakes",
+              "file": "claude-code/guide.json",
+              "tags": [
+                "guide",
+                "claude code"
+              ],
+              "added": "2026-12-23"
+            },
             {
               "id": "slash-commands",
               "title": "Slash Commands",
@@ -905,10 +953,51 @@
           ]
         },
         {
+          "id": "chatgpt",
+          "name": "ChatGPT",
+          "icon": "lightning",
+          "items": [
+            {
+              "id": "guide",
+              "title": "ChatGPT guide",
+              "description": "Prompts, projects, deep research, scheduled tasks and memory, used well",
+              "file": "chatgpt/guide.json",
+              "tags": [
+                "guide",
+                "chatgpt"
+              ],
+              "added": "2026-12-23"
+            },
+            {
+              "id": "keyboard-shortcuts",
+              "title": "ChatGPT Keyboard Shortcuts",
+              "description": "The desktop app shortcuts worth learning",
+              "file": "chatgpt/keyboard-shortcuts.json",
+              "tags": [
+                "chatgpt",
+                "shortcuts",
+                "keyboard"
+              ],
+              "added": "2026-12-23"
+            }
+          ]
+        },
+        {
           "id": "codex-commands",
           "name": "Codex",
           "icon": "command",
           "items": [
+            {
+              "id": "guide",
+              "title": "Codex guide",
+              "description": "From install to scheduled work: set-up, habits, tips and mistakes",
+              "file": "codex/guide.json",
+              "tags": [
+                "guide",
+                "codex"
+              ],
+              "added": "2026-12-23"
+            },
             {
               "id": "codex-cli",
               "title": "Codex CLI Reference",

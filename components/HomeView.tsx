@@ -13,7 +13,7 @@ const STARTERS = [
   "prompts/coding/code-review",
   "prompts/coding/debug",
   "skills/claude-code/claude-hooks",
-  "commands/claude-code-commands/slash-commands",
+  "commands/claude-code-commands/guide",
   "prompts/agentic-ai/agent-system-prompt",
   "workflows/agentic/code-feature",
 ];

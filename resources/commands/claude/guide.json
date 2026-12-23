@@ -1,0 +1,248 @@
+{
+  "type": "reference",
+  "intro": "Claude answers questions, and it can also take on a whole job and hand back finished files. This guide is for the Claude app on the web, your computer and your phone.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Getting started with Claude",
+      "url": "https://academy.claude.com/tutorials/getting-started-with-claude"
+    },
+    {
+      "title": "Claude Cowork and chat are one Claude",
+      "url": "https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude"
+    },
+    {
+      "title": "Projects",
+      "url": "https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects"
+    },
+    {
+      "title": "Research",
+      "url": "https://support.claude.com/en/articles/11088861-use-research-on-claude"
+    },
+    {
+      "title": "Skills",
+      "url": "https://support.claude.com/en/articles/12512180-use-skills-in-claude"
+    },
+    {
+      "title": "Chat search and memory",
+      "url": "https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context"
+    },
+    {
+      "title": "Scheduled tasks",
+      "url": "https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork"
+    },
+    {
+      "title": "Usage limits",
+      "url": "https://support.claude.com/en/articles/9797557-usage-limit-best-practices"
+    },
+    {
+      "title": "Quick entry on a Mac",
+      "url": "https://support.claude.com/en/articles/12626668-use-quick-entry-with-claude-desktop-on-mac"
+    },
+    {
+      "title": "Work safely",
+      "url": "https://support.claude.com/en/articles/13364135-use-claude-cowork-safely"
+    }
+  ],
+  "related": [
+    "prompts/writing/technical-doc",
+    "prompts/data/data-analysis",
+    "skills/research/deep-research",
+    "skills/research/summarise",
+    "commands/techniques/few-shot"
+  ],
+  "sections": [
+    {
+      "variant": "steps",
+      "title": "Start here",
+      "items": [
+        {
+          "title": "Ask for something you need today",
+          "body": "Write as you would to a colleague. Say what you want to end up with, what form it should take, and which files, links or apps to use."
+        },
+        {
+          "title": "Correct the answer",
+          "body": "The first message doesn't have to be perfect. Say what's wrong and Claude adjusts. If you're not sure what to say, tell Claude to ask you questions first."
+        },
+        {
+          "title": "Ask for the finished thing",
+          "body": "Claude can make documents, spreadsheets with working formulas, slides, PDFs, charts and small interactive tools, not only text."
+        },
+        {
+          "title": "Make a project for work that continues",
+          "body": "Add the files and a few lines of instructions once. Every chat in the project starts with them."
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "Which part to use",
+      "plain": true,
+      "columns": [
+        "You want",
+        "Use"
+      ],
+      "rows": [
+        [
+          "A quick answer",
+          "An ordinary message. Claude searches the web when it helps, if web search is on"
+        ],
+        [
+          "A big question answered with sources",
+          "Research. It takes minutes and needs a paid plan"
+        ],
+        [
+          "The same files and rules in every chat",
+          "A project"
+        ],
+        [
+          "A job done the same way each time",
+          "A skill"
+        ],
+        [
+          "A job done every week",
+          "A scheduled task (paid plans)"
+        ],
+        [
+          "Work inside your email, calendar or drive",
+          "A connector"
+        ],
+        [
+          "A chat that isn't saved to your history",
+          "An incognito chat"
+        ]
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Set it up well",
+      "items": [
+        {
+          "title": "Write your instructions once",
+          "body": "In Settings, Instructions for Claude holds who you are, what to assume and how to answer. It applies to every conversation.",
+          "type": "info"
+        },
+        {
+          "title": "Look at what it remembers",
+          "body": "Memory fills in as you go. Read it now and then, and correct what's wrong or out of date. Projects have their own memory.",
+          "type": "info"
+        },
+        {
+          "title": "Connect only the apps you use",
+          "body": "A connector lets Claude read an app and, where you allow it, make changes there. For tools that matter, choose Always ask.",
+          "type": "info"
+        },
+        {
+          "title": "Choose how much it checks with you",
+          "body": "Auto works without stopping at each step. Manual asks before each action. The setting is in the message box.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Daily habits",
+      "items": [
+        {
+          "title": "Say the result, not the steps",
+          "body": "“A one-page summary for my manager, decisions first” works better than a list of instructions.",
+          "type": "good"
+        },
+        {
+          "title": "Put related questions in one message",
+          "body": "It saves back-and-forth, and it uses less of your limit.",
+          "type": "good"
+        },
+        {
+          "title": "Send the whole text",
+          "body": "For editing, paste everything at once with the audience and the points that must stay.",
+          "type": "good"
+        },
+        {
+          "title": "Start long jobs and leave",
+          "body": "Bigger tasks keep running in the cloud when you close your laptop. Work on files or apps on your own computer needs Claude Desktop open.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Master tips",
+      "items": [
+        {
+          "title": "Keep reused files in a project",
+          "body": "While they're cached, they count less against your limits than uploading them again.",
+          "type": "good"
+        },
+        {
+          "title": "Turn your best prompt into a skill",
+          "body": "If you explain a job the same way twice, save it as a skill. Write one here in AI Vault, export it, and upload the ZIP.",
+          "type": "good"
+        },
+        {
+          "title": "Test before you schedule",
+          "body": "Run the task once in a normal chat, fix the prompt, then ask Claude to repeat it, for example every weekday at 8.",
+          "type": "good"
+        },
+        {
+          "title": "Start Research on a computer if it needs your apps",
+          "body": "On a phone, Research searches only the web, and it doesn't tell you that your connectors were skipped.",
+          "type": "good"
+        },
+        {
+          "title": "Ask Claude about Claude",
+          "body": "It can explain a feature or say why an answer fell flat.",
+          "type": "good"
+        }
+      ]
+    },
+    {
+      "variant": "commands",
+      "title": "Shortcuts and commands",
+      "items": [
+        {
+          "cmd": "/deep-research",
+          "desc": "Start Research. It's also in the + menu"
+        },
+        {
+          "cmd": "+",
+          "desc": "Add files, connectors, skills, Research and more, below the message box"
+        },
+        {
+          "cmd": "Option, twice",
+          "desc": "Open quick entry from any app on a Mac, once it's turned on in Claude Desktop"
+        },
+        {
+          "cmd": "Caps Lock",
+          "desc": "Dictate a message on a Mac. Off until you turn it on in quick entry's settings"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Common mistakes",
+      "items": [
+        {
+          "title": "Expecting project chats to know each other",
+          "body": "Files and instructions are shared by the whole project. For anything else that must carry over, add it to the project's files.",
+          "type": "bad"
+        },
+        {
+          "title": "Naming the rules in the project's description",
+          "body": "Claude can't see a project's name or description. Put rules in its instructions.",
+          "type": "bad"
+        },
+        {
+          "title": "Giving it more access than the job needs",
+          "body": "A web page or email can contain text written to mislead Claude. Keep sensitive files out of connected folders, and watch work that sends or changes things.",
+          "type": "bad"
+        },
+        {
+          "title": "Using Research for a quick fact",
+          "body": "It uses your limits faster. An ordinary web search is enough.",
+          "type": "bad"
+        }
+      ]
+    }
+  ]
+}
