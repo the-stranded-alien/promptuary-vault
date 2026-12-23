@@ -727,3 +727,16 @@ section:first-of-type > .v-group-title { margin-top: 0; }
 .v-drop { position: fixed; inset: 12px; z-index: 90; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: var(--radius-lg); background: var(--accent-soft); backdrop-filter: blur(4px); pointer-events: none; }
 .v-drop p { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg); font-weight: 650; }
 @media (max-width: 479px) { .v-import-list > li { flex-wrap: wrap; } .v-import-list .kind { margin-left: 30px; } }
+
+/* ── Synced folder ─────────────────────────────────────────────────── */
+.v-folder-line { display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 8px; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-2); font-size: 12px; text-align: left; }
+.v-folder-line:hover { background: var(--surface-2); color: var(--text-1); }
+.v-folder-line[data-bad] { background: var(--warning-soft); color: var(--text-1); }
+.v-folder-line svg { flex: none; }
+.v-folder-line span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-folder-off { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 var(--space-3) -10px; }
+.v-decide ul { margin: 0; padding: 0; list-style: none; }
+.v-decide li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border-light); }
+.v-decide .t { display: flex; flex-direction: column; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.v-decide code { font-size: 12px; font-weight: 400; color: var(--text-3); }
+.v-decide-actions { display: flex; flex-wrap: wrap; gap: 6px; }

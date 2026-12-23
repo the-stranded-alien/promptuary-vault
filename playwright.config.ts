@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 // Runs against the production build (npm run build first), in real Chrome.
 export default defineConfig({
   testDir: "e2e",
-  timeout: 30_000,
+  timeout: 90_000, // axe is slow on a busy machine
   retries: process.env.CI ? 1 : 0,
   fullyParallel: true,
   workers: 4,

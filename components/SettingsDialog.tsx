@@ -9,6 +9,7 @@ import { changeOwn, ownStore, readOwn } from "@/lib/ownDb";
 import { APP_VERSION, RELEASES } from "@/lib/releases";
 import { EMPTY_DATA, LAST_BACKUP_KEY, describe, localDate, makeBackup, mergeData, migrate, parseBackup, readSmall, writeSmall, type FoundBackup, type ThemeChoice } from "@/lib/store";
 import { HUB_URL, REPO_URL } from "./AppShell";
+import { FolderSettings } from "./FolderSync";
 import { Dialog } from "./ui";
 import { useVault, type SettingsTab } from "./VaultProvider";
 
@@ -184,6 +185,7 @@ function StoragePanel() {
           <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={() => downloadText("ai-vault-unreadable-entries.json", JSON.stringify(own.unreadable, (_, v) => (v instanceof Uint8Array ? toBase64(v) : v), 2), "application/json")}><Download size={14} />Download them</button>
         </Row>
       )}
+      <FolderSettings />
       <Row label="Space used" hint={`${here ? `${here}: ${size(yours)}.` : "Nothing saved yet."}${space && space > 100_000 ? ` The offline copy of the vault takes ${size(space)}.` : ""}`} />
       <Row label="Keep my data" hint={kept ? "Protected. The browser won’t clear it by itself." : canKeep ? "Browsers may clear site data when the disk is nearly full. Ask this one not to." : "This browser can’t promise to keep site data, so keep a backup."}>
         {kept ? <span className="v-done"><CheckCircle size={14} />Protected</span> : canKeep && <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={keep}><Shield size={14} />Keep my data</button>}

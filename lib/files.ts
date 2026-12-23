@@ -54,8 +54,12 @@ function list(first: string, rest: string[]): string[] | null {
 
 export interface FrontMatter { name?: string; title?: string; description?: string; tags: string[]; collections: string[]; /** Every other line, exactly as written. */ extra: string; keys: string[] }
 
-/** Splits a file into its front matter and its text. Lines this doesn't use stay in `extra`, so nothing is lost. */
-export function readFrontMatter(raw: string): { front: FrontMatter | null; body: string } {
+const KNOWN = ["name", "title", "description", "tags", "collections"];
+/** The keys entryText writes itself. The others stay in `extra`, even when they are read as well. */
+const WRITTEN: Record<OwnKind, string[]> = { skill: ["name", "description"], command: ["description"], prompt: KNOWN.slice(1), workflow: KNOWN.slice(1), eval: KNOWN.slice(1) };
+
+/** Splits a file into its front matter and its text. Lines that aren't in `written` stay in `extra`, so nothing is lost. */
+export function readFrontMatter(raw: string, written = KNOWN): { front: FrontMatter | null; body: string } {
   const text = raw.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const m = /^---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/.exec(text);
   const lines = m?.[1]?.split("\n") ?? [];
@@ -70,16 +74,18 @@ export function readFrontMatter(raw: string): { front: FrontMatter | null; body:
     while (end < lines.length && !isKey(lines[end])) end++;
     const at = lines[i].indexOf(":");
     const key = lines[i].slice(0, at), first = lines[i].slice(at + 1), rest = lines.slice(i + 1, end);
+    const again = front.keys.includes(key); // the first one counts
     front.keys.push(key);
     let used = false;
-    if (key === "name" || key === "title" || key === "description") {
+    if (again) { /* kept below */ } else if (key === "name" || key === "title" || key === "description") {
       const v = scalar(first, rest);
       if (v !== null) { front[key] = v; used = true; }
     } else if (key === "tags" || key === "collections") {
       const v = list(first, rest);
       if (v) { front[key] = v; used = true; }
     }
-    if (!used) extra.push(...lines.slice(i, end));
+    if (!used || !written.includes(key)) extra.push(...lines.slice(i, end));
+    else if (!/^\s*[|>]/.test(first)) extra.push(...rest.filter((l) => /^\s*#/.test(l)));
     i = end;
   }
   front.extra = extra.join("\n").trim();
@@ -99,6 +105,8 @@ export interface Found {
   collections: string[];
   extra: string;
   files: RawFile[];
+  /** The file itself says the title, tags and collections, so it wins over vault.json. */
+  complete?: boolean;
   id?: string;
   from?: string;
   created?: string;
@@ -119,13 +127,13 @@ function kindFrom(path: string, front: FrontMatter | null): OwnKind {
 }
 
 export function readEntry(path: string, text: string): Found {
-  const { front, body } = readFrontMatter(text);
-  const kind = kindFrom(path, front);
+  const kind = kindFrom(path, readFrontMatter(text).front);
+  const { front, body } = readFrontMatter(text, WRITTEN[kind]);
   const file = /(^|\/)skill\.md$/i.test(path) ? base(dirOf(path).slice(0, -1)) : base(path);
   const heading = /^#\s+(.+)$/m.exec(body)?.[1]?.trim();
   const firstLine = body.split("\n", 1)[0].replace(/^#+\s*/, "").trim();
   const title = front?.title || spaced(front?.name ?? "") || spaced(file) || heading || (firstLine.length > 60 ? `${firstLine.slice(0, 57).trimEnd()}…` : firstLine) || "Untitled";
-  return { source: path, kind, title, description: (front?.description ?? "").replace(/\s+/g, " ").trim(), body, tags: front?.tags ?? [], collections: front?.collections ?? [], extra: front?.extra ?? "", files: [] };
+  return { source: path, kind, title, description: (front?.description ?? "").replace(/\s+/g, " ").trim(), body, tags: front?.tags ?? [], collections: front?.collections ?? [], extra: front?.extra ?? "", files: [], ...(front?.title && kind !== "skill" && kind !== "command" ? { complete: true } : {}) };
 }
 
 export interface MetaEntry { id: string; kind: OwnKind; title: string; tags: string[]; collections: string[]; created: string; from?: string }
@@ -149,7 +157,8 @@ export function readMeta(text: string): Meta | null {
 
 export function withMeta(found: Found, meta: MetaEntry | undefined): Found {
   if (!meta) return found;
-  return { ...found, id: meta.id, kind: meta.kind, title: meta.title || found.title, tags: meta.tags, collections: meta.collections, created: meta.created, from: meta.from };
+  const known = { ...found, id: meta.id, kind: meta.kind, created: meta.created, from: meta.from };
+  return found.complete ? known : { ...known, title: meta.title || found.title, tags: meta.tags, collections: meta.collections };
 }
 
 const decode = (bytes: Uint8Array): string | null => { try { const t = new TextDecoder("utf-8", { fatal: true }).decode(bytes); return t.includes("\0") ? null : t; } catch { return null; } };
@@ -188,7 +197,7 @@ export function findEntries(all: RawFile[]): { found: Found[]; left: string[] } 
 }
 
 /** Files that explain a project, rather than being something to use. */
-export const isReadme = (path: string) => /^(readme|licen[cs]e|changelog|contributing|code_of_conduct)\b/i.test(base(path));
+export const isReadme = (path: string) => /^(readme|licen[cs]e|changelog|contributing|code_of_conduct)(\.[a-z-]+)*$/i.test(base(path));
 /** Files that could be run. AI Vault never does. */
 export const isScript = (path: string) => /\.(sh|bash|zsh|fish|ps1|bat|cmd|py|js|mjs|cjs|ts|rb|pl|php|lua|swift|applescript|scpt|exe|app|jar|command)$/i.test(path);
 
@@ -207,7 +216,7 @@ export function entryText(e: OwnEntry, name: string): string {
 }
 
 const mainPath = (kind: OwnKind, name: string) => (kind === "skill" ? `skills/${name}/SKILL.md` : `${DIRS[kind]}/${name}.md`);
-export const nameIn = (path: string) => (path.endsWith("/SKILL.md") ? base(path.slice(0, -9)) : base(path).replace(/\.md$/, ""));
+export const nameIn = (path: string) => (/\/skill\.md$/i.test(path) ? base(path.slice(0, -9)) : base(path).replace(TEXT, ""));
 
 /**
  * Where every entry goes. `keep` holds the paths used last time: an entry stays there, so a new title
@@ -215,7 +224,8 @@ export const nameIn = (path: string) => (path.endsWith("/SKILL.md") ? base(path.
  */
 export function placeEntries(own: Pick<OwnData, "entries" | "files">, keep = new Map<string, string>(), busy: Iterable<string> = []): Placed[] {
   const used = new Set([...busy].map((p) => p.toLowerCase()));
-  const fits = (e: OwnEntry, path: string) => path === mainPath(e.kind, nameIn(path));
+  // A folder inside prompts/ or another ending is fine too: someone put it there
+  const fits = (e: OwnEntry, path: string) => path.startsWith(`${DIRS[e.kind]}/`) && (e.kind === "skill" ? /\/skill\.md$/i : TEXT).test(path);
   for (const e of own.entries) { const p = keep.get(e.id); if (p && fits(e, p)) used.add(p.toLowerCase()); }
   const files = new Map<string, OwnFile[]>();
   for (const f of own.files) files.set(f.entryId, [...(files.get(f.entryId) ?? []), f]);

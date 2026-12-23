@@ -8,6 +8,7 @@ import { Contrast, Help, Menu as MenuIcon, Moon, More, PanelLeft, Search, Settin
 import { KINDS, newHref } from "@/lib/mine";
 import { CommandPalette } from "./CommandPalette";
 import { SettingsDialog } from "./SettingsDialog";
+import { FolderWatcher } from "./FolderSync";
 import { HelpDialog } from "./HelpDialog";
 import { DropToImport, ImportDialog } from "./ImportDialog";
 import { NewButton } from "./NewButton";
@@ -139,6 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SettingsDialog />
       <ImportDialog />
       <DropToImport />
+      <FolderWatcher />
       <HelpDialog />
       <Notices />
       <WhatsNew />

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 (2026-12-23)
+
+- Sync to a folder, both ways: `prompts/`, `skills/<name>/SKILL.md`, `commands/`, `workflows/`, `evals/` and `vault.json`. Favourites too. Chrome and Edge on a computer.
+- When both sides changed: Keep mine, Use the other or Keep both. When something is gone on one side, it asks. A file that changed after it was read is never written over.
+- Front matter that AI Vault doesn't use is kept word for word, also in commands and prompts.
+
 ## 1.6.0 (2026-12-23)
 
 - Import: pasted text, Markdown files, skill folders and ZIP files, also by dropping them. A preview shows duplicates and scripts before anything is saved. Undo takes an import back.

@@ -22,6 +22,11 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "Is it safe to import a skill with scripts?", a: "AI Vault shows scripts and never runs them. Your AI tool can run them, so read them first and only use skills from people you trust." },
     { q: "Take my entries out", a: "In Yours, choose Export for everything or one collection. You get a ZIP of Markdown files, with skills in folders your AI tool can use. For one entry, open its menu." },
   ] },
+  { title: "Your folder", items: [
+    { q: "Keep my entries in a folder", a: "In Settings, under Storage, choose a folder. Your entries become Markdown files there, and changes go both ways. It works in Chrome and Edge on a computer. In other browsers, use Export." },
+    { q: "Use my skills in Claude Code or another tool", a: "Skills are in skills, with a folder and a SKILL.md each, and commands are in commands. Copy or link the ones you want into the place your tool reads." },
+    { q: "What if I change the same entry in both places?", a: "AI Vault asks: Keep mine, Use the other or Keep both. It also asks before it deletes anything, here or in the folder." },
+  ] },
   { title: "Using an entry", items: [
     { q: "Preview, source or both", a: "Choose Preview, Source or Split above an entry. Split shows both side by side, and needs a wide window." },
     { q: "Copy as a skill or a command", a: "Open More ways to use this, next to Copy. It makes a SKILL.md or a slash command for Claude Code, or a Markdown file." },

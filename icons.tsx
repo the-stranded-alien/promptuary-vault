@@ -29,6 +29,8 @@ import {
   Copy as ParkCopy,
   Data as ParkData,
   Edit as ParkEdit,
+  FolderSuccess as ParkFolderSync,
+  Refresh as ParkRefresh,
   DatabaseSetting as ParkDatabaseSetting,
   Delete as ParkDelete,
   Down as ParkDown,
@@ -165,6 +167,8 @@ export const Notes = make(p(ParkNotepad), "Notes");
 export const Plus = make(p(ParkPlus), "Plus");
 export const Pencil = make(p(ParkEdit), "Pencil");
 export const Folder = make(p(ParkFolder), "Folder");
+export const FolderSync = make(p(ParkFolderSync), "FolderSync");
+export const Refresh = make(p(ParkRefresh), "Refresh");
 export const Plan = make(p(ParkPlan), "Plan");
 export const Eye = make(p(ParkPreviewOpen), "Eye");
 export const ChevronRight = make(p(ParkRight), "ChevronRight");

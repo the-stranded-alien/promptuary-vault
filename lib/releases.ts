@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.6.0";
+export const APP_VERSION = "1.7.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.7.0",
+    date: "2026-12-23",
+    notes: [
+      "Sync your entries to a folder on your computer, as Markdown files. Choose one in Settings, under Storage.",
+      "Changes go both ways: edit in AI Vault or in your own editor.",
+      "It asks when both sides changed, and before it deletes anything.",
+      "Works in Chrome and Edge on a computer. Other browsers can export the same files as a ZIP.",
+    ],
+  },
   {
     version: "1.6.0",
     date: "2026-12-23",

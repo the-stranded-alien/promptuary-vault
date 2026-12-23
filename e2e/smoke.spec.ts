@@ -383,6 +383,85 @@ test("files dropped on the page open Import", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Import" }).getByRole("checkbox", { name: "Explain simply" })).toBeChecked();
 });
 
+test("sync to a folder: writes files, follows changes both ways, asks about conflicts and never deletes by itself", async ({ page }) => {
+  // A real folder, but the browser's own: a test can't click the system's folder window
+  await page.addInitScript(() => {
+    Object.assign(window, { showDirectoryPicker: async () => (await navigator.storage.getDirectory()).getDirectoryHandle("vault", { create: true }) });
+  });
+  const put = (path: string, text: string) => page.evaluate(async ([path, text]) => {
+    let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("vault", { create: true });
+    const parts = path.split("/");
+    for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p, { create: true });
+    const w = await (await dir.getFileHandle(parts.at(-1)!, { create: true })).createWritable();
+    await w.write(text);
+    await w.close();
+  }, [path, text]);
+  const read = (path: string) => page.evaluate(async (path) => {
+    try {
+      let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("vault");
+      const parts = path.split("/");
+      for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p);
+      return await (await (await dir.getFileHandle(parts.at(-1)!)).getFile()).text();
+    } catch { return null; }
+  }, path);
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  const openStorage = async () => {
+    await page.getByRole("button", { name: "Settings" }).click();
+    await settings.getByRole("button", { name: "Storage", exact: true }).click();
+  };
+
+  await page.goto("/mine/");
+  await page.waitForLoadState("networkidle");
+  await put("skills/from-disk/SKILL.md", "---\nname: from-disk\ndescription: Was there\nallowed-tools: Read\n---\n\nHello");
+  await put("skills/from-disk/run.sh", "echo hi");
+  await put("private.md", "not ours");
+  await write(page, "From here", "One");
+  await page.getByRole("button", { name: "Done" }).click();
+  await openStorage();
+  await settings.getByRole("button", { name: "Choose a folder…" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("1 entry of yours will be written there. 1 entry found there will be added here.");
+  await page.getByRole("button", { name: "Start syncing" }).click();
+  await expect(settings.getByText(/is in step with AI Vault/)).toBeVisible();
+  expect(await axe(page), "storage, synced").toEqual([]);
+  await expect.poll(() => read("prompts/from-here.md")).toContain("One");
+  expect(await read("private.md")).toBe("not ours");
+  expect(await read("skills/from-disk/SKILL.md")).toContain("allowed-tools: Read");
+
+  // From the folder to here
+  await put("prompts/from-here.md", "---\ntitle: From here\n---\n\nTwo, from my editor");
+  await settings.getByRole("button", { name: "Sync now" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".v-doc-body")).toContainText("Two, from my editor");
+
+  // Both change: it asks
+  await page.getByRole("link", { name: "Edit" }).click();
+  await put("prompts/from-here.md", "---\ntitle: From here\n---\n\nThree, from my editor");
+  await page.getByRole("textbox", { name: "Text, in Markdown" }).fill("Three, from here");
+  await expect(page.getByText("Saved on this device", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Decide", exact: true }).click();
+  await expect(settings.getByText("Changed here and in the folder.")).toBeVisible();
+  expect(await axe(page), "a decision").toEqual([]);
+  await settings.getByRole("button", { name: "Keep both: From here" }).click();
+  await expect.poll(() => read("prompts/from-here.md")).toContain("Three, from here");
+  await expect(page.getByRole("button", { name: "Decide", exact: true })).toHaveCount(0); // the notice goes by itself
+  await expect.poll(() => read("prompts/from-here-from-the-folder.md")).toContain("Three, from my editor");
+
+  // Deleted here: the file stays until the user says so
+  await page.goto("/mine/");
+  await page.getByRole("heading", { level: 3, name: "From disk" }).click();
+  await page.getByRole("button", { name: "More ways to use this" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Decide", exact: true }).click();
+  expect(await read("skills/from-disk/run.sh")).toBe("echo hi");
+  await settings.getByRole("button", { name: "Delete the file: From disk" }).click();
+  await expect.poll(() => read("skills/from-disk/SKILL.md")).toBeNull();
+  await expect.poll(() => read("skills/from-disk/run.sh")).toBeNull();
+
+  await settings.getByRole("button", { name: "Stop syncing" }).click();
+  await expect(settings.getByRole("button", { name: "Choose a folder…" })).toBeVisible();
+  expect(await read("prompts/from-here.md")).toContain("Three, from here");
+});
+
 /** Puts an entry of the user's own straight into the database: there's no editor yet. */
 const addOwn = (page: Page, title: string) => page.evaluate((title) => new Promise<void>((resolve, reject) => {
   const req = indexedDB.open("ai-vault");

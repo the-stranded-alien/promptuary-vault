@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, ExternalLink, Github, Home, Lock, Search, Star, Write, X, NamedIcon } from "@/icons";
 import { hrefOf } from "@/lib/mine";
+import { FolderLine } from "./FolderSync";
 import { search } from "@/lib/search";
 import { HUB_URL, Lockup, REPO_URL } from "./AppShell";
 import { useVault } from "./VaultProvider";
@@ -122,6 +123,7 @@ export function Sidebar() {
           )}
         </nav>
         <div className="v-sidebar-foot">
+          <FolderLine />
           <p className="v-private" style={{ margin: 0 }}>
             <Lock size={14} /> <span>Runs on your device. Nothing is uploaded.</span>
           </p>
