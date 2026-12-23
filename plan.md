@@ -31,7 +31,7 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - [x] Phase 1 (1.2.0, live 2026-12-23)
 - [x] Phase 2 (1.3.0, live 2026-12-23). New and Import buttons arrive with phases 4 and 5
 - [x] Phase 3 (1.4.0, 2026-12-23)
-- [ ] Phase 4
+- [x] Phase 4 (1.5.0, 2026-12-23)
 - [ ] Phase 5
 - [ ] Phase 6
 - [ ] Phase 7

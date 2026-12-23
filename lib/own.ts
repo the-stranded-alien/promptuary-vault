@@ -14,6 +14,8 @@ export interface OwnEntry {
   body: string;
   tags: string[];
   collections: string[];
+  /** Other front matter lines of a skill or command, such as `allowed-tools: Read`, exactly as written. */
+  extra: string;
   /** The built-in entry it was copied from. */
   from?: string;
   created: string;
@@ -55,7 +57,7 @@ export function cleanEntry(raw: unknown): OwnEntry | null {
   const updated = time(raw.updated) ?? EPOCH;
   return {
     id: raw.id, kind: raw.kind as OwnKind, title: text(raw.title).trim() || "Untitled", description: text(raw.description), body: raw.body,
-    tags: words(raw.tags), collections: words(raw.collections), ...(typeof raw.from === "string" ? { from: raw.from } : {}),
+    tags: words(raw.tags), collections: words(raw.collections), extra: text(raw.extra), ...(typeof raw.from === "string" ? { from: raw.from } : {}),
     created: time(raw.created) ?? updated, updated,
   };
 }

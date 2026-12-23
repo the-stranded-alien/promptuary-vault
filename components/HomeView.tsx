@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, History, Lock, Star, NamedIcon, type Icon } from "@/icons";
+import { ChevronRight, History, Lock, Star, Write, NamedIcon, type Icon } from "@/icons";
+import { hrefOf } from "@/lib/mine";
+import { ownKey } from "@/lib/own";
 import { Browser, ItemList } from "./Browser";
+import { NewButton } from "./NewButton";
 import { useVault, type Located } from "./VaultProvider";
 
 /** Hand-picked first stops for someone new to the vault. */
@@ -28,7 +31,7 @@ function QuickList({ id, title, icon: IconC, items, empty, more }: { id: string;
         <ul className="v-related">
           {items.map((l) => (
             <li key={l.item.key}>
-              <Link href={`/${l.item.key}/`}>
+              <Link href={hrefOf(l.item.key)}>
                 <span className="t">{l.item.title}</span>
                 <span className="d">{l.section.name} · {l.category.name}</span>
               </Link>
@@ -41,11 +44,12 @@ function QuickList({ id, title, icon: IconC, items, empty, more }: { id: string;
 }
 
 export function HomeView() {
-  const { index, total, data, byKey } = useVault();
+  const { index, total, data, byKey, mine, own } = useVault();
   const find = (keys: string[]) => keys.map((k) => byKey.get(k)).filter((l) => l !== undefined);
   const recent = find(data.recent);
   const favourites = find(data.favourites);
-  const returning = recent.length > 0 || favourites.length > 0;
+  const yours = find(own.entries.map((e) => ownKey(e.id)));
+  const returning = recent.length > 0 || favourites.length > 0 || yours.length > 0;
 
   return (
     <div className="v-page">
@@ -54,6 +58,7 @@ export function HomeView() {
           <h1 className="v-page-title">What do you want to do?</h1>
           <p className="v-page-lede">{total} prompts, skills and guides. Find one, fill in the blanks, copy it.</p>
         </div>
+        <span className="end v-narrow"><NewButton /></span>
       </div>
 
       <Browser label="Search the whole vault">
@@ -62,6 +67,9 @@ export function HomeView() {
             <QuickList id="recent-h" title="Recent" icon={History} items={recent.slice(0, SHOWN)} empty="Entries you open appear here." />
             <QuickList id="fav-h" title="Favourites" icon={Star} items={favourites.slice(0, SHOWN)} empty="Star an entry to keep it here."
               more={favourites.length > SHOWN ? { href: "/favourites/", label: `All ${favourites.length}` } : undefined} />
+            {yours.length > 0 && (
+              <QuickList id="yours-h" title={mine.name} icon={Write} items={yours.slice(0, SHOWN)} empty="" more={{ href: "/mine/", label: yours.length > SHOWN ? `All ${yours.length}` : "Open" }} />
+            )}
           </div>
         )}
 

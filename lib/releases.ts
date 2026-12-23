@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.4.0";
+export const APP_VERSION = "1.5.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.5.0",
+    date: "2026-12-23",
+    notes: [
+      "Write your own prompts, skills, commands, workflows and evals. Choose New, or press N.",
+      "Make it mine copies any built-in entry, so you can change it.",
+      "Yours keeps them together, with tags and collections. Search finds them too.",
+      "Version history keeps the last 30 versions, and deleting has Undo.",
+    ],
+  },
   {
     version: "1.4.0",
     date: "2026-12-23",

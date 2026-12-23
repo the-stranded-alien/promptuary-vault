@@ -9,16 +9,18 @@ export function itemPath(item: Pick<ItemMeta, "key">): string {
   return `/${item.key}/`;
 }
 
+/** A YAML string on one line. JSON strings are valid YAML. */
+const quote = (s: string) => JSON.stringify(s.replace(/\s+/g, " ").trim());
+const lines = (extra: string) => (extra.trim() ? `${extra.trim()}\n` : "");
+
 /** A Claude Code / Agent Skills SKILL.md: YAML front matter plus the body. */
-export function toSkillMd(item: ItemMeta, body: string): string {
-  const description = item.description.replace(/"/g, "'");
-  return `---\nname: ${item.id}\ndescription: "${description}"\n---\n\n${body.trim()}\n`;
+export function toSkillMd(item: Pick<ItemMeta, "id" | "description">, body: string, extra = ""): string {
+  return `---\nname: ${item.id}\ndescription: ${quote(item.description)}\n${lines(extra)}---\n\n${body.trim()}\n`;
 }
 
 /** A Claude Code custom slash command (.claude/commands/<id>.md). */
-export function toSlashCommand(item: ItemMeta, body: string): string {
-  const description = item.description.replace(/"/g, "'");
-  return `---\ndescription: "${description}"\n---\n\n${body.trim()}\n`;
+export function toSlashCommand(item: Pick<ItemMeta, "description">, body: string, extra = ""): string {
+  return `---\ndescription: ${quote(item.description)}\n${lines(extra)}---\n\n${body.trim()}\n`;
 }
 
 /** Chat apps accept a starting message in the address. Long prompts are cut to stay within URL limits. */

@@ -11,6 +11,12 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "What are the blanks?", a: "Words such as {{LANGUAGE}} in an entry. Each one is a field beside the text. What you type is remembered for that entry." },
     { q: "Finding something", a: "Search looks through titles, tags and the full text. Home and every section also have filters: favourites, notes, blanks and tags." },
   ] },
+  { title: "Your own entries", items: [
+    { q: "Write your own", a: "Choose New at the top, or press N. It saves as you type. Put {{NAME}} in capitals wherever something changes each time, and it becomes a blank to fill in." },
+    { q: "Change a built-in entry", a: "Open it and choose Make it mine. You get a copy to edit, and the original stays as it is." },
+    { q: "Tags and collections", a: "Separate them with commas. A collection groups entries in Yours, for example by project or client." },
+    { q: "Get an older version back", a: "Open your entry, then More ways to use this, then Version history. The last 30 versions are kept." },
+  ] },
   { title: "Using an entry", items: [
     { q: "Preview, source or both", a: "Choose Preview, Source or Split above an entry. Split shows both side by side, and needs a wide window." },
     { q: "Copy as a skill or a command", a: "Open More ways to use this, next to Copy. It makes a SKILL.md or a slash command for Claude Code, or a Markdown file." },
@@ -18,7 +24,7 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "Favourites and notes", a: "Choose the star to keep an entry in Favourites. Every entry also has room for your own notes." },
   ] },
   { title: "Storage and backup", items: [
-    { q: "Where are my favourites and notes?", a: "In this browser, on this device. They aren’t uploaded, so they don’t appear in other browsers or on your phone by themselves.", open: ["Open Storage", "storage"] },
+    { q: "Where are my entries, favourites and notes?", a: "In this browser, on this device. They aren’t uploaded, so they don’t appear in other browsers or on your phone by themselves.", open: ["Open Storage", "storage"] },
     { q: "Moving to another device", a: "Back up in Settings → Storage, send yourself the file, and choose Restore on the other device.", open: ["Open Storage", "storage"] },
     { q: "Can I lose them?", a: "Clearing this site’s data in the browser removes them. Choose Keep my data in Settings, and keep a backup.", open: ["Open Storage", "storage"] },
     { q: "Undoing a change", a: "Choose Undo in the message at the bottom. It stays for eight seconds." },
@@ -39,8 +45,8 @@ export function HelpDialog() {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (text: string) => words.every((w) => text.toLowerCase().includes(w));
   const shortcuts: { title: string; items: [string[], string][] }[] = [
-    { title: "Anywhere", items: [[[mod, "K"], "Search"], [["/"], "Search"], [[","], "Settings"], [["?"], "Help"], [["Esc"], "Close what’s open"]] },
-    { title: "On an entry", items: [[["C"], "Copy"], [["F"], "Add to favourites, or remove"], [["P"], "Preview or source"], [["["], "Previous entry"], [["]"], "Next entry"]] },
+    { title: "Anywhere", items: [[[mod, "K"], "Search"], [["/"], "Search"], [["N"], "New prompt"], [[","], "Settings"], [["?"], "Help"], [["Esc"], "Close what’s open"]] },
+    { title: "On an entry", items: [[["C"], "Copy"], [["F"], "Add to favourites, or remove"], [["E"], "Edit, if it’s yours"], [["P"], "Preview or source"], [["["], "Previous entry"], [["]"], "Next entry"]] },
   ];
   const topics = TOPICS.map((t) => ({ ...t, items: t.items.filter((i) => match(`${t.title} ${i.q} ${i.a}`)) })).filter((t) => t.items.length);
   const groups = shortcuts.map((g) => ({ ...g, items: g.items.filter(([k, what]) => match(`${k.join(" ")} ${what} shortcuts keyboard`)) })).filter((g) => g.items.length);

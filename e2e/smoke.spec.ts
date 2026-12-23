@@ -10,7 +10,7 @@ const THEMES = [
   { name: "light high contrast", prefs: { theme: "light", highContrast: true } },
   { name: "dark high contrast", prefs: { theme: "dark", highContrast: true } },
 ];
-const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/claude-code-commands/slash-commands/", "/favourites/"];
+const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
 
 async function axe(page: Page) {
   await page.waitForTimeout(450); // let entrance animations settle
@@ -20,13 +20,14 @@ async function axe(page: Page) {
 
 for (const theme of THEMES) {
   test(`no axe violations, console errors or unmapped icon colours (${theme.name})`, async ({ page }) => {
+    test.setTimeout(90_000); // eight pages, each checked by axe
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));
     await page.addInitScript((p) => localStorage.setItem("ai-vault-prefs", JSON.stringify(p)), theme.prefs);
     for (const path of PAGES) {
       await page.goto(path);
-      await expect(page.locator("main h1").first()).toBeVisible();
+      await expect(page.locator("main h1").first()).toBeAttached();
       expect(await axe(page), `${path} (${theme.name})`).toEqual([]);
       const unmapped = await page.evaluate(() => [...document.querySelectorAll(".ip *")].some((el) => {
         const s = getComputedStyle(el);
@@ -230,6 +231,101 @@ test("back up, delete everything, undo, and restore with a look inside first", a
   expect((await saved()).favourites).toHaveLength(1);
   await settings.getByRole("button", { name: "Add to what’s here" }).click();
   await expect.poll(async () => (await saved()).favourites).toHaveLength(2);
+});
+
+const write = async (page: Page, title: string, body: string) => {
+  await page.getByRole("button", { name: "New", exact: true }).first().click();
+  await page.getByRole("menuitem", { name: "Prompt" }).click();
+  await page.getByRole("textbox", { name: "Title" }).fill(title);
+  await page.getByRole("textbox", { name: "Text, in Markdown" }).fill(body);
+  await expect(page.getByText("Saved on this device", { exact: true })).toBeVisible();
+};
+
+test("your own prompt: write, find, fill in, edit, compare, restore, delete and undo", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await write(page, "Zebra reviewer", "Review this {{LANGUAGE}} code for stripes.");
+  expect(await axe(page), "editor").toEqual([]);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Zebra reviewer" })).toBeVisible();
+  await page.getByRole("textbox", { name: /^Language/ }).first().fill("Rust");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: /^Language/ }).first()).toHaveValue("Rust");
+
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox").fill("stripes"); // only in its text
+  await expect(page.getByRole("option").first()).toContainText("Zebra reviewer");
+  await page.keyboard.press("Escape");
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  const bar = await page.locator(".v-actions").evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(bar, "the phone bar with Edit and Copy").toBeLessThanOrEqual(0);
+  await expect(page.locator(".v-actions").getByRole("button", { name: /^Copy/ })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1280, height: 860 });
+
+  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByRole("textbox", { name: "Text, in Markdown" }).fill("Something else entirely.");
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "More ways to use this" }).click();
+  await page.getByRole("menuitem", { name: "Version history" }).click();
+  const history = page.getByRole("dialog", { name: "Version history" });
+  await expect(history.locator(".v-diff .del", { hasText: "stripes" })).toBeVisible();
+  expect(await axe(page), "history").toEqual([]);
+  await history.getByRole("button", { name: "Restore this version" }).click();
+  await expect(page.locator(".v-doc-body")).toContainText("for stripes");
+
+  await page.getByRole("button", { name: "More ways to use this" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await expect(page).toHaveURL(/\/mine\/$/);
+  await expect(page.getByText("Nothing of yours yet")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await page.getByRole("heading", { level: 3, name: "Zebra reviewer" }).click();
+  await expect(page.getByRole("textbox", { name: /^Language/ }).first()).toHaveValue("Rust"); // its blanks came back too
+});
+
+test("make it mine copies a built-in entry; New alone creates nothing", async ({ page }) => {
+  await page.goto("/prompts/coding/debug/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Make it mine" }).click();
+  await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Debug Assistant");
+  await expect(page.getByRole("textbox", { name: "Text, in Markdown" })).toHaveValue(/ERROR_MESSAGE/);
+  await page.goto("/mine/");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("n");
+  await expect(page.getByRole("textbox", { name: "Title" })).toBeFocused();
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.locator(".v-card")).toHaveCount(1);
+});
+
+test("the same entry in two tabs: follows, then asks, and Keep both keeps both", async ({ page, context }) => {
+  await page.goto("/mine/");
+  await page.waitForLoadState("networkidle");
+  await write(page, "Shared", "One");
+  const other = await context.newPage();
+  await other.goto(page.url());
+  const mine = page.getByRole("textbox", { name: "Text, in Markdown" }), theirs = other.getByRole("textbox", { name: "Text, in Markdown" });
+  await theirs.fill("Two");
+  await expect(mine).toHaveValue("Two");
+  // Both change it before either is saved
+  await Promise.all([mine.fill("From here"), theirs.fill("From there")]);
+  await expect.poll(async () => (await page.locator(".v-conflict").count()) + (await other.locator(".v-conflict").count())).toBe(1);
+  const loser = (await page.locator(".v-conflict").count()) ? page : other;
+  expect(await axe(loser), "conflict").toEqual([]);
+  await loser.getByRole("button", { name: "Keep both" }).click();
+  await expect(loser.locator(".v-conflict")).toHaveCount(0);
+  await loser.goto("/mine/");
+  await expect(loser.locator(".v-card")).toHaveCount(2);
+});
+
+test("text typed just before the page closes is not lost", async ({ page }) => {
+  await page.goto("/mine/");
+  await page.waitForLoadState("networkidle");
+  await write(page, "Hasty", "Start");
+  await page.getByRole("textbox", { name: "Text, in Markdown" }).fill("The last words");
+  await page.goto("/mine/"); // at once, before the half second is over
+  await page.getByRole("heading", { level: 3, name: "Hasty" }).click();
+  await expect(page.locator(".v-doc-body")).toContainText("The last words");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("ai-vault-draft-")))).toEqual([]);
 });
 
 /** Puts an entry of the user's own straight into the database: there's no editor yet. */

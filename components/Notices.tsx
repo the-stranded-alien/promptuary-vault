@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { downloadText } from "@/lib/formats";
 import { readOwn } from "@/lib/ownDb";
 import { registerWorker } from "@/lib/pwa";
+import { recoverDrafts } from "@/lib/saver";
 import { LAST_BACKUP_KEY, dataStore, forgetSetAside, readSmall, setAside, writeSmall } from "@/lib/store";
 import { useVault } from "./VaultProvider";
 
@@ -16,6 +17,8 @@ export function Notices() {
   const { setSettings } = ui;
   useEffect(() => {
     registerWorker(() => toast({ key: "update", sticky: true, message: "A new version of AI Vault is ready.", action: { label: "Reload", run: () => location.reload() } }));
+
+    void recoverDrafts().then((titles) => { if (titles.length) toast({ key: "recovered", message: titles.length === 1 ? `Your last changes to “${titles[0]}” are saved.` : `Your last changes to ${titles.length} entries are saved.` }); });
 
     const { notes, favourites } = dataStore.get(); // first: reading is what sets unreadable data aside
     const kept = setAside();

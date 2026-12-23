@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SearchDoc } from "@/lib/types";
+import { useVault } from "./VaultProvider";
 
 let cache: Map<string, string> | null = null;
 let pending: Promise<Map<string, string> | null> | null = null;
@@ -17,8 +18,9 @@ function load(): Promise<Map<string, string> | null> {
   return pending;
 }
 
-/** The full text of every entry, fetched once when a search box first needs it. */
+/** The full text of every entry, the user's own included. The built-in part is fetched once, when a search box first needs it. */
 export function useFullText(enabled = true): Map<string, string> | undefined {
+  const { ownText } = useVault();
   const [map, setMap] = useState<Map<string, string> | null>(cache);
   useEffect(() => {
     if (!enabled || cache) return;
@@ -26,5 +28,6 @@ export function useFullText(enabled = true): Map<string, string> | undefined {
     load().then((m) => { if (live && m) setMap(m); });
     return () => { live = false; };
   }, [enabled]);
-  return map ?? cache ?? undefined;
+  const builtIn = map ?? cache;
+  return useMemo(() => (builtIn || ownText.size ? new Map([...(builtIn ?? []), ...ownText]) : undefined), [builtIn, ownText]);
 }

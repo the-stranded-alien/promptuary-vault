@@ -5,7 +5,7 @@ import { OWN_DB, changeOwn, deleteEntry, ownStore, readFiles, readOwn, readVersi
 import { makeBackup, migrate, parseBackup } from "@/lib/store";
 
 const entry = (over: Partial<OwnEntry> = {}): OwnEntry => ({
-  id: crypto.randomUUID(), kind: "skill", title: "Ünïcode “title”", description: "d", body: "Line one\nLine {{TWO}}", tags: ["a"], collections: ["Work"],
+  id: crypto.randomUUID(), kind: "skill", title: "Ünïcode “title”", description: "d", body: "Line one\nLine {{TWO}}", tags: ["a"], collections: ["Work"], extra: "allowed-tools: Read",
   created: "2026-12-01T10:00:00.000Z", updated: "2026-12-01T10:00:00.000Z", ...over,
 });
 const add = async (over: Partial<OwnEntry> = {}) => {

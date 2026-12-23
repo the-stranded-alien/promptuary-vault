@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ChevronDown, LayoutGrid, List, Notes, Search, Sliders, Star, Tag, X, type Icon } from "@/icons";
+import { ChevronDown, Folder, LayoutGrid, List, Notes, Search, Sliders, Star, Tag, X, type Icon } from "@/icons";
 import { search, tagCounts } from "@/lib/search";
 import type { ItemMeta } from "@/lib/types";
 import { ItemCard } from "./ItemCard";
@@ -47,10 +47,11 @@ export function LayoutSwitch() {
  * What's chosen is kept in the address, so Back and a copied link return to it.
  */
 export function Browser({ sectionId, categoryId, label, above, children }: { sectionId?: string; categoryId?: string; label: string; above?: ReactNode; children: ReactNode }) {
-  const { index, entries, data } = useVault();
+  const { index, mine, entries, data } = useVault();
   const [query, setQuery] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [only, setOnly] = useState<Only[]>([]);
+  const [collection, setCollection] = useState("");
   const [within, setWithin] = useState<string | null>(null);
   const [showTags, setShowTags] = useState(false);
   const ready = useRef(false);
@@ -61,6 +62,7 @@ export function Browser({ sectionId, categoryId, label, above, children }: { sec
     /* eslint-disable react-hooks/set-state-in-effect -- the address is only readable in the browser */
     setQuery(p.get("q") ?? "");
     setTags(p.getAll("tag"));
+    setCollection(p.get("in") ?? "");
     setOnly(p.getAll("only").filter((o): o is Only => ONLY.some((x) => x.id === o)));
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
@@ -70,9 +72,10 @@ export function Browser({ sectionId, categoryId, label, above, children }: { sec
     if (query.trim()) p.set("q", query.trim());
     tags.forEach((t) => p.append("tag", t));
     only.forEach((o) => p.append("only", o));
+    if (collection) p.set("in", collection);
     const next = p.size ? `?${p}` : "";
     if (next !== window.location.search) window.history.replaceState(window.history.state, "", window.location.pathname + next);
-  }, [query, tags, only]);
+  }, [query, tags, only, collection]);
 
   const scope = useMemo(
     () => entries.map((e) => e.item).filter((i) => (!sectionId || i.sectionId === sectionId) && (!categoryId || i.categoryId === categoryId)),
@@ -82,20 +85,21 @@ export function Browser({ sectionId, categoryId, label, above, children }: { sec
   const shownTags = showTags ? allTags.slice(0, TAG_LIMIT) : [];
   for (const t of tags) if (!shownTags.some((s) => s.tag === t)) shownTags.push({ tag: t, count: 0 });
 
-  const filtering = query.trim() !== "" || tags.length > 0 || only.length > 0;
+  const filtering = query.trim() !== "" || tags.length > 0 || only.length > 0 || collection !== "";
+  const collections = [...new Set(scope.flatMap((i) => i.collections ?? []))].sort((a, b) => a.localeCompare(b));
   const hits = useMemo(() => {
     if (!filtering) return [];
     const favourites = new Set(data.favourites);
     return search(entries, query, { sectionId, categoryId, tags, fullText }).filter(({ item }) =>
-      only.every((o) => (o === "favourites" ? favourites.has(item.key) : o === "notes" ? Boolean(data.notes[item.key]) : item.vars.length > 0)));
-  }, [filtering, entries, query, sectionId, categoryId, tags, fullText, only, data.favourites, data.notes]);
-  const bySection = sectionId ? [] : index.sections.map((s) => ({ id: s.id, name: s.name, n: hits.filter((h) => h.item.sectionId === s.id).length })).filter((s) => s.n);
+      (!collection || item.collections?.includes(collection)) && only.every((o) => (o === "favourites" ? favourites.has(item.key) : o === "notes" ? Boolean(data.notes[item.key]) : item.vars.length > 0)));
+  }, [filtering, entries, query, sectionId, categoryId, tags, fullText, only, collection, data.favourites, data.notes]);
+  const bySection = sectionId ? [] : [mine, ...index.sections].map((s) => ({ id: s.id, name: s.name, n: hits.filter((h) => h.item.sectionId === s.id).length })).filter((s) => s.n);
   const inside = bySection.some((s) => s.id === within) ? within : null;
   const results = inside ? hits.filter((h) => h.item.sectionId === inside) : hits;
   const mentions = new Set(hits.filter((h) => h.inContent).map((h) => h.item.key));
 
   const flip = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
-  const clear = () => { setQuery(""); setTags([]); setOnly([]); setWithin(null); };
+  const clear = () => { setQuery(""); setTags([]); setOnly([]); setCollection(""); setWithin(null); };
 
   return (
     <>
@@ -124,6 +128,11 @@ export function Browser({ sectionId, categoryId, label, above, children }: { sec
           <button key={tag} type="button" className="v-chip v-chip-sm" aria-pressed={tags.includes(tag)} onClick={() => setTags((cur) => flip(cur, tag))}>#{tag}</button>
         ))}
       </div>
+      {sectionId && collections.length > 0 && (
+        <div className="v-tag-row" role="group" aria-label="Collections">
+          {collections.map((c) => <button key={c} type="button" className="v-chip" aria-pressed={collection === c} onClick={() => setCollection(collection === c ? "" : c)}><Folder size={14} /> {c}</button>)}
+        </div>
+      )}
       {above}
 
       <div className="v-results-note">

@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { Contrast, Help, Menu as MenuIcon, Moon, More, PanelLeft, Search, Settings, Sun } from "@/icons";
+import { Contrast, Help, Menu as MenuIcon, Moon, More, PanelLeft, Search, Settings, Sun, iconByName } from "@/icons";
+import { KINDS, newHref } from "@/lib/mine";
 import { CommandPalette } from "./CommandPalette";
 import { SettingsDialog } from "./SettingsDialog";
 import { HelpDialog } from "./HelpDialog";
+import { NewButton } from "./NewButton";
 import { Notices } from "./Notices";
 import { WhatsNew } from "./WhatsNew";
 import { Overlays } from "./Overlays";
@@ -33,6 +35,7 @@ export function Lockup() {
 function Header() {
   const { ui, resolvedTheme, prefs, setPrefs } = useVault();
   const mod = useModKey();
+  const router = useRouter();
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
   const sidebarLabel = prefs.sidebar ? "Hide the sidebar" : "Show the sidebar";
   const themeLabel = nextTheme === "dark" ? "Switch to dark theme" : "Switch to light theme";
@@ -57,12 +60,15 @@ function Header() {
         </button>
       </div>
       <div className="v-header-end">
+        <span className="v-wide"><NewButton small /></span>
         <button type="button" className="pr-icon-btn v-wide" aria-label={themeLabel} data-tooltip={themeLabel} data-tooltip-align="end"
           onClick={() => setPrefs({ theme: nextTheme })}>
           {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
         <span className="v-narrow">
           <Menu label="More" items={[
+            ...KINDS.map((k) => ({ label: `New ${k.name.toLowerCase()}`, icon: iconByName(k.icon), onSelect: () => router.push(newHref(k.id)) })),
+            { divider: true },
             { label: themeLabel, icon: resolvedTheme === "dark" ? Sun : Moon, onSelect: () => setPrefs({ theme: nextTheme }) },
             { label: prefs.highContrast ? "Turn off high contrast" : "Turn on high contrast", icon: Contrast, onSelect: () => setPrefs({ highContrast: !prefs.highContrast }) },
           ]}>
@@ -84,6 +90,7 @@ function Header() {
 
 function GlobalKeys() {
   const { ui } = useVault();
+  const router = useRouter();
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
@@ -95,11 +102,12 @@ function GlobalKeys() {
       if (document.querySelector('[aria-modal="true"]')) return;
       if (e.key === "/") { e.preventDefault(); ui.setPalette(true); }
       else if (e.key === "?") { e.preventDefault(); ui.setHelp(true); }
+      else if (e.key === "n") { e.preventDefault(); router.push(newHref("prompt")); }
       else if (e.key === ",") { e.preventDefault(); ui.setSettings("appearance"); }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [ui]);
+  }, [ui, router]);
   return null;
 }
 

@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  Check, ChevronLeft, ChevronRight, Code, Columns, Copy, Download, ExternalLink, Eye, Link as LinkIcon, Lock, More, Notes,
-  Sliders, SourceCode, Terminal, Toolkit, Trash, NamedIcon,
+  Check, ChevronLeft, ChevronRight, Code, Columns, Copy, Download, ExternalLink, Eye, History, Link as LinkIcon, Lock, More, Notes, Pencil,
+  Sliders, SourceCode, Terminal, Toolkit, Trash, Write, NamedIcon,
 } from "@/icons";
 import { SITE_URL, chatUrl, copyText, downloadText, readingTime, toSkillMd, toSlashCommand } from "@/lib/formats";
+import { blankEntry, editHref, hrefOf, kindOf, kindOfSection } from "@/lib/mine";
+import { ownKey, type OwnEntry } from "@/lib/own";
+import { readFiles, saveEntry, saveFiles } from "@/lib/ownDb";
 import type { ReferenceData } from "@/lib/types";
 import { extractVars, fillVars, fillVarsForPreview, varLabel } from "@/lib/vars";
+import { HistoryDialog } from "./HistoryDialog";
 import { FavouriteButton } from "./ItemCard";
 import { MarkdownPreview, ReferenceView, SourceView } from "./Renderers";
 import { Kbd, Menu, isTyping, type MenuEntry } from "./ui";
@@ -27,7 +31,7 @@ const VIEWS = [
   { id: "split", label: "Split", icon: Columns },
 ] as const;
 
-interface Props { itemKey: string; markdown: string; reference: ReferenceData | null }
+interface Props { itemKey: string; markdown: string; reference: ReferenceData | null; /** Set when it is the user's own. */ own?: OwnEntry }
 
 function VariablesPanel({ vars, values, onChange, onClear }: { vars: string[]; values: Record<string, string>; onChange: (name: string, v: string) => void; onClear: () => void }) {
   const id = useId();
@@ -97,8 +101,9 @@ function NotesPanel({ itemKey, title }: { itemKey: string; title: string }) {
   );
 }
 
-export function ItemView({ itemKey, markdown, reference }: Props) {
-  const { byKey, data, prefs, setPrefs, setVars, markViewed, toast, toggleFavourite } = useVault();
+export function ItemView({ itemKey, markdown, reference, own }: Props) {
+  const { byKey, data, prefs, setPrefs, setVars, markViewed, toast, toggleFavourite, removeOwn } = useVault();
+  const [history, setHistory] = useState(false);
   const router = useRouter();
   const loc = byKey.get(itemKey)!;
   const { item, section, category } = loc;
@@ -141,6 +146,22 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
     if (truncated) toast({ message: "This entry is long, so only the start was sent. Use Copy to paste all of it." });
   }
 
+  /** A copy to edit, with the blanks as they're filled in here. */
+  async function makeCopy() {
+    const id = crypto.randomUUID();
+    const kind = own?.kind ?? kindOfSection(section.id);
+    try {
+      const r = await saveEntry({ ...(own ?? blankEntry(id, kind)), id, title: own ? `${item.title} (copy)` : item.title, description: item.description, body: markdown, tags: item.tags, created: new Date().toISOString(), ...(own ? {} : { from: itemKey }) }, null);
+      if (!r.ok) throw new Error();
+      if (own) { const files = await readFiles(own.id); if (files.length) await saveFiles(id, files); }
+      if (Object.keys(values).length) setVars(ownKey(id), values);
+      toast({ message: "This copy is yours. Change anything you like." });
+      router.push(editHref(id));
+    } catch {
+      toast({ tone: "error", message: "Your browser didn’t save the copy. Storage may be full or blocked." });
+    }
+  }
+
   // Single-key shortcuts while reading an entry.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -148,10 +169,11 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
       if (document.querySelector('[aria-modal="true"], [role="menu"]')) return;
       const k = e.key.toLowerCase();
       if (k === "c") { e.preventDefault(); void copy(); }
+      else if (k === "e" && own) { e.preventDefault(); router.push(editHref(own.id)); }
       else if (k === "f") { e.preventDefault(); toggleFavourite(itemKey); }
       else if (k === "p" && !reference) { e.preventDefault(); setPrefs({ view: view === "preview" ? "source" : "preview" }); }
-      else if (e.key === "[" && prev) { e.preventDefault(); router.push(`/${prev.key}/`); }
-      else if (e.key === "]" && next) { e.preventDefault(); router.push(`/${next.key}/`); }
+      else if (e.key === "[" && prev) { e.preventDefault(); router.push(hrefOf(prev.key)); }
+      else if (e.key === "]" && next) { e.preventDefault(); router.push(hrefOf(next.key)); }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -159,13 +181,19 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
 
   const filename = `${item.id}.md`;
   const menu: MenuEntry[] = [
-    { label: "Copy link", icon: LinkIcon, onSelect: () => copyAs(`${SITE_URL}/${itemKey}/`, "a link") },
+    ...(own ? [
+      { label: "Edit", icon: Pencil, hint: "E", onSelect: () => router.push(editHref(own.id)) },
+      { label: "Version history", icon: History, onSelect: () => setHistory(true) },
+    ] : [{ label: "Make it mine", icon: Write, onSelect: () => void makeCopy() }]),
+    ...(own ? [{ label: "Duplicate", icon: Copy, onSelect: () => void makeCopy() }] : []),
+    { divider: true },
+    ...(own ? [] : [{ label: "Copy link", icon: LinkIcon, onSelect: () => copyAs(`${SITE_URL}/${itemKey}/`, "a link") }]),
     { label: "Download as Markdown", icon: Download, hint: ".md", onSelect: () => downloadText(filename, filled) },
     ...(item.kind === "markdown" ? [
       { divider: true } as const,
       { heading: "Copy for Claude Code" } as const,
-      { label: "Copy as SKILL.md", icon: Toolkit, onSelect: () => copyAs(toSkillMd(item, filled), "SKILL.md") },
-      { label: "Copy as slash command", icon: Terminal, onSelect: () => copyAs(toSlashCommand(item, filled), "a slash command") },
+      { label: "Copy as SKILL.md", icon: Toolkit, onSelect: () => copyAs(toSkillMd(item, filled, own?.extra), "SKILL.md") },
+      { label: "Copy as slash command", icon: Terminal, onSelect: () => copyAs(toSlashCommand(item, filled, own?.extra), "a slash command") },
       ...(prefs.chatLinks ? [
       { divider: true } as const,
       { heading: "Open in a chat (sends the text)" } as const,
@@ -173,9 +201,10 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
       { label: "Open in ChatGPT", icon: ExternalLink, onSelect: () => openIn("chatgpt") },
       ] : []),
     ] : []),
+    ...(own ? [{ divider: true } as const, { label: "Delete", icon: Trash, onSelect: () => void removeOwn(own).then((ok) => { if (ok) router.push("/mine/"); }) }] : []),
   ];
 
-  const kindLabel = reference ? "Reference" : section.id === "skills" ? "Skill" : section.name.replace(/s$/, "");
+  const kindLabel = own ? `Your ${kindOf(own.kind).name.toLowerCase()}` : reference ? "Reference" : section.id === "skills" ? "Skill" : section.name.replace(/s$/, "");
   const clearVars = () => {
     const before = values;
     setVars(itemKey, {});
@@ -191,7 +220,7 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
         <nav className="v-crumbs" aria-label="Breadcrumb">
           <Link href={`/${section.id}/`}>{section.name}</Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/${section.id}/${category.id}/`}>{category.name}</Link>
+          {own ? <span>{category.name}</span> : <Link href={`/${section.id}/${category.id}/`}>{category.name}</Link>}
         </nav>
         <div className="v-actions">
           {!reference && (
@@ -216,8 +245,11 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
           <Menu label="More ways to use this" items={menu}>
             <More size={18} />
           </Menu>
+          {own
+            ? <Link className="v-btn v-btn-secondary v-btn-compact" href={editHref(own.id)} aria-keyshortcuts="E"><Pencil size={16} /> <span className="label">Edit</span></Link>
+            : <button type="button" className="v-btn v-btn-secondary v-wide" onClick={() => void makeCopy()}><Write size={16} /> Make it mine</button>}
           <button type="button" className={`v-btn v-btn-primary${copied ? " v-copied" : ""}`} onClick={copy} aria-keyshortcuts="C">
-            {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : Object.keys(values).length ? "Copy filled-in" : "Copy"}
+            {copied ? <Check size={16} /> : <Copy size={16} />} <span>{copied ? "Copied" : "Copy"}{!copied && Object.keys(values).length > 0 && <span className="more"> filled-in</span>}</span>
           </button>
         </div>
       </div>
@@ -238,7 +270,7 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
 
           <div className="v-doc" id="doc-panel" role={reference ? undefined : "tabpanel"} aria-labelledby={reference ? undefined : `tab-${view}`}>
             <div className="v-doc-bar">
-              <Code size={14} /> <span>{section.id}/{item.file}</span>
+              <Code size={14} /> <span>{own ? item.file : `${section.id}/${item.file}`}</span>
               {vars.length > 0 && <span className="end">{vars.length - blanksLeft} of {vars.length} blanks filled</span>}
             </div>
             <div className="v-panes">
@@ -253,13 +285,13 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
 
           <nav className="v-pager" aria-label="More in this category">
             {prev && (
-              <Link href={`/${prev.key}/`} rel="prev">
+              <Link href={hrefOf(prev.key)} rel="prev">
                 <span className="dir"><ChevronLeft size={12} /> Previous <Kbd>[</Kbd></span>
                 <span className="t">{prev.title}</span>
               </Link>
             )}
             {next && (
-              <Link href={`/${next.key}/`} rel="next" className="next">
+              <Link href={hrefOf(next.key)} rel="next" className="next">
                 <span className="dir">Next <Kbd>]</Kbd> <ChevronRight size={12} /></span>
                 <span className="t">{next.title}</span>
               </Link>
@@ -278,7 +310,7 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
             <ul className="v-related">
               {category.items.map((i) => (
                 <li key={i.key}>
-                  <Link href={`/${i.key}/`} aria-current={i.key === itemKey ? "page" : undefined}>
+                  <Link href={hrefOf(i.key)} aria-current={i.key === itemKey ? "page" : undefined}>
                     <span className="t">{i.title}</span>
                     <span className="d">{i.description}</span>
                   </Link>
@@ -288,6 +320,7 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
           </section>
         </aside>
       </div>
+      {own && <HistoryDialog entry={own} open={history} onClose={() => setHistory(false)} />}
     </div>
   );
 }

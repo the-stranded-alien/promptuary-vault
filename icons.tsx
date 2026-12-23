@@ -28,12 +28,14 @@ import {
   Contrast as ParkContrast,
   Copy as ParkCopy,
   Data as ParkData,
+  Edit as ParkEdit,
   DatabaseSetting as ParkDatabaseSetting,
   Delete as ParkDelete,
   Down as ParkDown,
   Download as ParkDownload,
   Experiment as ParkExperiment,
   FileText as ParkFileText,
+  FolderClose as ParkFolder,
   Github as ParkGithub,
   GridFour as ParkGridFour,
   HamburgerButton as ParkHamburger,
@@ -56,6 +58,7 @@ import {
   NetworkTree as ParkNetworkTree,
   Notepad as ParkNotepad,
   Plan as ParkPlan,
+  Plus as ParkPlus,
   PreviewOpen as ParkPreviewOpen,
   Right as ParkRight,
   Robot as ParkRobot,
@@ -159,6 +162,9 @@ export const Moon = make(p(ParkMoon), "Moon");
 export const More = make(p(ParkMore), "More");
 export const Network = make(p(ParkNetworkTree), "Network");
 export const Notes = make(p(ParkNotepad), "Notes");
+export const Plus = make(p(ParkPlus), "Plus");
+export const Pencil = make(p(ParkEdit), "Pencil");
+export const Folder = make(p(ParkFolder), "Folder");
 export const Plan = make(p(ParkPlan), "Plan");
 export const Eye = make(p(ParkPreviewOpen), "Eye");
 export const ChevronRight = make(p(ParkRight), "ChevronRight");

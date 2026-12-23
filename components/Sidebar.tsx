@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, ExternalLink, Github, Home, Lock, Search, Star, X, NamedIcon } from "@/icons";
+import { ChevronRight, ExternalLink, Github, Home, Lock, Search, Star, Write, X, NamedIcon } from "@/icons";
+import { hrefOf } from "@/lib/mine";
 import { search } from "@/lib/search";
 import { HUB_URL, Lockup, REPO_URL } from "./AppShell";
 import { useVault } from "./VaultProvider";
 
 export function Sidebar() {
-  const { index, entries, data, prefs, setPrefs, ui, byKey } = useVault();
+  const { index, mine, own, entries, data, prefs, setPrefs, ui, byKey } = useVault();
   const pathname = usePathname() ?? "/";
   const router = useRouter();
   const [filter, setFilter] = useState("");
@@ -44,22 +45,22 @@ export function Sidebar() {
           <Search size={14} />
           <input className="v-input" type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter entries" aria-label="Filter entries"
             onKeyDown={(e) => {
-              if (e.key === "Enter" && hits?.[0]) router.push(`/${hits[0].item.key}/`);
+              if (e.key === "Enter" && hits?.[0]) router.push(hrefOf(hits[0].item.key));
               if (e.key === "Escape" && filter) { e.stopPropagation(); setFilter(""); }
             }} />
         </div>
         <nav ref={scroller} className="v-sidebar-scroll" aria-label="Sections">
           {hits ? (
             <>
-              {index.sections.map((s) => {
-                const mine = hits.filter((h) => h.item.sectionId === s.id);
-                return mine.length > 0 && (
+              {[mine, ...index.sections].map((s) => {
+                const found = hits.filter((h) => h.item.sectionId === s.id);
+                return found.length > 0 && (
                   <div className="v-nav-group" key={s.id}>
                     <span className="v-eyebrow v-nav-label" id={`hits-${s.id}`}>{s.name}</span>
                     <ul className="v-nav-list" aria-labelledby={`hits-${s.id}`}>
-                      {mine.map((h) => (
+                      {found.map((h) => (
                         <li key={h.item.key}>
-                          <Link className="v-nav-link" href={`/${h.item.key}/`} aria-current={pathname === `/${h.item.key}/` ? "page" : undefined}>{h.item.title}</Link>
+                          <Link className="v-nav-link" href={hrefOf(h.item.key)} aria-current={pathname === `/${h.item.key}/` ? "page" : undefined}>{h.item.title}</Link>
                         </li>
                       ))}
                     </ul>
@@ -75,6 +76,11 @@ export function Sidebar() {
                 <li>
                   <Link className="v-nav-link" href="/favourites/" aria-current={activeSection === "favourites" ? "page" : undefined}>
                     <Star size={16} /> Favourites <span className="count">{favCount}</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link className="v-nav-link" href="/mine/" aria-current={pathname === "/mine/" ? "page" : undefined} data-active={pathname === "/mine/entry/" ? "true" : undefined}>
+                    <Write size={16} /> {mine.name} <span className="count">{own.entries.length}</span>
                   </Link>
                 </li>
               </ul>

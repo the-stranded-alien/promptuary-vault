@@ -3,11 +3,12 @@
 Promptuary root rules apply (`../CLAUDE.md`, `../brand/BRAND.md`, `../docs/ENGINEERING.md`). Facet: **violet**.
 
 - **Content** lives in `config/resources.json` + `resources/`. `lib/schema.ts` validates it; `lib/content.ts` loads it at build time (server only).
-- **Routes:** `/`, `/favourites/`, `/[section]/`, `/[section]/[category]/`, `/[section]/[category]/[item]/` (all static). `/search-index.json` holds the full text for search, fetched on first use.
+- **Routes:** `/`, `/favourites/`, `/mine/`, `/mine/entry/?id=…` (`&edit=1`, `&new=<kind>`), `/[section]/`, `/[section]/[category]/`, `/[section]/[category]/[item]/` (all static). `/search-index.json` holds the full text for search, fetched on first use.
 - **Browsing:** `components/Browser.tsx` holds search, filters and the card or list view for Home and every section.
 - **Tool guides** (`resources/commands/claude-code`, `codex`) need `sources` and a `checked` date. Check facts against those sources, not from memory.
 - **User data** (favourites, notes, variable values, recent, prefs) is in localStorage via `lib/store.ts` (`ai-vault-data`, `ai-vault-prefs`, and small values `ai-vault-last-version`, `ai-vault-last-backup`, `ai-vault-backup-asked`; what can't be read is set aside in `ai-vault-data-unreadable`). These names never change. Every write starts from what is stored now, so two tabs don't overwrite each other. Change its shape only with a `DATA_VERSION` bump and a tested `migrate()`.
 - **The user's own entries** are in IndexedDB `ai-vault` (stores `entries`, `files`, `versions`; permanent names). `lib/own.ts` has the shapes, checks and merging; `lib/ownDb.ts` is the only file that touches the database. Save with `saveEntry(next, base)`, which refuses when another tab saved first. Favourites and notes point at them as `mine/entry/<id>`. The backup file has its own `BACKUP_VERSION`; every older one must still open.
+- **Showing them:** `lib/mine.ts` turns them into a section like the built-in ones. Link to any entry with `hrefOf(key)`, never by hand. The editor saves through `lib/saver.ts`, which also keeps `ai-vault-draft-<id>` for text the database hasn't confirmed.
 - **Styles:** tokens only, in `app/globals.css` (`v-*` classes). `styles/promptuary.css` and `styles/tailwind-theme.css` are copies of `../brand/tokens/`; re-copy deliberately.
 - **Icons:** import from `@/icons` only. Config icons render through `<NamedIcon name=… />`.
 - **No native dialogs:** use `toast()` (with Undo) and `confirm()` from `useVault()`.

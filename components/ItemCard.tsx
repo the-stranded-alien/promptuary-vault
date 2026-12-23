@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Notes, Sliders, Star, NamedIcon } from "@/icons";
+import { hrefOf } from "@/lib/mine";
 import type { ItemMeta } from "@/lib/types";
 import { useVault } from "./VaultProvider";
 
@@ -29,7 +30,7 @@ export function ItemCard({ item, showSection = false, match }: { item: ItemMeta;
         <span>{showSection && loc ? `${loc.section.name} · ` : ""}{loc?.category.name}</span>
       </div>
       <FavouriteButton itemKey={item.key} title={item.title} className="pr-icon-btn v-star v-card-star" />
-      <h3 className="v-card-title"><Link href={`/${item.key}/`}>{item.title}</Link></h3>
+      <h3 className="v-card-title"><Link href={hrefOf(item.key)}>{item.title}</Link></h3>
       <p className="v-card-desc">{item.description}</p>
       {match && <p className="match" style={{ margin: 0 }}>{match}</p>}
       <div className="v-card-foot">

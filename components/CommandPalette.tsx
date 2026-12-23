@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Contrast, Help, History, Moon, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon } from "@/icons";
+import { Contrast, Help, History, Moon, Plus, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon } from "@/icons";
+import { KINDS, hrefOf, newHref } from "@/lib/mine";
 import { search } from "@/lib/search";
 import { Dialog, Kbd } from "./ui";
 import { useFullText } from "./useFullText";
@@ -19,7 +20,7 @@ interface Option {
 }
 
 export function CommandPalette() {
-  const { ui, entries, byKey, data, index, resolvedTheme, prefs, setPrefs } = useVault();
+  const { ui, entries, byKey, data, index, mine, resolvedTheme, prefs, setPrefs } = useVault();
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -44,7 +45,7 @@ export function CommandPalette() {
         detail: extra ?? loc.item.description,
         end: `${loc.section.name} · ${loc.category.name}`,
         icon: iconByName(loc.category.icon),
-        run: go(`/${key}/`),
+        run: go(hrefOf(key)),
       };
     };
 
@@ -59,13 +60,14 @@ export function CommandPalette() {
     }
 
     const ql = q.toLowerCase();
-    for (const s of index.sections) {
+    for (const s of [mine, ...index.sections]) {
       if (!ql || s.name.toLowerCase().includes(ql)) {
         out.push({ id: `section:${s.id}`, group: "Sections", title: s.name, detail: s.description, icon: iconByName(s.icon), run: go(`/${s.id}/`) });
       }
     }
 
     const actions: Option[] = [
+      ...KINDS.map((k): Option => ({ id: `a:new-${k.id}`, group: "Actions", title: `New ${k.name.toLowerCase()}`, end: k.id === "prompt" ? "N" : undefined, icon: Plus, run: () => router.push(newHref(k.id)) })),
       { id: "a:fav", group: "Actions", title: "Open favourites", icon: Star, run: go("/favourites/") },
       resolvedTheme === "dark"
         ? { id: "a:light", group: "Actions", title: "Switch to light theme", icon: Sun, run: () => setPrefs({ theme: "light" }) }
@@ -78,7 +80,7 @@ export function CommandPalette() {
     ];
     out.push(...actions.filter((a) => !ql || a.title.toLowerCase().includes(ql)));
     return out;
-  }, [query, entries, byKey, data.recent, data.favourites, index.sections, fullText, resolvedTheme, prefs.highContrast, setPrefs, ui, router]);
+  }, [query, entries, byKey, data.recent, data.favourites, index.sections, mine, fullText, resolvedTheme, prefs.highContrast, setPrefs, ui, router]);
 
   // Keep the highlighted row valid and visible.
   const current = Math.min(active, Math.max(0, options.length - 1));

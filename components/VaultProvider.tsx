@@ -3,8 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { IconStyleContext } from "@/icons";
-import { entriesOf, type SearchEntry } from "@/lib/search";
-import { dataStore, prefsStore, pushRecent, type Prefs, type VaultData } from "@/lib/store";
+import { mineSection } from "@/lib/mine";
+import { mergeOwn, ownKey, type OwnEntry } from "@/lib/own";
+import { changeOwn, deleteEntry, ownStore, type OwnState } from "@/lib/ownDb";
+import { entriesOf, normalise, type SearchEntry } from "@/lib/search";
+import { dataStore, mergeData, migrate, prefsStore, pushRecent, type Prefs, type VaultData } from "@/lib/store";
 import type { CategoryMeta, ItemMeta, SectionMeta, VaultIndex } from "@/lib/types";
 
 export interface Located { item: ItemMeta; section: SectionMeta; category: CategoryMeta }
@@ -30,7 +33,14 @@ export interface ConfirmInput {
 export type SettingsTab = "appearance" | "entries" | "storage" | "app" | "versions" | "about";
 
 interface VaultContextValue {
+  /** The built-in library. */
   index: VaultIndex;
+  /** The user's own entries, as one more section. */
+  mine: SectionMeta;
+  own: OwnState;
+  /** Their full text, for search. */
+  ownText: Map<string, string>;
+  removeOwn: (entry: OwnEntry) => Promise<boolean>;
   entries: SearchEntry[];
   byKey: Map<string, Located>;
   total: number;
@@ -81,6 +91,7 @@ function useSystemDark(): boolean {
 export function VaultProvider({ index, children }: { index: VaultIndex; children: ReactNode }) {
   const data = useSyncExternalStore(dataStore.subscribe, dataStore.get, dataStore.server);
   const prefs = useSyncExternalStore(prefsStore.subscribe, prefsStore.get, prefsStore.server);
+  const own = useSyncExternalStore(ownStore.subscribe, ownStore.get, ownStore.server);
   const systemDark = useSystemDark();
   const resolvedTheme = prefs.theme === "system" ? (systemDark ? "dark" : "light") : prefs.theme;
 
@@ -105,14 +116,17 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
 
   useEffect(() => { document.documentElement.classList.toggle("nav-hidden", !prefs.sidebar); }, [prefs.sidebar]);
 
-  const entries = useMemo(() => entriesOf(index), [index]);
+  const mine = useMemo(() => mineSection(own.entries), [own.entries]);
+  const ownText = useMemo(() => new Map(own.entries.map((e) => [ownKey(e.id), normalise(e.body)])), [own.entries]);
+  const entries = useMemo(() => entriesOf({ sections: [mine, ...index.sections] }), [index, mine]);
+  const total = useMemo(() => entriesOf(index).length, [index]);
   const byKey = useMemo(() => {
     const map = new Map<string, Located>();
-    for (const section of index.sections)
+    for (const section of [mine, ...index.sections])
       for (const category of section.categories)
         for (const item of category.items) map.set(item.key, { item, section, category });
     return map;
-  }, [index]);
+  }, [index, mine]);
 
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const toast = useCallback((t: ToastInput) => {
@@ -178,8 +192,26 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
 
   const replaceData = useCallback((next: VaultData | ((now: VaultData) => VaultData)) => dataStore.set(next), []);
 
+  /** Deletes an entry of the user's own, with what points at it. Undo brings all of it back. */
+  const removeOwn = useCallback(async (entry: OwnEntry) => {
+    const key = ownKey(entry.id);
+    const now = dataStore.get();
+    const pointers = migrate({ favourites: now.favourites.filter((k) => k === key), notes: now.notes[key] ? { [key]: now.notes[key] } : {}, vars: now.vars[key] ? { [key]: now.vars[key] } : {} });
+    try {
+      const gone = await deleteEntry(entry.id);
+      dataStore.set((d) => ({
+        ...d, favourites: d.favourites.filter((k) => k !== key), recent: d.recent.filter((k) => k !== key),
+        notes: Object.fromEntries(Object.entries(d.notes).filter(([k]) => k !== key)), vars: Object.fromEntries(Object.entries(d.vars).filter(([k]) => k !== key)),
+      }));
+      toast({ message: `“${entry.title}” deleted.`, action: { label: "Undo", run: () => {
+        changeOwn((all) => mergeOwn(all, gone)).then(() => dataStore.set((d) => mergeData(d, pointers)), saveFailed);
+      } } });
+      return true;
+    } catch { saveFailed(); return false; }
+  }, [toast, saveFailed]);
+
   const value: VaultContextValue = {
-    index, entries, byKey, total: entries.length, data, prefs, resolvedTheme, setPrefs,
+    index, mine, own, ownText, removeOwn, entries, byKey, total, data, prefs, resolvedTheme, setPrefs,
     isFavourite, toggleFavourite, setNote, setVars, markViewed, replaceData, toast, confirm,
     ui: { palette, setPalette, settings, setSettings, help, setHelp, drawer, setDrawer },
     toasts, dismissToast, pendingConfirm,

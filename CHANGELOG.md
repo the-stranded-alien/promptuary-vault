@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0 (2026-12-23)
+
+- Your own entries: an editor with live preview, blanks, tags, collections and front matter for skills and commands. It saves as you type.
+- Make it mine, Duplicate, version history with a comparison, and delete with Undo.
+- They appear in search, the sidebar, Home, favourites and ⌘K, marked Yours.
+- The same entry edited in two tabs: Keep mine, Use the other or Keep both. Unsaved text survives a closed page (`ai-vault-draft-<id>`).
+
 ## 1.4.0 (2026-12-23)
 
 - Storage for your own entries, skill files and version history, in IndexedDB `ai-vault`. Existing `ai-vault-*` data is untouched.

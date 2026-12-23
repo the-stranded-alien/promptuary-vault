@@ -11,6 +11,8 @@ export interface ItemMeta {
   title: string;
   description: string;
   tags: string[];
+  /** Only on the user's own entries. */
+  collections?: string[];
   /** Path under resources/<section>/. */
   file: string;
   kind: ItemKind;
