@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Check, CheckCircle, Copy, Info, Warning, XCircle } from "@/icons";
+import { Check, CheckCircle, Copy, ExternalLink, Info, Warning, XCircle } from "@/icons";
 import { copyText } from "@/lib/formats";
 import type { ReferenceData, RefSection } from "@/lib/types";
 import { Kbd } from "./ui";
@@ -125,6 +125,13 @@ export function SourceView({ text }: { text: string }) {
 
 /* ── Reference pages ───────────────────────────────────────────────── */
 
+/** "23 December 2026". Built by hand so the server and the browser always agree. */
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function longDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
 const TIP_ICON = { info: Info, warning: Warning, good: CheckCircle, bad: XCircle };
 const TIP_LABEL = { info: "Tip", warning: "Caution", good: "Do", bad: "Don't" };
 
@@ -237,6 +244,13 @@ export function ReferenceView({ data }: { data: ReferenceData }) {
           <RefBlock sec={sec} id={`ref-${i}`} />
         </section>
       ))}
+      {data.sources && data.sources.length > 0 && (
+        <footer className="v-ref-sources">
+          <h2>Sources</h2>
+          <ul>{data.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title} <ExternalLink size={12} /></a></li>)}</ul>
+          {data.checked && <p>Checked on <time dateTime={data.checked}>{longDate(data.checked)}</time>. These tools change often: if something here doesn’t work, trust the source.</p>}
+        </footer>
+      )}
     </div>
   );
 }

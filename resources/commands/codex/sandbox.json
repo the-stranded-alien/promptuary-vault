@@ -1,36 +1,81 @@
 {
   "type": "reference",
-  "intro": "Codex runs in a sandboxed environment with controlled access to your filesystem and network — real work, safely bounded.",
+  "intro": "Codex runs commands inside a sandbox that your operating system enforces.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Sandboxing",
+      "url": "https://developers.openai.com/codex/sandboxing"
+    },
+    {
+      "title": "Agent approvals and security",
+      "url": "https://developers.openai.com/codex/agent-approvals-security"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "What Codex Can Access",
-      "columns": ["Resource", "Access"],
+      "title": "What each mode allows",
+      "description": "With approvals on, Codex can ask to go further.",
+      "columns": [
+        "Mode",
+        "Edit files",
+        "Run commands",
+        "Network"
+      ],
       "rows": [
-        ["Files in working directory",  "Read + Write (with approval)"],
-        ["Files outside working dir",   "No access by default"],
-        ["Shell commands",              "Yes — tests, linters, builds, git"],
-        ["Network (outbound)",          "No by default — requires --allow-network"],
-        ["System files",                "No access"]
+        [
+          "read-only",
+          "No",
+          "Ones that only read",
+          "No"
+        ],
+        [
+          "workspace-write",
+          "In the folder",
+          "In the folder",
+          "Off, unless you turn it on"
+        ],
+        [
+          "danger-full-access",
+          "Anywhere",
+          "Any",
+          "Yes"
+        ]
       ]
     },
     {
-      "variant": "table",
-      "title": "Approval Mode × Sandbox",
-      "columns": ["Mode", "File Edits", "Shell Commands", "Network"],
-      "rows": [
-        ["suggest",   "You apply manually",  "You approve each",    "No"],
-        ["auto-edit", "Auto-applied",        "You approve each",    "No"],
-        ["full-auto", "Auto-applied",        "Auto-executed",       "No (unless --allow-network)"]
-      ]
+      "variant": "code",
+      "title": "Turn on the network",
+      "language": "toml",
+      "code": "# ~/.codex/config.toml\n[sandbox_workspace_write]\nnetwork_access = true",
+      "note": "Opens it for every command Codex runs. Leave it off when you can."
+    },
+    {
+      "variant": "code",
+      "title": "Allow one more folder",
+      "language": "bash",
+      "code": "codex --add-dir ../shared-types"
     },
     {
       "variant": "tips",
-      "title": "Working Directory Scoping",
+      "title": "Good to know",
       "items": [
-        { "title": "Launch from the right directory", "body": "Codex sees everything in the directory where you launched it and below. For monorepos, cd to the specific package before running Codex to scope it correctly.", "type": "info" },
-        { "title": "Sensitive files", "body": "Codex will read .env and .env.local if they exist in the working directory. Keep real secrets in .env.local (gitignored). Use .env.example with dummy values for reference.", "type": "warning" },
-        { "title": "Resource limits", "body": "Commands timeout after ~30 seconds. Long test suites may need to be broken into parts. Output is truncated after ~10,000 chars per command.", "type": "info" }
+        {
+          "title": "Start in the right folder",
+          "body": "The folder you start in is the workspace. In a monorepo, start in the package you're changing, or use --cd.",
+          "type": "info"
+        },
+        {
+          "title": "It can still read secrets",
+          "body": "The sandbox limits writing and the network first. Keep real keys out of the project folder.",
+          "type": "warning"
+        },
+        {
+          "title": "Only trust projects you know",
+          "body": "A trusted project can bring its own settings and MCP servers, which can run outside the sandbox.",
+          "type": "warning"
+        }
       ]
     }
   ]

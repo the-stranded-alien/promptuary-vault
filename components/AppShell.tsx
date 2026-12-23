@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { Contrast, ExternalLink, Github, Help, Home, Lock, Menu as MenuIcon, Moon, More, Search, Settings, Star, Sun, X, NamedIcon } from "@/icons";
+import { Contrast, Help, Menu as MenuIcon, Moon, More, PanelLeft, Search, Settings, Sun } from "@/icons";
 import { CommandPalette } from "./CommandPalette";
 import { SettingsDialog } from "./SettingsDialog";
 import { HelpDialog } from "./HelpDialog";
 import { Notices } from "./Notices";
 import { WhatsNew } from "./WhatsNew";
 import { Overlays } from "./Overlays";
+import { Sidebar } from "./Sidebar";
 import { Kbd, Menu, isTyping, useModKey } from "./ui";
 import { useVault } from "./VaultProvider";
 
@@ -33,6 +34,7 @@ function Header() {
   const { ui, resolvedTheme, prefs, setPrefs } = useVault();
   const mod = useModKey();
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+  const sidebarLabel = prefs.sidebar ? "Hide the sidebar" : "Show the sidebar";
   const themeLabel = nextTheme === "dark" ? "Switch to dark theme" : "Switch to light theme";
   return (
     <header className="v-header">
@@ -40,6 +42,10 @@ function Header() {
         <button type="button" className="pr-icon-btn v-only-mobile" aria-label="Open navigation" data-tooltip="Open navigation" data-tooltip-align="start"
           aria-expanded={ui.drawer} aria-controls="vault-nav" onClick={() => ui.setDrawer(true)}>
           <MenuIcon size={18} />
+        </button>
+        <button type="button" className="pr-icon-btn v-only-wide" aria-label={sidebarLabel} data-tooltip={sidebarLabel} data-tooltip-align="start"
+          aria-expanded={prefs.sidebar} aria-controls="vault-nav" onClick={() => setPrefs({ sidebar: !prefs.sidebar })}>
+          <PanelLeft size={18} />
         </button>
         <Lockup />
       </div>
@@ -73,93 +79,6 @@ function Header() {
         </button>
       </div>
     </header>
-  );
-}
-
-function Sidebar() {
-  const { index, data, ui, byKey } = useVault();
-  const pathname = usePathname() ?? "/";
-  const closer = useRef<HTMLButtonElement>(null);
-  // The drawer covers the page, so focus goes into it, and back to the button that opened it
-  useEffect(() => {
-    if (!ui.drawer) return;
-    const from = document.activeElement as HTMLElement | null;
-    closer.current?.focus();
-    return () => from?.focus();
-  }, [ui.drawer]);
-  const parts = pathname.split("/").filter(Boolean);
-  const [activeSection, activeCategory] = parts;
-  const favCount = data.favourites.filter((k) => byKey.has(k)).length;
-
-  return (
-    <>
-      {ui.drawer && <div className="v-scrim v-only-mobile" onClick={() => ui.setDrawer(false)} aria-hidden="true" />}
-      <aside className="v-sidebar" id="vault-nav" data-open={ui.drawer} aria-label="Vault navigation"
-        onKeyDown={(e) => { if (e.key === "Escape" && ui.drawer) ui.setDrawer(false); }}>
-        <div className="v-sidebar-head">
-          <Lockup />
-          <button ref={closer} type="button" className="pr-icon-btn" aria-label="Close navigation" data-tooltip="Close navigation" data-tooltip-align="end" onClick={() => ui.setDrawer(false)}>
-            <X size={16} />
-          </button>
-        </div>
-        <nav className="v-sidebar-scroll" aria-label="Sections">
-          <div className="v-nav-group">
-            <ul className="v-nav-list">
-              <li>
-                <Link className="v-nav-link" href="/" aria-current={pathname === "/" ? "page" : undefined}>
-                  <Home size={16} /> Home
-                </Link>
-              </li>
-              <li>
-                <Link className="v-nav-link" href="/favourites/" aria-current={activeSection === "favourites" ? "page" : undefined}>
-                  <Star size={16} /> Favourites <span className="count">{favCount}</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div className="v-nav-group">
-            <span className="v-eyebrow v-nav-label" id="nav-library">Library</span>
-            <ul className="v-nav-list" aria-labelledby="nav-library">
-              {index.sections.map((s) => {
-                const count = s.categories.reduce((n, c) => n + c.items.length, 0);
-                const inSection = activeSection === s.id;
-                return (
-                  <li key={s.id}>
-                    <Link className="v-nav-link" href={`/${s.id}/`}
-                      aria-current={inSection && parts.length === 1 ? "page" : undefined}
-                      data-active={inSection && parts.length > 1 ? "true" : undefined}>
-                      <NamedIcon name={s.icon} size={16} /> {s.name} <span className="count">{count}</span>
-                    </Link>
-                    {inSection && (
-                      <ul className="v-nav-sub">
-                        {s.categories.map((c) => (
-                          <li key={c.id}>
-                            <Link className="v-nav-link" href={`/${s.id}/${c.id}/`}
-                              aria-current={activeCategory === c.id && parts.length === 2 ? "page" : undefined}
-                              data-active={activeCategory === c.id && parts.length === 3 ? "true" : undefined}>
-                              {c.name} <span className="count">{c.items.length}</span>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </nav>
-        <div className="v-sidebar-foot">
-          <p className="v-private" style={{ margin: 0 }}>
-            <Lock size={14} /> <span>Runs on your device. Favourites and notes never leave this browser.</span>
-          </p>
-          <div className="v-foot-links">
-            <a href={HUB_URL} target="_blank" rel="noopener noreferrer">Promptuary <ExternalLink size={12} /></a>
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer"><Github size={12} /> Source</a>
-          </div>
-        </div>
-      </aside>
-    </>
   );
 }
 

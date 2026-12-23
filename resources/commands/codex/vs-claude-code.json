@@ -1,30 +1,101 @@
 {
   "type": "reference",
-  "intro": "Codex and Claude Code are complementary tools — different strengths for different moments in your workflow.",
+  "intro": "They do much the same job now, and share formats. Choose by the model and the plan you have, and keep your set-up portable.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Codex CLI",
+      "url": "https://developers.openai.com/codex/cli/features"
+    },
+    {
+      "title": "Codex hooks",
+      "url": "https://developers.openai.com/codex/hooks"
+    },
+    {
+      "title": "Codex skills",
+      "url": "https://developers.openai.com/codex/skills"
+    },
+    {
+      "title": "Claude Code docs",
+      "url": "https://code.claude.com/docs/en/overview"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "Side-by-Side Comparison",
-      "columns": ["Dimension", "Claude Code", "Codex"],
+      "title": "Where things live",
+      "columns": [
+        "",
+        "Claude Code",
+        "Codex"
+      ],
       "rows": [
-        ["Provider",        "Anthropic",                    "OpenAI"],
-        ["Interface",       "Interactive CLI chat",         "CLI with approval modes"],
-        ["Context file",    "CLAUDE.md",                    "AGENTS.md / CODEX.md"],
-        ["Best at",         "Complex reasoning, large context", "Precise code edits, CI automation"],
-        ["Conversation",    "Full multi-turn chat",         "Task-focused, less chatty"],
-        ["MCP tools",       "Native support",              "Not available"],
-        ["Hooks",           "Rich lifecycle hooks",         "Not available"],
-        ["IDE integration", "VS Code, JetBrains",          "VS Code"],
-        ["Image input",     "Yes",                          "Yes"]
+        [
+          "Made by",
+          "Anthropic",
+          "OpenAI"
+        ],
+        [
+          "Project instructions",
+          "CLAUDE.md. Can read AGENTS.md",
+          "AGENTS.md"
+        ],
+        [
+          "Project skills",
+          ".claude/skills/",
+          ".agents/skills/"
+        ],
+        [
+          "Your settings",
+          "~/.claude/settings.json",
+          "~/.codex/config.toml"
+        ],
+        [
+          "Hooks",
+          "In settings.json",
+          "hooks.json or config.toml"
+        ],
+        [
+          "MCP servers",
+          "claude mcp add",
+          "codex mcp add"
+        ],
+        [
+          "Run in a script",
+          "claude -p \"<task>\"",
+          "codex exec \"<task>\""
+        ],
+        [
+          "Review",
+          "/code-review",
+          "/review"
+        ],
+        [
+          "Separate copy of the repo",
+          "claude --worktree",
+          "codex --worktree"
+        ]
       ]
     },
     {
       "variant": "tips",
-      "title": "When to Use Each",
+      "title": "Using both",
       "items": [
-        { "title": "Reach for Claude Code when...", "body": "You need complex multi-step reasoning, architectural decisions, large codebase exploration, MCP tool integration, or want a conversational back-and-forth to refine ideas.", "type": "info" },
-        { "title": "Reach for Codex when...", "body": "You need precise bounded edits, CI/CD automation in full-auto mode, bulk changes across many files, or scripted pipelines that run without human interaction.", "type": "info" },
-        { "title": "Use both together", "body": "Claude Code: plan and design. Codex: implement the mechanical parts. Claude Code: review the changes with /review. Codex: fix the issues.", "type": "good" }
+        {
+          "title": "Let one review the other",
+          "body": "A second model catches different mistakes.",
+          "type": "good"
+        },
+        {
+          "title": "Share your skills",
+          "body": "SKILL.md is an open format. Keep one copy and link it into both folders.",
+          "type": "good"
+        },
+        {
+          "title": "Try your own work",
+          "body": "Models change every few months. Give both the same real task before you decide.",
+          "type": "info"
+        }
       ]
     }
   ]

@@ -1,42 +1,98 @@
 {
   "type": "reference",
-  "intro": "Extended thinking gives Claude a private scratchpad to reason deeply before answering. It dramatically improves quality for hard, multi-step problems.",
+  "intro": "Claude can reason before it answers. Current models decide how much is needed; you set the effort.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config"
+    },
+    {
+      "title": "Effort (Claude API)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    {
+      "title": "Adaptive thinking (Claude API)",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "When to Use It",
-      "columns": ["Use Extended Thinking", "Skip It"],
+      "title": "Effort levels",
+      "description": "Levels differ between models, and so does the default.",
+      "columns": [
+        "Level",
+        "Use it for"
+      ],
       "rows": [
-        ["Architectural decisions with long-term consequences",  "Simple factual lookups"],
-        ["Hard intermittent or concurrency bugs",               "Routine code edits or formatting"],
-        ["Security-sensitive design review",                    "Translation or paraphrasing"],
-        ["Complex refactors with many moving parts",            "Short, well-defined tasks"],
-        ["Algorithm design where correctness matters",          "Tasks where speed matters more than depth"]
+        [
+          "low",
+          "Quick exchanges and small changes you check yourself"
+        ],
+        [
+          "medium",
+          "Everyday work with a clear scope"
+        ],
+        [
+          "high",
+          "Fixing bugs, tricky edge cases, work that must be checked"
+        ],
+        [
+          "xhigh",
+          "Deeper reasoning, for more tokens"
+        ],
+        [
+          "max",
+          "The hardest problems. Try it before you make it a habit"
+        ]
       ]
     },
     {
-      "variant": "tips",
-      "title": "How to Trigger It",
+      "variant": "commands",
+      "title": "In Claude Code",
       "items": [
-        { "title": "Simple trigger", "body": "\"Think carefully about the best approach before writing any code.\" or \"Before answering, reason through all the tradeoffs and edge cases.\"", "type": "good" },
-        { "title": "Directed trigger", "body": "\"Before recommending an architecture, think through: 1. What happens at 10x load? 2. What are the failure modes? 3. What's the operational complexity?\"", "type": "good" },
-        { "title": "Multiple options", "body": "\"Reason through three different approaches, evaluate each, then recommend the best with a clear rationale.\"", "type": "good" }
+        {
+          "cmd": "/effort high",
+          "desc": "Set the effort for the session"
+        },
+        {
+          "cmd": "claude --effort xhigh",
+          "desc": "Start a session at a level"
+        },
+        {
+          "cmd": "ultrathink",
+          "desc": "Anywhere in a prompt: deeper reasoning for that turn only",
+          "example": "ultrathink: why does this deadlock?"
+        }
       ]
     },
     {
       "variant": "code",
-      "title": "Via the API",
+      "title": "With the API",
       "language": "python",
-      "code": "client.messages.create(\n    model=\"claude-opus-4-7\",\n    max_tokens=16000,\n    thinking={\n        \"type\": \"enabled\",\n        \"budget_tokens\": 10000\n    },\n    messages=[{\"role\": \"user\", \"content\": \"Design the sharding strategy...\"}]\n)"
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\n\nwith client.messages.stream(\n    model=\"claude-opus-5-6\",\n    max_tokens=64000,\n    thinking={\"type\": \"adaptive\"},\n    output_config={\"effort\": \"high\"},\n    messages=[{\"role\": \"user\", \"content\": \"Design the sharding strategy for...\"}],\n) as stream:\n    message = stream.get_final_message()\n\nfor block in message.content:\n    if block.type == \"text\":\n        print(block.text)",
+      "note": "The older {\"type\": \"enabled\", \"budget_tokens\": N} returns an error on current models."
     },
     {
-      "variant": "table",
-      "title": "Token Budget Guide",
-      "columns": ["Budget", "Use Case"],
-      "rows": [
-        ["1,000–5,000",   "Moderate reasoning — most everyday problems"],
-        ["5,000–15,000",  "Hard multi-step problems, architecture reviews"],
-        ["15,000–32,000", "Extremely complex, research-grade reasoning"]
+      "variant": "tips",
+      "title": "Good to know",
+      "items": [
+        {
+          "title": "“Think hard” isn't a switch",
+          "body": "Claude Code treats it as ordinary text. Use /effort, or ultrathink for one turn.",
+          "type": "info"
+        },
+        {
+          "title": "Say what to weigh",
+          "body": "“Compare three approaches on cost, failure modes and effort to run” helps more than asking for more thought.",
+          "type": "good"
+        },
+        {
+          "title": "You pay for thinking",
+          "body": "Thinking tokens are billed even when you don't see them.",
+          "type": "warning"
+        }
       ]
     }
   ]

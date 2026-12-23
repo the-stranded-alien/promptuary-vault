@@ -66,6 +66,68 @@ test("search, fill in a blank, copy, favourite and keep it after reload", async 
   await expect(page.getByRole("heading", { name: "Debug Assistant" }).first()).toBeVisible();
 });
 
+test("home: search and filters narrow the list, stay in the address, and clear", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate((d) => localStorage.setItem("ai-vault-data", JSON.stringify(d)), DATA);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  const main = page.locator("main");
+  const favourites = main.getByRole("button", { name: "Favourites", exact: true });
+  await favourites.click();
+  await expect(main.getByRole("status")).toHaveText("1 entry");
+  await favourites.click();
+  await main.getByRole("searchbox", { name: "Search the whole vault" }).fill("review");
+  await expect(page).toHaveURL(/\?q=review$/);
+  await main.getByRole("button", { name: "List", exact: true }).click();
+  await expect(main.locator(".v-list .v-card").first()).toBeVisible();
+  expect(await axe(page), "results as a list").toEqual([]);
+  await main.locator(".v-card a").first().click();
+  await expect(page.locator("#item-title")).toBeVisible();
+  await page.goBack();
+  await expect(main.getByRole("searchbox")).toHaveValue("review");
+  await main.getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(main.getByRole("heading", { name: "Library" })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("sidebar: filters, folds, hides, and remembers", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const nav = page.locator("#vault-nav");
+  await nav.getByRole("button", { name: "Evals categories" }).click();
+  await expect(nav.locator("#nav-evals a").first()).toBeVisible();
+  await page.reload();
+  await expect(nav.locator("#nav-evals a").first()).toBeVisible();
+  await nav.getByRole("searchbox", { name: "Filter entries" }).fill("debug assistant");
+  await expect(nav.getByRole("link", { name: "Debug Assistant" })).toBeVisible();
+  expect(await axe(page), "filtered sidebar").toEqual([]);
+  await nav.getByRole("searchbox").press("Enter");
+  await expect(page).toHaveURL(/\/prompts\/coding\/debug\/$/);
+  await page.getByRole("button", { name: "Hide the sidebar" }).click();
+  await expect(nav).toBeHidden();
+  await page.reload();
+  await expect(nav).toBeHidden();
+  await page.getByRole("button", { name: "Show the sidebar" }).click();
+  await expect(nav).toBeVisible();
+});
+
+test("entry: Copy stays in reach, and split shows source and preview", async ({ page }) => {
+  await page.goto("/prompts/coding/debug/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("tab", { name: "Split" }).click();
+  await expect(page.locator(".v-panes .v-source")).toBeVisible();
+  await expect(page.locator(".v-panes .v-doc-body")).toBeVisible();
+  expect(await axe(page), "split").toEqual([]);
+  const copy = page.locator(".v-actions").getByRole("button", { name: /^Copy/ });
+  await page.locator("main").evaluate((m) => m.scrollTo(0, m.scrollHeight));
+  await expect(copy).toBeInViewport();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("tab", { name: "Split" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Preview" })).toHaveAttribute("aria-selected", "true");
+  await expect(copy).toBeInViewport();
+  expect(await axe(page), "phone").toEqual([]);
+});
+
 test("menus and dialogs open, stay on screen and close with Escape", async ({ page }) => {
   await page.goto("/prompts/coding/debug/");
   await page.getByRole("button", { name: "More ways to use this" }).click();
@@ -100,12 +162,14 @@ test("menus and dialogs open, stay on screen and close with Escape", async ({ pa
   await expect(dialog.getByRole("heading", { level: 3, name: "Storage" })).toBeVisible();
 });
 
-test("390px wide: no horizontal scroll, the drawer opens and closes", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of PAGES) {
-    await page.goto(path);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(overflow, path).toBeLessThanOrEqual(0);
+test("320 and 390px wide: no horizontal scroll, the drawer opens and closes", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of PAGES) {
+      await page.goto(path);
+      const overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("main, .v-actions")].map((m) => m.scrollWidth - m.clientWidth)));
+      expect(overflow, `${path} at ${width}`).toBeLessThanOrEqual(0);
+    }
   }
   await page.getByRole("button", { name: "Open navigation" }).click();
   await page.getByRole("link", { name: /Skills/ }).click();

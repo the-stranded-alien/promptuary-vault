@@ -68,3 +68,25 @@ describe("validateReference", () => {
     ] }, "k")).toEqual([]);
   });
 });
+
+describe("tool guides", () => {
+  const files = ["claude-code", "codex"].flatMap((d) => fs.readdirSync(path.join(root, "resources/commands", d)).map((f) => path.join("resources/commands", d, f)));
+
+  it("name their sources and the day they were checked", () => {
+    for (const f of files) {
+      const data = JSON.parse(fs.readFileSync(path.join(root, f), "utf-8"));
+      expect(data.checked, f).toMatch(/^\d{4}-\d\d-\d\d$/);
+      expect(data.sources?.length, f).toBeGreaterThan(0);
+    }
+  });
+  it("don't teach options that no longer exist", () => {
+    // The CLI reference names some of them on purpose, to say they are gone.
+    const skills = ["claude-code", "codex"].flatMap((d) => fs.readdirSync(path.join(root, "resources/skills", d)).map((f) => path.join("resources/skills", d, f)));
+    for (const f of [...files, ...skills].filter((x) => !x.endsWith("cli-reference.json"))) {
+      expect(fs.readFileSync(path.join(root, f), "utf-8"), f).not.toMatch(/--approval-mode|--full-auto|--quiet|CODEX\.md|CLAUDE_TOOL_(NAME|INPUT|OUTPUT)|codex-1\b/);
+    }
+  });
+  it("has examples that are valid JSON", () => {
+    for (const f of files) for (const s of JSON.parse(fs.readFileSync(path.join(root, f), "utf-8")).sections) if (s.variant === "code" && s.language === "json") expect(() => JSON.parse(s.code), `${f}: ${s.title}`).not.toThrow();
+  });
+});

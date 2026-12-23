@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 (2026-12-23)
+
+- Home is a workspace: search and filters, recent, favourites, then the library. The tall welcome panel is gone.
+- Sidebar: filter entries, fold sections, hide it on wide screens. All remembered.
+- Cards or list, and filters for favourites, notes, blanks and tags, kept in the address.
+- Entry page: the actions stay at the top, and at the bottom on phones. New Split view.
+- New values in `ai-vault-prefs`: `layout`, `sidebar`, `navOpen`, and `view: "split"`. Favourites, notes and blanks are stored as before.
+
+## 1.2.0 (2026-12-23)
+
+- All 21 Claude Code and Codex guides rewritten from the official docs, with sources and the day they were checked. Skills and prompting techniques corrected too.
+- Tests: data and backups from 1.1.1 open with nothing lost; retired options can't come back; JSON examples must be valid.
+
 ## 1.1.1 (2026-12-23)
 
 - Shared links show a picture (`share.png`, drawn by `brand/share/build.mjs` in the hub's repo). Added `sitemap.xml` and `robots.txt`.

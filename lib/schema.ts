@@ -76,6 +76,8 @@ export function validateReference(data: Json, where: string): string[] {
   const errors: string[] = [];
   if (!isObj(data) || data.type !== "reference") return [`${where}: expected "type": "reference"`];
   if (data.intro !== undefined && typeof data.intro !== "string") errors.push(`${where}: "intro" must be text`);
+  if (data.checked !== undefined && (!isStr(data.checked) || !DATE.test(data.checked))) errors.push(`${where}: "checked" must be a date like 2026-12-23`);
+  if (data.sources !== undefined && (!Array.isArray(data.sources) || !data.sources.every((s) => isObj(s) && isStr(s.title) && isStr(s.url) && s.url.startsWith("https://")))) errors.push(`${where}: "sources" must be a list of { title, url } with https links`);
   if (!Array.isArray(data.sections)) return [...errors, `${where}: "sections" must be a list`];
   data.sections.forEach((sec, i) => {
     const at = `${where} sections[${i}]`;

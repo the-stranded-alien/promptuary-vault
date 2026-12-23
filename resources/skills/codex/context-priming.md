@@ -4,7 +4,7 @@ How to prime Codex with the right codebase context before asking it to make chan
 
 ## Why Context Priming Matters
 
-Codex doesn't have persistent memory. Each session starts fresh. If you don't give it context, it will:
+Codex reads `AGENTS.md` at the start of every session, so put what's always true there. For the rest, prime the session. Without context, Codex may:
 - Use patterns inconsistent with your codebase
 - Miss existing utilities it should reuse
 - Introduce inconsistent naming or style
@@ -58,7 +58,7 @@ Task: [specific ask]
 
 For long sessions, re-prime context when:
 - Switching to a different part of the codebase
-- After more than ~20 turns
+- After a long session, or after `/compact`
 - When Codex starts making stylistically inconsistent suggestions
 
 ```

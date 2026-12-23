@@ -1,46 +1,181 @@
 {
   "type": "reference",
-  "intro": "Complete CLI reference for the OpenAI Codex agent. Install with: npm install -g @openai/codex",
+  "intro": "The Codex commands and options you'll use most. codex --help lists the rest for your version.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Command line options",
+      "url": "https://developers.openai.com/codex/cli/reference"
+    },
+    {
+      "title": "Slash commands",
+      "url": "https://developers.openai.com/codex/cli/slash-commands"
+    },
+    {
+      "title": "Configuration reference",
+      "url": "https://developers.openai.com/codex/config-reference"
+    }
+  ],
   "sections": [
     {
-      "variant": "code",
-      "title": "Basic Usage",
-      "language": "bash",
-      "code": "codex \"fix the TypeScript errors in src/api/users.ts\"\ncodex --approval-mode auto-edit \"add input validation to all API routes\"\ncodex --quiet \"run the test suite and show failing tests\"\n\n# Task from stdin\necho \"add jsdoc to all exported functions\" | codex"
-    },
-    {
-      "variant": "table",
-      "title": "Core Flags",
-      "columns": ["Flag", "Short", "Description"],
-      "rows": [
-        ["--approval-mode",                           "-a", "suggest | auto-edit | full-auto (default: suggest)"],
-        ["--model",                                   "-m", "Model to use (default: codex-1)"],
-        ["--quiet",                                   "-q", "Suppress non-essential output — good for CI"],
-        ["--no-project-doc",                          "",   "Skip reading AGENTS.md / CODEX.md"],
-        ["--project-doc <path>",                      "",   "Use a custom context file instead of AGENTS.md"],
-        ["--notify",                                  "-n", "Desktop notification on task completion"],
-        ["--dangerously-auto-approve-everything",     "",   "Full auto with zero confirmations — CI use only"],
-        ["--help",                                    "-h", "Show all available flags"]
+      "variant": "commands",
+      "title": "Commands",
+      "items": [
+        {
+          "cmd": "codex",
+          "desc": "Start a session in this folder",
+          "example": "codex \"explain this codebase\""
+        },
+        {
+          "cmd": "codex exec",
+          "desc": "Run one task without the interface, for scripts and CI",
+          "example": "codex exec \"summarise the last 10 commits\""
+        },
+        {
+          "cmd": "codex review",
+          "desc": "Review changes without the interface",
+          "example": "codex review --uncommitted"
+        },
+        {
+          "cmd": "codex resume",
+          "desc": "Go back to an earlier session. --last opens the latest"
+        },
+        {
+          "cmd": "codex fork",
+          "desc": "Continue an earlier session as a copy"
+        },
+        {
+          "cmd": "codex mcp",
+          "desc": "Manage MCP servers"
+        },
+        {
+          "cmd": "codex login",
+          "desc": "Sign in"
+        },
+        {
+          "cmd": "codex doctor",
+          "desc": "Check the installation and settings"
+        },
+        {
+          "cmd": "codex update",
+          "desc": "Update Codex"
+        }
       ]
     },
     {
       "variant": "table",
-      "title": "Environment Variables",
-      "columns": ["Variable", "Purpose"],
+      "title": "Options",
+      "columns": [
+        "Option",
+        "Short",
+        "What it does"
+      ],
       "rows": [
-        ["OPENAI_API_KEY",    "Required — your OpenAI API key"],
-        ["CODEX_MODEL",       "Default model override (replaces --model)"],
-        ["CODEX_APPROVAL_MODE", "Default approval mode for all sessions"]
+        [
+          "--sandbox",
+          "-s",
+          "read-only, workspace-write or danger-full-access"
+        ],
+        [
+          "--ask-for-approval",
+          "-a",
+          "on-request or never. Not for codex exec"
+        ],
+        [
+          "--approve-for-me",
+          "",
+          "Sends approval requests to an automatic review"
+        ],
+        [
+          "--model",
+          "-m",
+          "Choose the model"
+        ],
+        [
+          "--profile",
+          "-p",
+          "Add the settings in ~/.codex/<name>.config.toml"
+        ],
+        [
+          "--cd",
+          "-C",
+          "Work in another folder"
+        ],
+        [
+          "--add-dir",
+          "",
+          "Allow writing to one more folder"
+        ],
+        [
+          "--worktree",
+          "",
+          "Work in a new git worktree"
+        ],
+        [
+          "--image",
+          "-i",
+          "Attach an image"
+        ],
+        [
+          "--search",
+          "",
+          "Allow live web search"
+        ]
       ]
     },
     {
-      "variant": "table",
-      "title": "Exit Codes",
-      "columns": ["Code", "Meaning"],
-      "rows": [
-        ["0", "Success — task completed"],
-        ["1", "Task failed or was rejected"],
-        ["2", "Configuration or authentication error"]
+      "variant": "commands",
+      "title": "Inside a session",
+      "items": [
+        {
+          "cmd": "/init",
+          "desc": "Write a first AGENTS.md"
+        },
+        {
+          "cmd": "/model",
+          "desc": "Choose the model and reasoning effort"
+        },
+        {
+          "cmd": "/permissions",
+          "desc": "Set what Codex may do without asking"
+        },
+        {
+          "cmd": "/review",
+          "desc": "Review your working tree"
+        },
+        {
+          "cmd": "/compact",
+          "desc": "Summarise the chat to free up space"
+        },
+        {
+          "cmd": "/status",
+          "desc": "Show settings and token use"
+        },
+        {
+          "cmd": "/skills",
+          "desc": "See and use skills. Typing $ mentions one"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Gone, but still in many guides",
+      "items": [
+        {
+          "title": "--approval-mode, suggest and auto-edit",
+          "body": "Replaced by --sandbox and --ask-for-approval.",
+          "type": "bad"
+        },
+        {
+          "title": "--full-auto",
+          "body": "No longer supported. Use --sandbox workspace-write.",
+          "type": "bad"
+        },
+        {
+          "title": "--quiet",
+          "body": "Use codex exec.",
+          "type": "bad"
+        }
       ]
     }
   ]

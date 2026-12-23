@@ -20,15 +20,8 @@ npm run lint         # lint + type check
 npm run build        # production build
 ```
 
-### 3. Architecture
-Key directories and what they contain:
-```
-src/
-  components/   UI components
-  lib/          shared utilities
-  api/          server-side handlers
-config/         configuration files
-```
+### 3. What the Code Doesn't Show
+Claude reads the repository itself, so skip the folder listing. Write down what it can't see: services that must be running, who owns what, why something is odd.
 
 ### 4. Conventions
 - Naming: `PascalCase` for components, `camelCase` for functions
@@ -49,4 +42,4 @@ Gotchas, non-obvious choices, or constraints the agent should know:
 
 ## Output
 
-Claude Code will produce a `CLAUDE.md` at the project root. Review and edit it — it persists across all future sessions.
+Claude Code will produce a `CLAUDE.md` at the project root. Review it and cut it down: under 200 lines works best. If you already have one, `/init` suggests improvements instead of replacing it.

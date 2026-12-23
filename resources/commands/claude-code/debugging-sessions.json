@@ -1,42 +1,94 @@
 {
   "type": "reference",
-  "intro": "How to recover from stuck agents, wrong edits, and sessions that have gone off the rails.",
-  "sections": [
+  "intro": "What to do when Claude is stuck, wrong or going round in circles.",
+  "checked": "2026-12-23",
+  "sources": [
     {
-      "variant": "code",
-      "title": "Most Important: Stop Immediately",
-      "description": "If Claude is doing something wrong, interrupt before it compounds. Then assess the damage.",
-      "language": "bash",
-      "code": "# Stop generation mid-stream\nCtrl+C\n\n# Check what actually changed before proceeding\ngit diff\ngit status"
+      "title": "Checkpointing",
+      "url": "https://code.claude.com/docs/en/checkpointing"
     },
     {
-      "variant": "code",
-      "title": "Recovering from Wrong Edits",
-      "language": "bash",
-      "code": "# Discard all uncommitted changes\ngit checkout .\n\n# Remove untracked files (careful — confirm first)\ngit clean -fd\n\n# Undo last commit, keep changes staged\ngit reset HEAD~1\n\n# Undo last commit, discard changes\ngit reset --hard HEAD~1"
+      "title": "Interactive mode",
+      "url": "https://code.claude.com/docs/en/interactive-mode"
+    },
+    {
+      "title": "Troubleshooting",
+      "url": "https://code.claude.com/docs/en/troubleshooting"
+    }
+  ],
+  "sections": [
+    {
+      "variant": "commands",
+      "title": "Stop and look",
+      "items": [
+        {
+          "cmd": "Esc",
+          "desc": "Stop Claude. The work so far is kept"
+        },
+        {
+          "cmd": "/diff",
+          "desc": "See what changed"
+        },
+        {
+          "cmd": "/rewind",
+          "desc": "Take the code, the conversation or both back to an earlier message. Esc twice does the same"
+        },
+        {
+          "cmd": "claude --resume",
+          "desc": "Return to an earlier session"
+        }
+      ]
     },
     {
       "variant": "tips",
-      "title": "Breaking a Loop",
+      "title": "Breaking a loop",
       "items": [
-        { "title": "Force a restart", "body": "Say: 'Stop. The approach from the last N messages was wrong because [reason]. Please start from scratch with this understanding: [restate the actual task].'", "type": "good" },
-        { "title": "Fresh eyes", "body": "'Pretend you're seeing this codebase for the first time. Read the error message again carefully and describe exactly what it says.'", "type": "good" },
-        { "title": "Run commands yourself", "body": "Use ! command to run failing commands yourself and paste the real output. Gives Claude ground truth instead of guesses.", "type": "info" }
+        {
+          "title": "Rewind instead of arguing",
+          "body": "Go back to before the wrong turn and ask again with what you now know. The failed attempts leave the conversation too.",
+          "type": "good"
+        },
+        {
+          "title": "Give it the real error",
+          "body": "Run it yourself: ! npm test 2>&1 | tail -40. The output goes into the conversation.",
+          "type": "good"
+        },
+        {
+          "title": "Ask for the cause first",
+          "body": "“Don't change anything yet. What does this error say, and what could cause it?”",
+          "type": "good"
+        },
+        {
+          "title": "Start clean",
+          "body": "After two failed corrections, /clear and write a better first prompt.",
+          "type": "info"
+        }
       ]
     },
     {
       "variant": "code",
-      "title": "Diagnostic Commands",
-      "description": "Run these to give Claude accurate grounding.",
+      "title": "If you use git to go back",
       "language": "bash",
-      "code": "! git status             # what's actually changed?\n! git diff               # exact diff of all changes\n! npm test 2>&1 | tail   # what's actually failing?\n! node -e \"require('./src/lib/auth')\"  # does the module even load?"
+      "code": "git status                 # what changed?\ngit stash -u               # put everything aside. git stash pop brings it back\ngit restore src/users.ts   # drop the changes to one file, for good",
+      "note": "/rewind can miss files that only shell commands changed, so commit before big tasks."
     },
     {
-      "variant": "tips",
-      "title": "Prevention",
+      "variant": "commands",
+      "title": "When Claude Code itself misbehaves",
       "items": [
-        { "title": "Verify after every batch of changes", "body": "Run git diff after each meaningful set of edits — don't let wrong changes accumulate.", "type": "good" },
-        { "title": "Plan before code", "body": "For complex tasks: 'Don't write any code yet — just tell me your plan.' Catch misunderstandings before they become wrong code.", "type": "good" }
+        {
+          "cmd": "/doctor",
+          "desc": "Check the installation, settings and CLAUDE.md"
+        },
+        {
+          "cmd": "/debug",
+          "desc": "Turn on the debug log and look into a problem",
+          "example": "/debug hooks don't run"
+        },
+        {
+          "cmd": "/status",
+          "desc": "See the version, model and connection"
+        }
       ]
     }
   ]

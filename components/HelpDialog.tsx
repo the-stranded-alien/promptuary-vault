@@ -9,9 +9,10 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
   { title: "Getting started", items: [
     { q: "How does it work?", a: "Find an entry, fill in the blanks and choose Copy. Then paste it into Claude, ChatGPT or any other assistant." },
     { q: "What are the blanks?", a: "Words such as {{LANGUAGE}} in an entry. Each one is a field beside the text. What you type is remembered for that entry." },
-    { q: "Finding something", a: "Search looks through titles, tags and the full text. On a section page you can also filter by tag." },
+    { q: "Finding something", a: "Search looks through titles, tags and the full text. Home and every section also have filters: favourites, notes, blanks and tags." },
   ] },
   { title: "Using an entry", items: [
+    { q: "Preview, source or both", a: "Choose Preview, Source or Split above an entry. Split shows both side by side, and needs a wide window." },
     { q: "Copy as a skill or a command", a: "Open More ways to use this, next to Copy. It makes a SKILL.md or a slash command for Claude Code, or a Markdown file." },
     { q: "Open in Claude or ChatGPT", a: "This opens their website with the text already filled in, so the text is sent to them. Long entries are cut short there: copy and paste those.", open: ["Open Entries", "entries"] },
     { q: "Favourites and notes", a: "Choose the star to keep an entry in Favourites. Every entry also has room for your own notes." },
@@ -24,6 +25,7 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "Working offline", a: "After your first visit every entry opens without a connection. You can also install AI Vault.", open: ["Open App", "app"] },
   ] },
   { title: "Settings", items: [
+    { q: "More room on the screen", a: "Hide the sidebar with the button beside the logo, and choose List beside the filters to see more entries at once." },
     { q: "Dark theme and high contrast", a: "Use the button at the top, or Settings → Appearance. System follows your device.", open: ["Open Appearance", "appearance"] },
     { q: "What changed in the last version?", a: "Every version and its changes are listed in Settings.", open: ["Open Versions", "versions"] },
   ] },

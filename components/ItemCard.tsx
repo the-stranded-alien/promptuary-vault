@@ -36,7 +36,7 @@ export function ItemCard({ item, showSection = false, match }: { item: ItemMeta;
         {item.tags.slice(0, 3).map((t) => <span key={t} className="v-tag">{t}</span>)}
         <span className="meta">
           {hasNote && <><Notes size={12} /><span className="sr-only">Has your notes</span></>}
-          {item.vars.length > 0 && <><Sliders size={12} /> {item.vars.length} {item.vars.length === 1 ? "variable" : "variables"}</>}
+          {item.vars.length > 0 && <><Sliders size={12} /> {item.vars.length} {item.vars.length === 1 ? "blank" : "blanks"}</>}
           {item.kind === "reference" && "Reference"}
         </span>
       </div>

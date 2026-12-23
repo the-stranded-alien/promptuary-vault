@@ -1,32 +1,88 @@
 {
   "type": "reference",
-  "intro": "CLAUDE.md is the single most impactful thing you can do to improve Claude Code's output quality. It's read automatically at the start of every session.",
+  "intro": "CLAUDE.md is read at the start of every session. Use it for what you'd otherwise explain again.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "How Claude remembers your project",
+      "url": "https://code.claude.com/docs/en/memory"
+    },
+    {
+      "title": "Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "Load Order",
-      "columns": ["Location", "Scope", "Notes"],
+      "title": "Where it can live",
+      "columns": [
+        "Location",
+        "For"
+      ],
       "rows": [
-        ["~/.claude/CLAUDE.md",         "Global",          "Your personal defaults across all projects"],
-        ["~/projects/CLAUDE.md",        "Parent directory", "Monorepo root conventions"],
-        ["~/projects/my-app/CLAUDE.md", "Project root",    "Most commonly used — project-specific"],
-        ["~/projects/my-app/src/CLAUDE.md", "Subdirectory", "Scope instructions to a specific module"]
+        [
+          "~/.claude/CLAUDE.md",
+          "You, in every project"
+        ],
+        [
+          "./CLAUDE.md or ./.claude/CLAUDE.md",
+          "Everyone in the project. Commit it"
+        ],
+        [
+          "./CLAUDE.local.md",
+          "You, in this project. Add it to .gitignore"
+        ],
+        [
+          "src/api/CLAUDE.md",
+          "One folder. Loaded when Claude works there"
+        ],
+        [
+          ".claude/rules/*.md",
+          "One topic each. Can apply to certain paths only"
+        ]
       ]
     },
     {
       "variant": "code",
-      "title": "Full Template",
+      "title": "A good, short file",
       "language": "markdown",
-      "code": "# Project: [Name]\n\n## Overview\n[1–2 sentences: what this is and what it does]\nStack: Next.js 14, TypeScript, Prisma, PostgreSQL\n\n## Commands\n```bash\nnpm run dev          # start dev server (port 3000)\nnpm test             # jest — run all tests\nnpm run lint         # eslint + prettier check\nnpm run typecheck    # tsc --noEmit\nnpm run build        # production build\nnpm run db:migrate   # run pending Prisma migrations\n```\n\n## Architecture\n```\nsrc/\n  app/          Next.js app router pages\n  components/   React components (named exports only)\n  lib/          Shared utilities and helpers\n  api/          API route handlers\nprisma/\n  schema.prisma DB schema\n```\n\n## Conventions\n- TypeScript strict mode — no `any`\n- Named exports everywhere, no default exports\n- All DB queries via `lib/db.ts` — never import Prisma directly\n- API routes return `{ data }` on success, `{ error: string }` on failure\n- Zod for all API input validation\n\n## What NOT to Do\n- Never use `any` — use `unknown` and narrow\n- Never commit `.env` or `.env.local`\n- Never write `console.log` in production code"
+      "code": "# Commands\n- Test one file: `npm test -- path/to/file`\n- Check before finishing: `npm run check`\n\n# Conventions\n- All database access goes through `lib/db.ts`\n- API routes return `{ data }` or `{ error }`\n- Dates use dayjs, not date-fns\n\n# Gotchas\n- The API tests need Redis running locally\n- Don't edit `prisma/migrations/` by hand\n\nSee @docs/architecture.md for the billing flow."
     },
     {
       "variant": "tips",
-      "title": "Writing Good CLAUDE.md Files",
+      "title": "Writing it well",
       "items": [
-        { "title": "Update it with decisions", "body": "When you make an architectural decision, add it. CLAUDE.md should reflect how the codebase is actually built, not how you planned it.", "type": "good" },
-        { "title": "Keep it honest", "body": "Wrong conventions are worse than no conventions. Claude will follow what's written — if it's outdated, you'll get outdated code.", "type": "warning" },
-        { "title": "One line per rule", "body": "Dense lists are read; paragraphs are skimmed. Be terse. 'Use dayjs not date-fns' beats a paragraph about date handling.", "type": "good" },
-        { "title": "Add gotchas", "body": "Non-obvious constraints ('we use dayjs not date-fns', 'never import Prisma directly') are the most valuable content. Obvious things don't need to be said.", "type": "info" }
+        {
+          "title": "Start with /init",
+          "body": "It writes a first version from your code. Cut what Claude could have found by itself.",
+          "type": "good"
+        },
+        {
+          "title": "Be concrete",
+          "body": "“Run npm test before committing”, not “test your changes”.",
+          "type": "good"
+        },
+        {
+          "title": "Under 200 lines",
+          "body": "Long files are followed less well. Move long procedures into a skill.",
+          "type": "good"
+        },
+        {
+          "title": "Add a line when Claude repeats a mistake",
+          "body": "That's the best sign something is missing.",
+          "type": "info"
+        },
+        {
+          "title": "Already have AGENTS.md?",
+          "body": "Claude Code can read it in place of CLAUDE.md.",
+          "type": "info"
+        },
+        {
+          "title": "Keep it true",
+          "body": "Old or conflicting instructions do harm. /doctor prompt-audit looks for them.",
+          "type": "warning"
+        }
       ]
     }
   ]

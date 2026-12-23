@@ -8,64 +8,47 @@ MCP lets Claude Code call tools served by external processes — databases, APIs
 
 ## Adding an MCP Server
 
-In `.claude/settings.json`:
+From the command line:
+
+```bash
+# A remote server
+claude mcp add --transport http notion https://mcp.notion.com/mcp
+
+# A program on your machine: options first, then the name, then the command after --
+claude mcp add --env API_KEY=your-key --transport stdio my-server -- npx -y some-mcp-package
+```
+
+To share servers with your team, commit a `.mcp.json` at the root of the project:
 
 ```json
 {
   "mcpServers": {
-    "my-server": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-name"],
-      "env": {
-        "API_KEY": "${MY_API_KEY}"
-      }
+    "api-server": {
+      "type": "http",
+      "url": "https://api.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${API_KEY}" }
     }
   }
 }
 ```
 
-Or via CLI: `claude mcp add my-server npx -y @modelcontextprotocol/server-name`
+`${API_KEY}` is read from each person's environment, so the key is never committed. Servers are not read from `settings.json`.
 
-## Commonly Used MCP Servers
-
-### Databases
-```json
-"postgres": {
-  "command": "npx", "args": ["-y", "@modelcontextprotocol/server-postgres"],
-  "env": { "POSTGRES_URL": "${DATABASE_URL}" }
-}
-```
+## Examples
 
 ### GitHub
-```json
-"github": {
-  "command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"],
-  "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
-}
+```bash
+claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
+  --header "Authorization: Bearer YOUR_GITHUB_PAT"
 ```
 
-### Filesystem (scoped)
-```json
-"files": {
-  "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/workspace"]
-}
+### A database, with a read-only user
+```bash
+claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
+  --dsn "postgresql://readonly:pass@localhost:5432/app"
 ```
 
-### Brave Search
-```json
-"search": {
-  "command": "npx", "args": ["-y", "@modelcontextprotocol/server-brave-search"],
-  "env": { "BRAVE_API_KEY": "${BRAVE_API_KEY}" }
-}
-```
-
-### Slack
-```json
-"slack": {
-  "command": "npx", "args": ["-y", "@modelcontextprotocol/server-slack"],
-  "env": { "SLACK_BOT_TOKEN": "${SLACK_BOT_TOKEN}" }
-}
-```
+Only add servers you trust: what a server returns can try to steer Claude.
 
 ## Scope Control
 
@@ -73,8 +56,8 @@ Restrict which MCP tools Claude can use without asking:
 ```json
 {
   "permissions": {
-    "allow": ["mcp__postgres__query", "mcp__github__list_prs"],
-    "deny": ["mcp__postgres__execute", "mcp__github__push"]
+    "allow": ["mcp__github__list_pull_requests"],
+    "deny": ["mcp__db__execute_sql"]
   }
 }
 ```

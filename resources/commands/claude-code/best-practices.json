@@ -1,32 +1,111 @@
 {
   "type": "reference",
-  "intro": "Power-user patterns that consistently produce better results from Claude Code.",
+  "intro": "What still makes a difference with today's models, and what you can stop doing.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    }
+  ],
   "sections": [
     {
       "variant": "tips",
-      "title": "Context & Input",
+      "title": "Tell Claude what it can't see",
       "items": [
-        { "title": "CLAUDE.md is your force multiplier", "body": "Run /init once, edit the output, and every future session starts expert-in-context. Include commands, conventions, architecture, and gotchas. Update it as the project evolves.", "type": "good" },
-        { "title": "Load context before asking", "body": "Type #src/lib/auth.ts before complex requests. Claude reads it immediately rather than spending a turn discovering it.", "type": "good" },
-        { "title": "Be specific about scope", "body": "Vague: 'fix the bug'. Specific: 'fix the null pointer in src/api/auth.ts:47 when req.user is undefined'. Specific requests produce surgical edits.", "type": "good" }
+        {
+          "title": "Be specific",
+          "body": "“Fix the bug” leaves Claude guessing. “Fix the crash in src/api/auth.ts when req.user is undefined” doesn't.",
+          "type": "good"
+        },
+        {
+          "title": "Point to the files",
+          "body": "Type @src/lib/auth.ts and Claude reads it straight away.",
+          "type": "good"
+        },
+        {
+          "title": "Keep CLAUDE.md short",
+          "body": "Commands, conventions and gotchas that aren't obvious from the code. Aim for under 200 lines.",
+          "type": "good"
+        }
       ]
     },
     {
       "variant": "tips",
-      "title": "Workflow",
+      "title": "Give it a way to check",
       "items": [
-        { "title": "One task at a time", "body": "Chain tasks explicitly with 'verify, then continue' rather than 'do steps 1–5 all at once'. You catch problems earlier and get better results at each step.", "type": "info" },
-        { "title": "Verify before accepting", "body": "Always run: git diff (what changed?), npm test (still passing?), npm run lint (any regressions?). Don't trust the summary — read the diff.", "type": "warning" },
-        { "title": "Plan before implementing", "body": "For complex tasks: 'Don't write code yet — tell me your plan first.' This surfaces misunderstandings before they become wrong code.", "type": "good" }
+        {
+          "title": "Name a check",
+          "body": "“Run the auth tests after, and keep going until they pass.” A test, a build, a linter or a screenshot all work.",
+          "type": "good"
+        },
+        {
+          "title": "Ask for the evidence",
+          "body": "Ask for the command and its output. “All tests pass” on its own tells you little.",
+          "type": "good"
+        },
+        {
+          "title": "Let someone else review",
+          "body": "/code-review reads the diff in a fresh context.",
+          "type": "good"
+        }
       ]
     },
     {
       "variant": "tips",
-      "title": "Advanced",
+      "title": "Rules that can't bend",
       "items": [
-        { "title": "Parallel agents with worktrees", "body": "Create git worktrees for independent features and run a Claude Code session in each. No file conflicts, full parallelism.", "type": "info" },
-        { "title": "Hooks for automatic guardrails", "body": "Set up PostToolUse hooks to auto-run lint and type-check after every edit. Continuous feedback without asking for it.", "type": "info" },
-        { "title": "The ! shortcut", "body": "Type ! command to run a shell command and pipe the output into the conversation. Great for feeding Claude real error messages or git log output.", "type": "good" }
+        {
+          "title": "Use a hook",
+          "body": "An instruction is followed most of the time. A hook runs every time.",
+          "type": "info"
+        },
+        {
+          "title": "Use a deny rule",
+          "body": "Block files and commands Claude must never touch in .claude/settings.json.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "tips",
+      "title": "Work in parallel",
+      "items": [
+        {
+          "title": "One worktree for each task",
+          "body": "claude --worktree feature-auth starts a session in its own copy of the repository, so sessions don't overwrite each other.",
+          "type": "info"
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "What you can stop doing",
+      "columns": [
+        "Old advice",
+        "Now"
+      ],
+      "rows": [
+        [
+          "IMPORTANT and capital letters",
+          "Plain wording works. Emphasis makes Claude over-apply a rule"
+        ],
+        [
+          "“Think hard”, “be thorough”",
+          "Set /effort. Only ultrathink is a keyword, for one turn"
+        ],
+        [
+          "“Keep going, don't be lazy”",
+          "Give it a check to pass, or a /goal"
+        ],
+        [
+          "Describing the folder layout",
+          "Claude reads the repository. Write down what isn't in it"
+        ]
       ]
     }
   ]

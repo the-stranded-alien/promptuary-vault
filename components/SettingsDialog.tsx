@@ -65,6 +65,7 @@ function EntriesPanel() {
   return (
     <>
       <Switch label="Show the source first" hint="Open entries as plain Markdown instead of a preview. Press P on an entry to switch." checked={prefs.view === "source"} onChange={(on) => setPrefs({ view: on ? "source" : "preview" })} />
+      <Switch label="Show lists instead of cards" hint="More entries fit on the screen. You can also change it beside the filters." checked={prefs.layout === "list"} onChange={(on) => setPrefs({ layout: on ? "list" : "grid" })} />
       <Switch label="Open in Claude and ChatGPT" hint="Show both in an entry’s menu. Choosing one sends the entry’s text to that website." checked={prefs.chatLinks} onChange={(chatLinks) => setPrefs({ chatLinks })} />
     </>
   );

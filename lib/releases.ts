@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.1.1";
+export const APP_VERSION = "1.3.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,24 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.3.0",
+    date: "2026-12-23",
+    notes: [
+      "Home starts with search, your recent entries and your favourites.",
+      "The sidebar has a filter, folds each section, and can be hidden.",
+      "See entries as cards or as a list, and filter by favourites, notes, blanks and tags.",
+      "Copy is always in reach on an entry, and Split shows the source beside the preview.",
+    ],
+  },
+  {
+    version: "1.2.0",
+    date: "2026-12-23",
+    notes: [
+      "The Claude Code and Codex guides are rewritten from the official docs. Several commands and settings were out of date.",
+      "Each guide lists its sources and the day it was checked.",
+    ],
+  },
   {
     version: "1.1.1",
     date: "2026-12-23",

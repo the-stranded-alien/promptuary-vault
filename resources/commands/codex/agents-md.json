@@ -1,30 +1,72 @@
 {
   "type": "reference",
-  "intro": "AGENTS.md (or CODEX.md) is read automatically before every Codex task. It's your persistent project context — prevents style-inconsistent and uninformed edits.",
+  "intro": "Codex reads AGENTS.md before it starts. Use it for your commands, conventions and gotchas.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Custom instructions with AGENTS.md",
+      "url": "https://developers.openai.com/codex/guides/agents-md"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "File Name Priority",
-      "columns": ["File", "Notes"],
+      "title": "What Codex reads, in order",
+      "description": "At most one file for each folder. Together they can hold 32 KiB, unless you raise project_doc_max_bytes.",
+      "columns": [
+        "File",
+        "Notes"
+      ],
       "rows": [
-        ["AGENTS.md",              "Preferred — checked first"],
-        ["CODEX.md",               "Fallback"],
-        ["--project-doc <path>",   "Custom path via CLI flag — overrides both"]
+        [
+          "~/.codex/AGENTS.md",
+          "Yours, for every project"
+        ],
+        [
+          "AGENTS.md at the root",
+          "For the project"
+        ],
+        [
+          "AGENTS.md in folders on the way down",
+          "Closer to where you work wins, as it's read last"
+        ],
+        [
+          "AGENTS.override.md",
+          "Used instead of AGENTS.md in the same folder"
+        ]
       ]
     },
     {
       "variant": "code",
-      "title": "Full Template",
+      "title": "A good, short file",
       "language": "markdown",
-      "code": "# Project: [Name]\n\n## Stack\n- Language: TypeScript 5.x (strict mode)\n- Framework: Next.js 14 (App Router)\n- Database: PostgreSQL via Prisma ORM\n- Testing: Jest + Testing Library\n\n## Commands\nnpm run dev          # development server\nnpm test             # run all tests\nnpm run lint         # eslint check\nnpm run typecheck    # tsc --noEmit\nnpm run build        # production build\n\n## Coding Style\n- 2-space indentation, single quotes, semicolons\n- Named exports only — no default exports\n- TypeScript strict — no `any` allowed\n\n## Architecture Rules\n- All database queries go through `src/lib/db.ts`\n- API routes: return `{ data: T }` or `{ error: string }`\n- Validate all user input with zod before DB operations\n\n## What NOT to Do\n- Do not use `any` — use `unknown` and narrow\n- Do not write `console.log` in production code\n- Do not modify `prisma/migrations/` manually\n\n## Packages to Prefer\n- Dates: `dayjs` (not `date-fns`, not native `Date`)\n- HTTP: native `fetch` (not `axios`)\n- Validation: `zod`"
+      "code": "# AGENTS.md\n\n## Commands\n- Test: `npm test`\n- Check before finishing: `npm run check`\n\n## Conventions\n- All database access goes through `src/lib/db.ts`\n- API routes return `{ data }` or `{ error }`\n- Dates use dayjs, not date-fns\n\n## Don't\n- Edit `prisma/migrations/` by hand\n- Add a dependency without asking\n\n## Code Review Rules\n- Flag any route without input validation"
+    },
+    {
+      "variant": "code",
+      "title": "Check what was loaded",
+      "language": "bash",
+      "code": "codex \"List the instruction files you loaded.\""
     },
     {
       "variant": "tips",
-      "title": "Writing Effective AGENTS.md",
+      "title": "Writing it well",
       "items": [
-        { "title": "Be specific about one-right-way rules", "body": "'Use dayjs not date-fns' is more valuable than 'handle dates carefully'. Concrete rules prevent the most common regressions.", "type": "good" },
-        { "title": "List what NOT to do", "body": "Codex has strong opinions. Knowing your forbidden patterns prevents regressions better than stating the preferred pattern alone.", "type": "good" },
-        { "title": "Keep it under 300 lines", "body": "Codex reads the whole file before each task. Very long files dilute focus — prioritise the rules that catch the most errors.", "type": "info" }
+        {
+          "title": "Be concrete",
+          "body": "“Use dayjs, not date-fns” beats “handle dates carefully”.",
+          "type": "good"
+        },
+        {
+          "title": "Use another file name",
+          "body": "Add it to project_doc_fallback_filenames in config.toml.",
+          "type": "info"
+        },
+        {
+          "title": "One file for several tools",
+          "body": "Claude Code and others can read AGENTS.md too.",
+          "type": "info"
+        }
       ]
     }
   ]

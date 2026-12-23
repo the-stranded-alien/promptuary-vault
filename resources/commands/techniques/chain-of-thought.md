@@ -6,6 +6,10 @@ Elicit step-by-step reasoning to improve model accuracy on complex problems.
 
 Instead of asking for an answer directly, you ask the model to reason through the problem step by step before concluding. This improves performance on maths, logic, multi-step reasoning, and coding problems.
 
+## Do You Need It?
+
+Models that reason before answering already do this by themselves. With those, set the effort level and say what to weigh. Asking for steps still helps with smaller models, with reasoning turned off, or when you want to see and check the steps.
+
 ## Basic Pattern
 
 ```

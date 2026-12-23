@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import pkg from "../package.json";
 import { isUpdate } from "@/lib/pwa";
@@ -21,7 +23,7 @@ describe("migrate", () => {
 });
 
 describe("prefs", () => {
-  it("falls back to defaults", () => expect(migratePrefs({ theme: "neon", view: "x" })).toEqual({ theme: "system", highContrast: false, view: "preview", chatLinks: true }));
+  it("falls back to defaults", () => expect(migratePrefs({ theme: "neon", view: "x" })).toEqual({ theme: "system", highContrast: false, view: "preview", layout: "grid", sidebar: true, navOpen: [], chatLinks: true }));
 });
 
 describe("backups", () => {
@@ -71,5 +73,25 @@ describe("versions", () => {
     expect(isUpdate("1.1.0", null, true)).toBe(true);
     expect(isUpdate("1.1.0", "1.0.0", true)).toBe(true);
     expect(isUpdate("1.1.0", "1.1.0", true)).toBe(false);
+  });
+});
+
+/** Never edit the fixture: it is what 1.1.1 left in people's browsers. */
+describe("data saved by 1.1.1", () => {
+  const read = (f: string) => fs.readFileSync(path.resolve(__dirname, "..", f), "utf-8");
+  const old = JSON.parse(read("tests/fixtures/data-1.1.1.json"));
+
+  it("opens with nothing lost", () => {
+    const now = migrate(old);
+    for (const k of ["favourites", "notes", "vars", "recent"] as const) expect(now[k]).toEqual(old[k]);
+  });
+  it("restores from a 1.1.1 backup with nothing lost", () => {
+    const { data } = parseBackup(JSON.stringify({ app: "promptuary-ai-vault", version: 1, appVersion: "1.1.1", createdAt: "2026-12-23T10:00:00.000Z", counts: { favourites: 3, notes: 2, blanks: 1 }, data: old }));
+    for (const k of ["favourites", "notes", "vars", "recent"] as const) expect(data[k]).toEqual(old[k]);
+  });
+  it("still points at entries that exist", () => {
+    const keys = new Set<string>();
+    for (const s of JSON.parse(read("config/resources.json")).sections) for (const c of s.categories) for (const i of c.items) keys.add(`${s.id}/${c.id}/${i.id}`);
+    for (const k of [...old.favourites, ...Object.keys(old.notes), ...Object.keys(old.vars), ...old.recent]) expect(keys, k).toContain(k);
   });
 });

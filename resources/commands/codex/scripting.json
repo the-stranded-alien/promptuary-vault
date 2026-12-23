@@ -1,32 +1,87 @@
 {
   "type": "reference",
-  "intro": "Automate bulk code tasks by scripting Codex across files, packages, and repos.",
+  "intro": "codex exec runs one task and prints the answer, so you can use it like any other command.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Non-interactive mode",
+      "url": "https://developers.openai.com/codex/noninteractive"
+    },
+    {
+      "title": "Command line options",
+      "url": "https://developers.openai.com/codex/cli/reference"
+    }
+  ],
   "sections": [
     {
       "variant": "code",
-      "title": "Process Multiple Files",
+      "title": "The basics",
       "language": "bash",
-      "code": "#!/bin/bash\n# Add missing return types to TypeScript files, one by one\n\nFILES=$(find src -name \"*.ts\" -not -path \"*/node_modules/*\" -not -name \"*.d.ts\")\n\nfor FILE in $FILES; do\n  echo \"Processing $FILE...\"\n  codex --approval-mode full-auto --quiet \\\n    \"Add explicit TypeScript return types to all functions in $FILE \\\n     that are missing them. Do not change any logic.\"\n\n  # Revert if type-check fails\n  npx tsc --noEmit 2>&1 | grep -q \"error\" && \\\n    echo \"Type error in $FILE — reverting\" && git checkout \"$FILE\"\ndone\n\necho \"Done. Review: git diff\""
+      "code": "# The answer goes to stdout, progress to stderr\ncodex exec \"write release notes for the last 10 commits\" > notes.md\n\n# Pipe something in\nnpm test 2>&1 | codex exec \"explain the failures and the likely cause\"\n\n# Allow edits. The default is read-only\ncodex exec --sandbox workspace-write \"fix the lint errors\""
+    },
+    {
+      "variant": "table",
+      "title": "Useful options",
+      "columns": [
+        "Option",
+        "What it does"
+      ],
+      "rows": [
+        [
+          "-o <file>",
+          "Save the final message to a file"
+        ],
+        [
+          "--json",
+          "Print every event as a line of JSON"
+        ],
+        [
+          "--output-schema <file>",
+          "Make the answer fit a JSON Schema"
+        ],
+        [
+          "--ephemeral",
+          "Don't save the session"
+        ],
+        [
+          "--skip-git-repo-check",
+          "Run outside a git repository"
+        ]
+      ]
     },
     {
       "variant": "code",
-      "title": "Apply the Same Change Across Repos",
+      "title": "The same change in many files",
       "language": "bash",
-      "code": "#!/bin/bash\nREPOS=(\"~/projects/api\" \"~/projects/worker\" \"~/projects/frontend\")\nTASK=\"Add error handling to all fetch() calls — wrap in try/catch\"\n\nfor REPO in \"${REPOS[@]}\"; do\n  cd \"$REPO\" || continue\n  git checkout -b \"codex/error-handling-$(date +%Y%m%d)\"\n  codex --approval-mode full-auto --quiet \"$TASK\"\n  npm test && git commit -am \"feat: add error handling\" || echo \"Tests failed in $REPO\"\n  cd - > /dev/null\ndone"
+      "code": "#!/bin/bash\nset -euo pipefail\ngit switch -c codex/return-types\n\ngit ls-files 'src/*.ts' | while read -r file; do\n  codex exec --sandbox workspace-write \\\n    \"Add missing return types in $file. Change nothing else.\" < /dev/null\n  if npx tsc --noEmit; then\n    git commit -qam \"Add return types: $file\" || true\n  else\n    git restore .   # only this file's attempt: the rest is committed\n  fi\ndone",
+      "description": "Start with a clean working tree. Each file that passes is committed, so a bad one can be dropped safely.",
+      "note": "< /dev/null stops Codex from reading the list of files."
     },
     {
       "variant": "code",
-      "title": "Generate Tests for Untested Files",
+      "title": "An answer your script can read",
       "language": "bash",
-      "code": "#!/bin/bash\n# Find files with no corresponding test\nfor FILE in $(find src/lib -name \"*.ts\" -not -name \"*.test.ts\"); do\n  TEST=\"${FILE%.ts}.test.ts\"\n  [ -f \"$TEST\" ] && continue\n\n  echo \"Generating tests for $FILE...\"\n  codex --approval-mode full-auto \\\n    \"Write a Jest test file for $FILE. Save it to $TEST.\n     Cover: happy path, error cases, edge cases.\"\ndone"
+      "code": "codex exec \"Extract project metadata\" \\\n  --output-schema ./schema.json -o ./metadata.json"
     },
     {
       "variant": "tips",
-      "title": "Scripting Safety Checklist",
+      "title": "Before you leave it alone",
       "items": [
-        { "title": "Always branch first", "body": "git checkout -b codex/task-name before any automated Codex run. git checkout . to reset if things go wrong.", "type": "warning" },
-        { "title": "Gate every step with tests", "body": "codex '...' && npm test || (git checkout . && exit 1) — never let broken code accumulate.", "type": "good" },
-        { "title": "Keep tasks hardcoded, not from input", "body": "Never pipe untrusted user input into TASK=... Task strings should be literals or sanitised variables.", "type": "bad" }
+        {
+          "title": "Work on a branch",
+          "body": "And start from a clean working tree.",
+          "type": "good"
+        },
+        {
+          "title": "Check every step",
+          "body": "Run the tests or the type check after each change.",
+          "type": "good"
+        },
+        {
+          "title": "Don't build tasks from outside text",
+          "body": "An issue or a comment can hide instructions.",
+          "type": "bad"
+        }
       ]
     }
   ]

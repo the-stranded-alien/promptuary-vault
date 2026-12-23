@@ -1,32 +1,78 @@
 {
   "type": "reference",
-  "intro": "Spawn specialised subagents and run independent tasks in parallel using git worktrees.",
+  "intro": "Subagents do a piece of work in their own context and report back. Good for noisy research, parallel work and independent review.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Create custom subagents",
+      "url": "https://code.claude.com/docs/en/sub-agents"
+    },
+    {
+      "title": "Worktrees",
+      "url": "https://code.claude.com/docs/en/worktrees"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "Subagent Types",
-      "columns": ["Type", "Best For"],
+      "title": "Built in",
+      "description": "Claude picks one when it fits. You can also ask for one by name.",
+      "columns": [
+        "Name",
+        "What it does"
+      ],
       "rows": [
-        ["Explore",          "Fast read-only search, file discovery, symbol lookup across the codebase"],
-        ["general-purpose",  "Multi-step research, complex investigations, open-ended analysis"],
-        ["Plan",             "Architecture design, implementation planning, trade-off analysis"],
-        ["claude-code-guide","Claude Code CLI, API, SDK, and MCP questions"]
+        [
+          "Explore",
+          "Searches and reads the code. Doesn't edit"
+        ],
+        [
+          "Plan",
+          "Designs a change. Doesn't edit"
+        ],
+        [
+          "general-purpose",
+          "Research and changes that take several steps"
+        ],
+        [
+          "claude-code-guide",
+          "Answers questions about Claude Code"
+        ]
       ]
     },
     {
       "variant": "code",
-      "title": "Parallel Worktrees — Run Two Sessions Simultaneously",
-      "description": "The most powerful pattern: each session works on its own branch with no file conflicts.",
+      "title": "Your own subagent",
+      "language": "markdown",
+      "code": "---\nname: test-reader\ndescription: Runs the test suite and explains failures. Use after code changes.\ntools: Bash, Read, Grep\n---\n\nRun the tests. For each failure give the file, the line,\nthe likely cause and the smallest fix. Don't edit anything.",
+      "description": ".claude/agents/test-reader.md for the project, or ~/.claude/agents/ for every project."
+    },
+    {
+      "variant": "code",
+      "title": "Sessions side by side",
       "language": "bash",
-      "code": "# Create isolated worktrees for two independent features\ngit worktree add ../my-app-feature-auth     -b feature/auth\ngit worktree add ../my-app-feature-billing  -b feature/billing\n\n# Open a terminal in each and start Claude Code\ncd ../my-app-feature-auth    && claude\ncd ../my-app-feature-billing && claude\n\n# When done, clean up\ngit worktree remove ../my-app-feature-auth\ngit branch -d feature/auth"
+      "code": "claude --worktree feature-auth\nclaude --worktree feature-billing",
+      "description": "Run each in its own terminal. Each session gets its own copy of the repository."
     },
     {
       "variant": "tips",
-      "title": "Prompting for Parallel Work",
+      "title": "Getting good results",
       "items": [
-        { "title": "Tell Claude tasks are independent", "body": "Say 'Run these two tasks in parallel: 1. ... 2. ...' Claude will fire two Agent tool calls in the same message and synthesise results when both return.", "type": "good" },
-        { "title": "Self-contained subagent briefs", "body": "Subagents start cold with no shared memory. Include file paths, function names, and exactly what format to return results in.", "type": "info" },
-        { "title": "Read-only by default", "body": "For research subagents, specify 'read only, do not make any changes'. This keeps the exploration safe.", "type": "warning" }
+        {
+          "title": "Give the whole brief",
+          "body": "A subagent usually starts without your conversation. Name the files, the goal and what to report.",
+          "type": "good"
+        },
+        {
+          "title": "Say what's independent",
+          "body": "“Research these three libraries in parallel” lets Claude start them together.",
+          "type": "good"
+        },
+        {
+          "title": "They cost extra tokens",
+          "body": "Handing over a task doesn't make the answer better by itself. Use them for parallel work, noisy output or a fresh review.",
+          "type": "warning"
+        }
       ]
     }
   ]

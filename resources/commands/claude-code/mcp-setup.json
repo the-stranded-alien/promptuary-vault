@@ -1,44 +1,89 @@
 {
   "type": "reference",
-  "intro": "MCP (Model Context Protocol) lets Claude Code call tools from external servers — databases, APIs, and custom services. Tools appear in Claude's tool list just like built-in tools.",
+  "intro": "MCP connects Claude Code to other tools: your issue tracker, database, design files and more.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Connect Claude Code to tools via MCP",
+      "url": "https://code.claude.com/docs/en/mcp"
+    },
+    {
+      "title": "Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    }
+  ],
   "sections": [
     {
       "variant": "code",
-      "title": "Quick Setup",
+      "title": "Add a server",
       "language": "bash",
-      "code": "# Add a server via CLI\nclaude mcp add postgres -- npx -y @modelcontextprotocol/server-postgres \\\n  --env POSTGRES_URL=\"$DATABASE_URL\"\n\n# List active servers\nclaude mcp list\n\n# Remove a server\nclaude mcp remove postgres"
+      "code": "# A remote server\nclaude mcp add --transport http notion https://mcp.notion.com/mcp\n\n# A program on your machine. Options go before the name, the command after --\nclaude mcp add --env API_KEY=your-key --transport stdio my-server -- npx -y some-mcp-package\n\n# Share it with your team, in .mcp.json\nclaude mcp add --scope project --transport http notion https://mcp.notion.com/mcp"
     },
     {
-      "variant": "table",
-      "title": "Popular MCP Servers",
-      "columns": ["Server", "Package", "What it enables"],
-      "rows": [
-        ["PostgreSQL",   "@modelcontextprotocol/server-postgres",      "Query tables, describe schema, list databases"],
-        ["GitHub",       "@modelcontextprotocol/server-github",         "List PRs, read diffs, create issues, search code"],
-        ["Filesystem",   "@modelcontextprotocol/server-filesystem",     "Scoped read/write access to allowed directories"],
-        ["Brave Search", "@modelcontextprotocol/server-brave-search",   "Real-time web search"],
-        ["Slack",        "@modelcontextprotocol/server-slack",          "Read channels, post messages"]
+      "variant": "commands",
+      "title": "Manage servers",
+      "items": [
+        {
+          "cmd": "claude mcp list",
+          "desc": "List servers and whether they connect"
+        },
+        {
+          "cmd": "claude mcp get notion",
+          "desc": "Show one server and what's wrong with it"
+        },
+        {
+          "cmd": "claude mcp remove notion",
+          "desc": "Remove a server"
+        },
+        {
+          "cmd": "/mcp",
+          "desc": "In a session: see servers and sign in"
+        }
       ]
     },
     {
       "variant": "code",
-      "title": "settings.json Config (GitHub example)",
-      "language": "json",
-      "code": "{\n  \"mcpServers\": {\n    \"github\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@modelcontextprotocol/server-github\"],\n      \"env\": {\n        \"GITHUB_TOKEN\": \"${GITHUB_TOKEN}\"\n      }\n    }\n  }\n}"
+      "title": "GitHub",
+      "language": "bash",
+      "code": "claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \\\n  --header \"Authorization: Bearer YOUR_GITHUB_PAT\"",
+      "note": "Use a fine-grained token with access to only the repositories you need."
     },
     {
       "variant": "code",
-      "title": "Scope Control — Limit Which Tools Auto-Approve",
-      "language": "json",
-      "code": "{\n  \"permissions\": {\n    \"allow\": [\n      \"mcp__postgres__query\",\n      \"mcp__github__list_pull_requests\",\n      \"mcp__github__get_pull_request\"\n    ],\n    \"deny\": [\n      \"mcp__postgres__execute\",\n      \"mcp__github__push\"\n    ]\n  }\n}"
+      "title": "A database",
+      "language": "bash",
+      "code": "claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \\\n  --dsn \"postgresql://readonly:pass@localhost:5432/app\"",
+      "note": "Connect as a read-only user."
     },
     {
       "variant": "code",
-      "title": "Minimal Custom MCP Server",
-      "description": "Register any tool in Node.js in under 30 lines.",
-      "language": "javascript",
-      "code": "import { Server } from \"@modelcontextprotocol/sdk/server/index.js\";\nconst server = new Server({ name: \"my-tools\", version: \"1.0.0\" });\n\nserver.setRequestHandler(\"tools/list\", async () => ({\n  tools: [{\n    name: \"my_tool\",\n    description: \"Does something useful\",\n    inputSchema: { type: \"object\", properties: { input: { type: \"string\" } } }\n  }]\n}));\n\nserver.setRequestHandler(\"tools/call\", async (req) => ({\n  content: [{ type: \"text\", text: `Result: ${req.params.arguments.input}` }]\n}));",
-      "note": "Register with: claude mcp add my-tools -- node /path/to/server.js"
+      "title": "A shared .mcp.json",
+      "language": "json",
+      "code": "{\n  \"mcpServers\": {\n    \"api-server\": {\n      \"type\": \"http\",\n      \"url\": \"${API_BASE_URL:-https://api.example.com}/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${API_KEY}\"\n      }\n    }\n  }\n}",
+      "description": "Lives at the root of the project. ${VAR} is read from each person's environment, so no key is committed."
+    },
+    {
+      "variant": "code",
+      "title": "Choose what runs without asking",
+      "language": "json",
+      "code": "{\n  \"permissions\": {\n    \"allow\": [\n      \"mcp__github__list_pull_requests\"\n    ],\n    \"deny\": [\n      \"mcp__db__execute_sql\"\n    ]\n  }\n}",
+      "note": "Rules are mcp__server__tool. Check the tool names in /mcp."
+    },
+    {
+      "variant": "tips",
+      "title": "Stay safe",
+      "items": [
+        {
+          "title": "Only add servers you trust",
+          "body": "A server can read what Claude sends it, and what it returns can try to steer Claude.",
+          "type": "warning"
+        },
+        {
+          "title": "Servers don't go in settings.json",
+          "body": "Claude Code reads them from .mcp.json (shared) and ~/.claude.json (yours).",
+          "type": "info"
+        }
+      ]
     }
   ]
 }

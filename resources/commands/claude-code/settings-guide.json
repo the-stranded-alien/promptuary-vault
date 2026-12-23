@@ -1,58 +1,127 @@
 {
   "type": "reference",
-  "intro": "Complete settings reference for Claude Code. Later files override earlier ones — settings.local.json always wins.",
+  "intro": "Where settings live, which one wins, and how to stop answering the same permission question.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Settings",
+      "url": "https://code.claude.com/docs/en/settings"
+    },
+    {
+      "title": "Permissions",
+      "url": "https://code.claude.com/docs/en/permissions"
+    },
+    {
+      "title": "Permission modes",
+      "url": "https://code.claude.com/docs/en/permission-modes"
+    },
+    {
+      "title": "Model configuration",
+      "url": "https://code.claude.com/docs/en/model-config"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "Config File Locations",
-      "columns": ["File", "Scope", "Use For"],
+      "title": "Settings files",
+      "description": "Local wins over project, and project over your own. Company policy comes first. Permission rules from all files are combined.",
+      "columns": [
+        "File",
+        "Applies to",
+        "Use it for"
+      ],
       "rows": [
-        ["~/.claude/settings.json",        "Global (all projects)", "Personal preferences, global tools, global permissions"],
-        [".claude/settings.json",          "Project (shared, git-tracked)", "Team-shared project config, MCP servers"],
-        [".claude/settings.local.json",    "Project (local, gitignored)", "Personal overrides per project"]
+        [
+          "~/.claude/settings.json",
+          "You, in every project",
+          "Theme, default model, your own rules"
+        ],
+        [
+          ".claude/settings.json",
+          "Everyone in the project",
+          "Team permissions and hooks. Commit it"
+        ],
+        [
+          ".claude/settings.local.json",
+          "You, in this project",
+          "Personal exceptions. Not committed"
+        ],
+        [
+          "managed-settings.json",
+          "Everyone in your organisation",
+          "Company policy"
+        ]
       ]
     },
     {
       "variant": "code",
-      "title": "Core Settings",
+      "title": "A useful project file",
       "language": "json",
-      "code": "{\n  \"model\": \"claude-sonnet-4-6\",\n  \"theme\": \"dark\",\n  \"verbose\": false,\n  \"autoUpdates\": true,\n  \"permissions\": {\n    \"allow\": [],\n    \"deny\": []\n  },\n  \"hooks\": {},\n  \"mcpServers\": {},\n  \"env\": {}\n}"
+      "code": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm run *)\",\n      \"Bash(git log *)\",\n      \"Bash(git diff *)\"\n    ],\n    \"ask\": [\n      \"Bash(git push *)\"\n    ],\n    \"deny\": [\n      \"Read(./.env)\"\n    ]\n  },\n  \"env\": {\n    \"NODE_ENV\": \"development\"\n  }\n}",
+      "note": "Bash(npm run *) matches anything that starts with npm run. Deny is checked first, then ask, then allow."
     },
     {
       "variant": "table",
-      "title": "Permission Modes (CLI flags)",
-      "columns": ["Flag", "Mode", "Behaviour"],
+      "title": "Permission modes",
+      "description": "Press Shift+Tab to switch, or start with claude --permission-mode plan.",
+      "columns": [
+        "Mode",
+        "Runs without asking",
+        "Good for"
+      ],
       "rows": [
-        ["(default)",                                  "Normal",      "Asks before tools with side effects"],
-        ["--dangerously-skip-permissions",             "Auto-approve","Never prompts — trusted automation only"],
-        ["--no-tools",                                 "Read-only",   "No tool calls, pure chat mode"]
+        [
+          "default",
+          "Reading files in your folders",
+          "Sensitive work, code you don't know"
+        ],
+        [
+          "acceptEdits",
+          "Reading, editing, simple file commands",
+          "Work you're reviewing as it goes"
+        ],
+        [
+          "plan",
+          "Reading, and commands a safety check approves",
+          "Exploring before a change"
+        ],
+        [
+          "auto",
+          "Everything, with safety checks in the background",
+          "Long tasks"
+        ],
+        [
+          "dontAsk",
+          "Only what you allowed. The rest is refused",
+          "Unattended runs"
+        ],
+        [
+          "bypassPermissions",
+          "Nearly everything, unchecked",
+          "Containers and virtual machines only"
+        ]
       ]
     },
     {
-      "variant": "code",
-      "title": "Allow / Deny Specific Tools",
-      "description": "Eliminate repetitive permission prompts for safe operations.",
-      "language": "json",
-      "code": "{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(npm test:*)\",\n      \"Bash(git log:*)\",\n      \"Bash(git diff:*)\",\n      \"Read\",\n      \"mcp__postgres__query\"\n    ],\n    \"deny\": [\n      \"Bash(rm -rf:*)\",\n      \"Bash(git push --force:*)\"\n    ]\n  }\n}",
-      "note": "Pattern syntax: Tool — whole tool. Tool(prefix:*) — Bash prefix match. mcp__server__tool — specific MCP tool."
-    },
-    {
-      "variant": "table",
-      "title": "Model Selection",
-      "columns": ["Model ID", "Best For"],
-      "rows": [
-        ["claude-opus-4-7",           "Complex reasoning, large codebases, architecture decisions"],
-        ["claude-sonnet-4-6",         "Balanced — default for most everyday tasks"],
-        ["claude-haiku-4-5-20251001", "Fast iteration, simple edits, quick lookups"]
+      "variant": "tips",
+      "title": "Models and effort",
+      "items": [
+        {
+          "title": "Pick by name, not by version",
+          "body": "/model opus, sonnet or haiku always gives you the current one.",
+          "type": "info"
+        },
+        {
+          "title": "Change effort before you change model",
+          "body": "/effort sets how much Claude reasons. Lower is quicker and cheaper; higher suits hard problems.",
+          "type": "good"
+        },
+        {
+          "title": "Rules aren't a sandbox",
+          "body": "They control what Claude Code runs. For a boundary the system enforces, use /sandbox too.",
+          "type": "warning"
+        }
       ]
-    },
-    {
-      "variant": "code",
-      "title": "Environment Variables",
-      "description": "Inject env vars into every Claude Code session.",
-      "language": "json",
-      "code": "{\n  \"env\": {\n    \"NODE_ENV\": \"development\",\n    \"DATABASE_URL\": \"${DATABASE_URL}\"\n  }\n}",
-      "note": "${VAR} reads the value from your shell environment at startup."
     }
   ]
 }

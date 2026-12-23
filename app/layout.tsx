@@ -28,8 +28,8 @@ export const viewport: Viewport = {
   ],
 };
 
-/** Sets theme classes before first paint so there's no flash of the wrong theme. */
-const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}"),t=p.theme==="light"||p.theme==="dark"?p.theme:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),r=document.documentElement;if(t==="dark")r.classList.add("dark");if(p.highContrast===undefined?matchMedia("(prefers-contrast: more)").matches:p.highContrast===true)r.classList.add("high-contrast");r.style.colorScheme=t}catch(e){}`;
+/** Sets the theme and sidebar classes before first paint, so nothing flashes or jumps. */
+const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}"),t=p.theme==="light"||p.theme==="dark"?p.theme:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),r=document.documentElement;if(t==="dark")r.classList.add("dark");if(p.highContrast===undefined?matchMedia("(prefers-contrast: more)").matches:p.highContrast===true)r.classList.add("high-contrast");if(p.sidebar===false)r.classList.add("nav-hidden");r.style.colorScheme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const index = getIndex();

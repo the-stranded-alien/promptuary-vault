@@ -1,66 +1,291 @@
 {
   "type": "reference",
-  "intro": "Full keyboard shortcut reference for the Claude Code CLI and IDE extensions.",
+  "intro": "Shortcuts for the Claude Code terminal, VS Code and JetBrains. Press ? on an empty prompt to see the ones for your terminal.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Interactive mode",
+      "url": "https://code.claude.com/docs/en/interactive-mode"
+    },
+    {
+      "title": "Customize keyboard shortcuts",
+      "url": "https://code.claude.com/docs/en/keybindings"
+    },
+    {
+      "title": "VS Code settings and shortcuts",
+      "url": "https://code.claude.com/docs/en/vs-code-settings"
+    },
+    {
+      "title": "JetBrains",
+      "url": "https://code.claude.com/docs/en/jetbrains"
+    }
+  ],
   "sections": [
     {
       "variant": "shortcuts",
-      "title": "CLI — Navigation & Control",
+      "title": "Control",
       "items": [
-        { "keys": ["Ctrl", "C"],  "action": "Cancel current operation / stop generation mid-stream" },
-        { "keys": ["Ctrl", "D"],  "action": "Exit Claude Code" },
-        { "keys": ["Ctrl", "L"],  "action": "Clear the terminal screen" },
-        { "keys": ["↑"],          "action": "Recall previous message from input history" },
-        { "keys": ["↓"],          "action": "Navigate forward through input history" },
-        { "keys": ["Tab"],        "action": "Autocomplete file paths and slash commands" },
-        { "keys": ["Escape"],     "action": "Reject the current tool call (when prompted) or cancel multi-line input" }
+        {
+          "keys": [
+            "Esc"
+          ],
+          "action": "Stop Claude mid-turn, keeping the work done so far"
+        },
+        {
+          "keys": [
+            "Esc",
+            "Esc"
+          ],
+          "action": "Clear the draft. On an empty prompt, open the rewind menu",
+          "note": "press twice"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "C"
+          ],
+          "action": "Interrupt. With nothing running, clear the prompt; press again to exit"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "D"
+          ],
+          "action": "Exit",
+          "note": "press twice"
+        },
+        {
+          "keys": [
+            "Shift",
+            "Tab"
+          ],
+          "action": "Change the permission mode"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "B"
+          ],
+          "action": "Move running commands and agents to the background"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "O"
+          ],
+          "action": "Open the full transcript"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "T"
+          ],
+          "action": "Show or hide Claude's to-do list"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "L"
+          ],
+          "action": "Redraw the screen. The conversation stays"
+        },
+        {
+          "keys": [
+            "Option",
+            "P"
+          ],
+          "action": "Switch model",
+          "note": "Alt+P on Windows and Linux"
+        }
       ]
     },
     {
       "variant": "shortcuts",
-      "title": "CLI — Input Editing",
+      "title": "Writing a prompt",
       "items": [
-        { "keys": ["Ctrl", "A"],  "action": "Move cursor to start of line" },
-        { "keys": ["Ctrl", "E"],  "action": "Move cursor to end of line" },
-        { "keys": ["Ctrl", "K"],  "action": "Delete from cursor to end of line" },
-        { "keys": ["Ctrl", "U"],  "action": "Delete the entire current line" },
-        { "keys": ["Ctrl", "W"],  "action": "Delete the previous word" },
-        { "keys": ["Opt", "←"],   "action": "Move cursor backward one word (macOS)" },
-        { "keys": ["Opt", "→"],   "action": "Move cursor forward one word (macOS)" }
+        {
+          "keys": [
+            "Ctrl",
+            "J"
+          ],
+          "action": "New line, in any terminal"
+        },
+        {
+          "keys": [
+            "Shift",
+            "Enter"
+          ],
+          "action": "New line, in terminals that support it",
+          "note": "iTerm2, WezTerm, Ghostty, Kitty, Warp and others"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "G"
+          ],
+          "action": "Write the prompt in your text editor"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "S"
+          ],
+          "action": "Put the draft aside. Press again on an empty prompt to get it back"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "R"
+          ],
+          "action": "Search earlier prompts"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "V"
+          ],
+          "action": "Paste an image",
+          "note": "Alt+V on Windows"
+        },
+        {
+          "keys": [
+            "↑"
+          ],
+          "action": "Earlier prompts"
+        },
+        {
+          "keys": [
+            "Tab"
+          ],
+          "action": "Accept a suggestion"
+        }
       ]
     },
     {
       "variant": "shortcuts",
-      "title": "CLI — Multi-line & Submission",
+      "title": "Editing a line",
       "items": [
-        { "keys": ["Shift", "Enter"], "action": "Insert a new line without submitting" },
-        { "keys": ["Enter"],          "action": "Submit the message" }
+        {
+          "keys": [
+            "Ctrl",
+            "A"
+          ],
+          "action": "Start of the line"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "E"
+          ],
+          "action": "End of the line"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "K"
+          ],
+          "action": "Delete to the end of the line"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "U"
+          ],
+          "action": "Delete to the start of the line"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "W"
+          ],
+          "action": "Delete back to the last space"
+        },
+        {
+          "keys": [
+            "Ctrl",
+            "Y"
+          ],
+          "action": "Paste what you last deleted"
+        },
+        {
+          "keys": [
+            "Alt",
+            "B"
+          ],
+          "action": "Back one word",
+          "note": "on a Mac, set Option as Meta first"
+        },
+        {
+          "keys": [
+            "Alt",
+            "F"
+          ],
+          "action": "Forward one word",
+          "note": "on a Mac, set Option as Meta first"
+        }
       ]
     },
     {
       "variant": "shortcuts",
-      "title": "VS Code Extension",
+      "title": "VS Code",
       "items": [
-        { "keys": ["⌘", "Shift", "C"], "action": "Open Claude Code panel", "note": "Ctrl+Shift+C on Windows/Linux" },
-        { "keys": ["⌘", "Shift", "."], "action": "Accept inline suggestion" },
-        { "keys": ["Tab"],             "action": "Cycle through inline suggestions" },
-        { "keys": ["Escape"],          "action": "Dismiss inline suggestion" }
+        {
+          "keys": [
+            "⌘",
+            "Esc"
+          ],
+          "action": "Move between the editor and Claude",
+          "note": "Alt+Y on Windows, Ctrl+Esc on Linux"
+        },
+        {
+          "keys": [
+            "⌘",
+            "Shift",
+            "Esc"
+          ],
+          "action": "New conversation in a tab",
+          "note": "Shift+Alt+Y on Windows, Ctrl+Shift+Esc on Linux"
+        },
+        {
+          "keys": [
+            "Option",
+            "K"
+          ],
+          "action": "Mention the current file and selection",
+          "note": "Alt+K on Windows and Linux"
+        }
       ]
     },
     {
       "variant": "shortcuts",
-      "title": "JetBrains Extension",
+      "title": "JetBrains",
       "items": [
-        { "keys": ["Ctrl", "Shift", "C"], "action": "Open Claude Code panel" },
-        { "keys": ["Alt", "Enter"],       "action": "Accept inline suggestion" },
-        { "keys": ["Escape"],             "action": "Dismiss inline suggestion" }
+        {
+          "keys": [
+            "⌘",
+            "Esc"
+          ],
+          "action": "Open Claude Code",
+          "note": "Ctrl+Esc on Windows and Linux"
+        },
+        {
+          "keys": [
+            "⌘",
+            "Option",
+            "K"
+          ],
+          "action": "Insert a file reference",
+          "note": "Alt+Ctrl+K on Windows and Linux"
+        }
       ]
     },
     {
       "variant": "code",
-      "title": "Customising Shortcuts",
-      "description": "Edit ~/.claude/keybindings.json to rebind any key.",
+      "title": "Change a shortcut",
       "language": "json",
-      "code": "[\n  {\n    \"key\": \"ctrl+shift+enter\",\n    \"command\": \"submit\",\n    \"description\": \"Submit with Ctrl+Shift+Enter instead of Enter\"\n  },\n  {\n    \"key\": \"ctrl+r\",\n    \"command\": \"slash:review\",\n    \"description\": \"Quick access to /review\"\n  }\n]"
+      "code": "{\n  \"$schema\": \"https://www.schemastore.org/claude-code-keybindings.json\",\n  \"bindings\": [\n    {\n      \"context\": \"Chat\",\n      \"bindings\": {\n        \"ctrl+e\": \"chat:externalEditor\",\n        \"meta+g\": \"command:compact\",\n        \"ctrl+s\": null\n      }\n    }\n  ]\n}",
+      "description": "Run /keybindings to open ~/.claude/keybindings.json. Changes apply at once.",
+      "note": "null removes a shortcut. command:<name> runs a slash command."
     }
   ]
 }

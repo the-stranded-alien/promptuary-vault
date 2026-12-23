@@ -11,6 +11,8 @@ ReAct (Reason + Act) is a prompting pattern where the model alternates between:
 
 This grounds the model's reasoning in real data, dramatically reducing hallucination.
 
+Most model APIs now have built-in tool use, which runs this loop without any text parsing. Prefer it when you can. Use the text format below for models without it, or to understand how agents work.
+
 ## The Loop
 
 ```

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  Check, ChevronLeft, ChevronRight, Code, Copy, Download, ExternalLink, Eye, Link as LinkIcon, Lock, More, Notes,
+  Check, ChevronLeft, ChevronRight, Code, Columns, Copy, Download, ExternalLink, Eye, Link as LinkIcon, Lock, More, Notes,
   Sliders, SourceCode, Terminal, Toolkit, Trash, NamedIcon,
 } from "@/icons";
 import { SITE_URL, chatUrl, copyText, downloadText, readingTime, toSkillMd, toSlashCommand } from "@/lib/formats";
@@ -14,6 +14,18 @@ import { FavouriteButton } from "./ItemCard";
 import { MarkdownPreview, ReferenceView, SourceView } from "./Renderers";
 import { Kbd, Menu, isTyping, type MenuEntry } from "./ui";
 import { useVault } from "./VaultProvider";
+
+const WIDE = "(min-width: 1100px)"; // two panes need the room
+function watchWide(cb: () => void) {
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+const VIEWS = [
+  { id: "preview", label: "Preview", icon: Eye },
+  { id: "source", label: "Source", icon: SourceCode },
+  { id: "split", label: "Split", icon: Columns },
+] as const;
 
 interface Props { itemKey: string; markdown: string; reference: ReferenceData | null }
 
@@ -91,7 +103,9 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
   const loc = byKey.get(itemKey)!;
   const { item, section, category } = loc;
   const [copied, setCopied] = useState(false);
-  const view = reference ? "preview" : prefs.view;
+  const wide = useSyncExternalStore(watchWide, () => window.matchMedia(WIDE).matches, () => false);
+  const view = reference || (prefs.view === "split" && !wide) ? "preview" : prefs.view;
+  const views = VIEWS.filter((v) => v.id !== "split" || wide);
 
   const vars = useMemo(() => (reference ? [] : extractVars(markdown)), [markdown, reference]);
   const values = useMemo(() => data.vars[itemKey] ?? {}, [data.vars, itemKey]);
@@ -172,14 +186,43 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
   );
 
   return (
-    <div className="v-page">
-      <div className="v-item">
+    <div className="v-page v-page-item">
+      <div className="v-itembar">
+        <nav className="v-crumbs" aria-label="Breadcrumb">
+          <Link href={`/${section.id}/`}>{section.name}</Link>
+          <span aria-hidden="true">/</span>
+          <Link href={`/${section.id}/${category.id}/`}>{category.name}</Link>
+        </nav>
+        <div className="v-actions">
+          {!reference && (
+            <div className="v-tabs" role="tablist" aria-label="View">
+              {views.map((v, i) => (
+                <button key={v.id} type="button" role="tab" id={`tab-${v.id}`} aria-selected={view === v.id} aria-controls="doc-panel" className="v-tab" tabIndex={view === v.id ? 0 : -1}
+                  onClick={() => setPrefs({ view: v.id })}
+                  onKeyDown={(e) => {
+                    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+                    if (!step) return;
+                    e.preventDefault();
+                    const to = views[(i + step + views.length) % views.length].id;
+                    setPrefs({ view: to });
+                    document.getElementById(`tab-${to}`)?.focus();
+                  }}>
+                  <v.icon size={14} /> <span className="label">{v.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <FavouriteButton itemKey={itemKey} title={item.title} className="pr-icon-btn v-star" size={18} />
+          <Menu label="More ways to use this" items={menu}>
+            <More size={18} />
+          </Menu>
+          <button type="button" className={`v-btn v-btn-primary${copied ? " v-copied" : ""}`} onClick={copy} aria-keyshortcuts="C">
+            {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : Object.keys(values).length ? "Copy filled-in" : "Copy"}
+          </button>
+        </div>
+      </div>
+      <div className="v-item" data-split={view === "split" || undefined}>
         <article aria-labelledby="item-title" style={{ minWidth: 0 }}>
-          <nav className="v-crumbs" aria-label="Breadcrumb">
-            <Link href={`/${section.id}/`}>{section.name}</Link>
-            <span aria-hidden="true">/</span>
-            <Link href={`/${section.id}/${category.id}/`}>{category.name}</Link>
-          </nav>
           <h1 className="v-item-title" id="item-title">{item.title}</h1>
           <p className="v-item-desc">{item.description}</p>
           <div className="v-item-meta">
@@ -191,45 +234,21 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
             {item.tags.map((t) => <Link key={t} className="v-tag" href={`/${section.id}/?tag=${encodeURIComponent(t)}`}>#{t}</Link>)}
           </div>
 
-          <div className="v-actions">
-            <button type="button" className={`v-btn v-btn-primary${copied ? " v-copied" : ""}`} onClick={copy} aria-keyshortcuts="C">
-              {copied ? <Check size={16} /> : <Copy size={16} />} {copied ? "Copied" : Object.keys(values).length ? "Copy filled-in" : "Copy"}
-            </button>
-            <FavouriteButton itemKey={itemKey} title={item.title} className="pr-icon-btn v-star" size={18} />
-            <Menu label="More ways to use this" items={menu} tooltipAlign="start">
-              <More size={18} />
-            </Menu>
-            <span className="spacer" />
-            {!reference && (
-              <div className="v-tabs" role="tablist" aria-label="View">
-                <button type="button" role="tab" id="tab-preview" aria-selected={view === "preview"} aria-controls="doc-panel" className="v-tab"
-                  tabIndex={view === "preview" ? 0 : -1} onClick={() => setPrefs({ view: "preview" })}
-                  onKeyDown={(e) => { if (e.key === "ArrowRight") { setPrefs({ view: "source" }); document.getElementById("tab-source")?.focus(); } }}>
-                  <Eye size={14} /> Preview
-                </button>
-                <button type="button" role="tab" id="tab-source" aria-selected={view === "source"} aria-controls="doc-panel" className="v-tab"
-                  tabIndex={view === "source" ? 0 : -1} onClick={() => setPrefs({ view: "source" })}
-                  onKeyDown={(e) => { if (e.key === "ArrowLeft") { setPrefs({ view: "preview" }); document.getElementById("tab-preview")?.focus(); } }}>
-                  <SourceCode size={14} /> Source
-                </button>
-              </div>
-            )}
-          </div>
-
           {varsPanel && <div className="v-narrow-only" style={{ marginBottom: 16 }}>{varsPanel}</div>}
 
-          <div className="v-doc" id="doc-panel" role={reference ? undefined : "tabpanel"} aria-labelledby={reference ? undefined : view === "preview" ? "tab-preview" : "tab-source"}>
+          <div className="v-doc" id="doc-panel" role={reference ? undefined : "tabpanel"} aria-labelledby={reference ? undefined : `tab-${view}`}>
             <div className="v-doc-bar">
               <Code size={14} /> <span>{section.id}/{item.file}</span>
               {vars.length > 0 && <span className="end">{vars.length - blanksLeft} of {vars.length} blanks filled</span>}
             </div>
-            {view === "source" && !reference ? (
-              <SourceView text={filled} />
-            ) : (
-              <div className="v-doc-body">
-                {reference ? <ReferenceView data={reference} /> : <MarkdownPreview markdown={preview} />}
-              </div>
-            )}
+            <div className="v-panes">
+              {view !== "preview" && <SourceView text={filled} />}
+              {view !== "source" && (
+                <div className="v-doc-body" tabIndex={view === "split" ? 0 : undefined}>
+                  {reference ? <ReferenceView data={reference} /> : <MarkdownPreview markdown={preview} />}
+                </div>
+              )}
+            </div>
           </div>
 
           <nav className="v-pager" aria-label="More in this category">

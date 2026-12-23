@@ -51,13 +51,15 @@ Don't include:
 - Large auto-generated files
 - Full node_modules (obviously)
 
-## Approval Modes
+## How Much Freedom to Give It
 
-| Mode | Use When |
-|------|---------|
-| `suggest` | Unfamiliar codebase, or high-risk change |
-| `auto-edit` | Routine changes in well-understood code |
-| `full-auto` | Fully automated pipelines, low-risk tasks |
+| Sandbox | Use when |
+|---------|---------|
+| `read-only` | Code you don't know, or a question |
+| `workspace-write` | Everyday changes in this folder |
+| `danger-full-access` | Only inside a container or a virtual machine |
+
+Set it with `--sandbox`, and add `--ask-for-approval on-request` so Codex asks before it goes further.
 
 ## Verifying Output
 

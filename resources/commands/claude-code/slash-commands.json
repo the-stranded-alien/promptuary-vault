@@ -1,55 +1,199 @@
 {
   "type": "reference",
-  "intro": "Every built-in slash command available in Claude Code. Type / in the prompt to autocomplete.",
+  "intro": "The built-in commands you'll use most. Type / at the start of a message to see everything available to you, including your own skills.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Commands",
+      "url": "https://code.claude.com/docs/en/commands"
+    },
+    {
+      "title": "Interactive mode",
+      "url": "https://code.claude.com/docs/en/interactive-mode"
+    }
+  ],
   "sections": [
     {
       "variant": "commands",
-      "title": "Core",
+      "title": "Session",
       "items": [
-        { "cmd": "/help",    "desc": "Show all available slash commands and shortcuts", "badge": "core" },
-        { "cmd": "/clear",   "desc": "Clear conversation history — starts fresh while keeping project context", "badge": "core" },
-        { "cmd": "/compact", "desc": "Compress conversation history to free up context space for long sessions" },
-        { "cmd": "/status",  "desc": "Show current model, token usage, and session info" },
-        { "cmd": "/exit",    "desc": "End the Claude Code session", "example": "/quit also works" }
+        {
+          "cmd": "/help",
+          "desc": "Show help and the available commands",
+          "badge": "core"
+        },
+        {
+          "cmd": "/clear",
+          "desc": "Start a new conversation with empty context. The old one stays in /resume",
+          "example": "/clear auth refactor",
+          "badge": "core"
+        },
+        {
+          "cmd": "/compact",
+          "desc": "Summarise the conversation to free up context. Add what to keep",
+          "example": "/compact keep the auth decisions and the file list"
+        },
+        {
+          "cmd": "/context",
+          "desc": "Show what is using the context window"
+        },
+        {
+          "cmd": "/resume",
+          "desc": "Go back to an earlier conversation, by name or from a list"
+        },
+        {
+          "cmd": "/rewind",
+          "desc": "Take the conversation, the code, or both back to an earlier point"
+        },
+        {
+          "cmd": "/branch",
+          "desc": "Try another direction without losing this conversation"
+        },
+        {
+          "cmd": "/btw",
+          "desc": "Ask a side question that isn't added to the conversation",
+          "example": "/btw what does this regex match?"
+        },
+        {
+          "cmd": "/export",
+          "desc": "Save the conversation as plain text"
+        },
+        {
+          "cmd": "/exit",
+          "desc": "Leave Claude Code. /quit does the same"
+        }
       ]
     },
     {
       "variant": "commands",
-      "title": "Code & Review",
+      "title": "Plan, build and review",
       "items": [
-        { "cmd": "/review",           "desc": "Full multi-layer code review of the current branch vs main", "badge": "power", "example": "/review PR#123" },
-        { "cmd": "/security-review",  "desc": "Security-focused audit of all changed code on the current branch" },
-        { "cmd": "/init",             "desc": "Generate a CLAUDE.md for the current project with detected conventions" }
+        {
+          "cmd": "/init",
+          "desc": "Write a first CLAUDE.md for the project, or suggest improvements to the one you have"
+        },
+        {
+          "cmd": "/plan",
+          "desc": "Have Claude write a plan before it changes anything",
+          "example": "/plan fix the login redirect"
+        },
+        {
+          "cmd": "/code-review",
+          "desc": "Review the current diff, a pull request, a branch or a path. /review does the same",
+          "example": "/code-review high 123",
+          "badge": "power"
+        },
+        {
+          "cmd": "/simplify",
+          "desc": "Look for clean-ups in the changed code and apply them"
+        },
+        {
+          "cmd": "/security-review",
+          "desc": "Check the changes on this branch for security problems"
+        },
+        {
+          "cmd": "/verify",
+          "desc": "Build and run the app to confirm a change really works"
+        },
+        {
+          "cmd": "/diff",
+          "desc": "Look through the changes in your working tree"
+        },
+        {
+          "cmd": "/goal",
+          "desc": "Keep working until a condition is met",
+          "example": "/goal all tests in tests/auth pass"
+        }
       ]
     },
     {
       "variant": "commands",
-      "title": "Configuration",
+      "title": "Set up",
       "items": [
-        { "cmd": "/config",          "desc": "Open the interactive settings menu (model, theme, permissions)", "badge": "core" },
-        { "cmd": "/config model",    "desc": "Switch the active model for the current session" },
-        { "cmd": "/config theme",    "desc": "Switch between light, dark, and system themes" },
-        { "cmd": "/mcp",             "desc": "List all active MCP servers and their available tools" },
-        { "cmd": "/permissions",     "desc": "View and edit the current allow/deny permission rules" }
+        {
+          "cmd": "/config",
+          "desc": "Open Settings, or set one value directly",
+          "example": "/config theme=dark",
+          "badge": "core"
+        },
+        {
+          "cmd": "/model",
+          "desc": "Switch the model and save it as your default"
+        },
+        {
+          "cmd": "/effort",
+          "desc": "Set how much Claude reasons: low, medium, high, xhigh, max or auto",
+          "example": "/effort high"
+        },
+        {
+          "cmd": "/permissions",
+          "desc": "See and change the allow, ask and deny rules"
+        },
+        {
+          "cmd": "/memory",
+          "desc": "Open CLAUDE.md files and auto memory, or turn auto memory off"
+        },
+        {
+          "cmd": "/mcp",
+          "desc": "Manage MCP servers and sign in to them"
+        },
+        {
+          "cmd": "/skills",
+          "desc": "List your skills and choose which ones Claude sees"
+        },
+        {
+          "cmd": "/hooks",
+          "desc": "See the hooks that are set up"
+        },
+        {
+          "cmd": "/status",
+          "desc": "Show the version, model, account and connection"
+        },
+        {
+          "cmd": "/usage",
+          "desc": "Show the session's cost and your plan's limits"
+        },
+        {
+          "cmd": "/doctor",
+          "desc": "Check the installation, settings and CLAUDE.md for problems"
+        }
       ]
     },
     {
       "variant": "commands",
-      "title": "Context Loading",
-      "description": "Prefix with # to load files or folders into context before your message.",
+      "title": "Not commands, but typed the same way",
       "items": [
-        { "cmd": "#filename",    "desc": "Load a specific file into context", "example": "#src/api/users.ts explain this" },
-        { "cmd": "#folder/",     "desc": "Load all files in a folder into context", "example": "#src/lib/ refactor this module" },
-        { "cmd": "! command",    "desc": "Run a shell command and pipe the output into the conversation", "example": "! git log --oneline -10" }
+        {
+          "cmd": "@path",
+          "desc": "Mention a file so Claude reads it. Starts autocomplete",
+          "example": "@src/api/users.ts explain this"
+        },
+        {
+          "cmd": "! command",
+          "desc": "Run a shell command yourself and add its output to the conversation",
+          "example": "! git log --oneline -10"
+        }
       ]
     },
     {
       "variant": "tips",
-      "title": "Power Patterns",
+      "title": "Good habits",
       "items": [
-        { "title": "Load context first", "body": "Type #src/lib/auth.ts before your request so Claude reads the file immediately rather than spending a tool call discovering it.", "type": "good" },
-        { "title": "Chain commands", "body": "Run /review, read the output, then say 'implement the must-fix items' — Claude carries the context forward.", "type": "good" },
-        { "title": "Custom commands", "body": "Create .claude/commands/deploy.md to define a /deploy command with your team's deploy checklist.", "type": "info" }
+        {
+          "title": "Clear between tasks",
+          "body": "A focused context gives better answers and costs less. Use /clear when you move to something unrelated.",
+          "type": "good"
+        },
+        {
+          "title": "Review with fresh eyes",
+          "body": "/code-review looks at the diff in a subagent that hasn't seen your conversation, so it isn't swayed by the reasoning that led there.",
+          "type": "good"
+        },
+        {
+          "title": "Make your own",
+          "body": "A skill in .claude/skills/deploy/SKILL.md becomes /deploy.",
+          "type": "info"
+        }
       ]
     }
   ]

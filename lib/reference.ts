@@ -39,5 +39,9 @@ export function referenceToMarkdown(title: string, data: ReferenceData): string 
     }
     out.push("");
   }
+  if (data.sources?.length) {
+    out.push("## Sources", "", ...data.sources.map((s) => `- [${s.title}](${s.url})`));
+    if (data.checked) out.push("", `Checked on ${data.checked}.`);
+  }
   return out.join("\n").trimEnd() + "\n";
 }

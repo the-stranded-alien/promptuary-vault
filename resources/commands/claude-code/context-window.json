@@ -1,32 +1,103 @@
 {
   "type": "reference",
-  "intro": "Everything in the conversation (messages, tool results, file contents) counts toward the context limit. Managing it well keeps responses sharp in long sessions.",
+  "intro": "Everything in a session counts towards the context window: your instructions, the files Claude reads and its replies.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Explore the context window",
+      "url": "https://code.claude.com/docs/en/context-window"
+    },
+    {
+      "title": "Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    },
+    {
+      "title": "Commands",
+      "url": "https://code.claude.com/docs/en/commands"
+    }
+  ],
   "sections": [
     {
-      "variant": "tips",
-      "title": "Signs of a Full Context Window",
-      "items": [
-        { "title": "Shorter, less precise responses", "body": "If Claude's answers start getting vague or generic, context is probably near the limit. Run /compact.", "type": "warning" },
-        { "title": "Forgetting earlier decisions", "body": "If Claude contradicts something decided earlier in the session, the context has been truncated.", "type": "warning" },
-        { "title": "Truncated tool results", "body": "Long file reads or command outputs may be cut off silently as the window fills.", "type": "warning" }
-      ]
-    },
-    {
       "variant": "commands",
-      "title": "/compact",
+      "title": "The commands that matter",
       "items": [
-        { "cmd": "/compact", "desc": "Compress conversation history into a dense summary, freeing space for more work" },
-        { "cmd": "/compact", "desc": "Keep specific context: append what to preserve after the command", "example": "/compact — keep the auth architecture decisions and reviewed file list" }
+        {
+          "cmd": "/context",
+          "desc": "See what is using the space"
+        },
+        {
+          "cmd": "/clear",
+          "desc": "Start again with empty context. Best between unrelated tasks"
+        },
+        {
+          "cmd": "/compact",
+          "desc": "Replace the conversation with a summary",
+          "example": "/compact keep the auth decisions"
+        },
+        {
+          "cmd": "/btw",
+          "desc": "Ask something without adding it to the conversation"
+        },
+        {
+          "cmd": "/rewind",
+          "desc": "Go back to before a wrong turn"
+        }
+      ]
+    },
+    {
+      "variant": "table",
+      "title": "After /compact",
+      "columns": [
+        "What",
+        "What happens"
+      ],
+      "rows": [
+        [
+          "The conversation",
+          "Replaced by a summary"
+        ],
+        [
+          "The project's CLAUDE.md",
+          "Read again from disk"
+        ],
+        [
+          "Auto memory",
+          "Read again from disk"
+        ],
+        [
+          "Rules for some paths, CLAUDE.md in subfolders",
+          "Loaded again when they're needed"
+        ],
+        [
+          "Files Claude read",
+          "Not kept. Claude can read them again"
+        ]
       ]
     },
     {
       "variant": "tips",
-      "title": "Token-Efficient Patterns",
+      "title": "Keep it focused",
       "items": [
-        { "title": "Reference, don't paste", "body": "Say 'see src/api/users.ts:42-78' rather than pasting the code. It costs tokens for both input and output.", "type": "good" },
-        { "title": "Ask for concise outputs", "body": "Say 'give me just the list, no explanation needed' when you only need the fact, not the reasoning.", "type": "good" },
-        { "title": "Summarise before continuing", "body": "After a long exploration: 'Summarise the key findings in 5 bullet points. We'll use that as our working context going forward.'", "type": "good" },
-        { "title": "Start fresh for new tasks", "body": "When you've finished one task and starting something unrelated, start a new session. Carrying irrelevant history just wastes context.", "type": "info" }
+        {
+          "title": "Running out is rare",
+          "body": "Many current models have a window of a million tokens, and Claude Code compacts by itself. Focus is the reason to clear, more than space.",
+          "type": "info"
+        },
+        {
+          "title": "Write down what must survive",
+          "body": "Put lasting decisions in a file or in CLAUDE.md, not only in the chat.",
+          "type": "good"
+        },
+        {
+          "title": "Send noisy work away",
+          "body": "A subagent reads the long log and brings back only the answer.",
+          "type": "good"
+        },
+        {
+          "title": "Point, don't paste",
+          "body": "@src/api/users.ts is enough. Claude reads the file itself.",
+          "type": "good"
+        }
       ]
     }
   ]

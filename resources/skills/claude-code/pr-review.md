@@ -1,20 +1,27 @@
 # PR Review Skill (Claude Code)
 
-Use `/review` to run a thorough multi-angle code review on the current branch.
+Use `/code-review` to check a change for bugs before anyone else sees it. `/review` is another name for it.
 
 ## How It Works
 
-Claude Code reads the diff between your branch and the base branch, then produces a structured review covering correctness, security, performance, and style.
+Claude Code reviews the diff in a fresh context that hasn't seen your conversation, and reports what it finds.
 
 ## Trigger
 
 ```bash
-/review                     # review current branch vs main
-/review --base develop      # review against a different base
-/review PR#123              # review a specific GitHub PR
+/code-review                # the current diff
+/code-review high           # look harder: low, medium, high, xhigh or max
+/code-review 123            # a pull request
+/code-review main           # a branch, or a path
+/code-review --fix          # apply the fixes afterwards
+/code-review --comment      # post the findings on the pull request
 ```
 
-## What Claude Code Reviews
+It looks for bugs. For clean-ups use `/simplify`, and for security use `/security-review`.
+
+## Your Own Checklist
+
+Want more than bugs? Ask Claude to review the diff against these layers:
 
 ### Layer 1 — Correctness
 - Does the code do what the PR claims?
@@ -62,6 +69,6 @@ Claude Code reads the diff between your branch and the base branch, then produce
 
 ## Tips
 
-- Run `/review` before requesting human review — fix the obvious issues first
-- Use `#` to provide additional context: `/review #this fixes the auth bug from last week`
+- Run `/code-review` before you ask a person, and fix the obvious issues first
+- Put lasting review rules in `CLAUDE.md`, so every review follows them
 - Combine with `/security-review` for security-sensitive changes

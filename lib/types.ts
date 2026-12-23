@@ -67,6 +67,9 @@ export type RefSection =
 export interface ReferenceData {
   type: "reference";
   intro?: string;
+  /** The day someone last compared this page with its sources (YYYY-MM-DD). */
+  checked?: string;
+  sources?: { title: string; url: string }[];
   sections: RefSection[];
 }
 

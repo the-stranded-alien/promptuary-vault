@@ -103,6 +103,8 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
     return () => cancelAnimationFrame(id);
   }, [resolvedTheme, prefs.highContrast]);
 
+  useEffect(() => { document.documentElement.classList.toggle("nav-hidden", !prefs.sidebar); }, [prefs.sidebar]);
+
   const entries = useMemo(() => entriesOf(index), [index]);
   const byKey = useMemo(() => {
     const map = new Map<string, Located>();

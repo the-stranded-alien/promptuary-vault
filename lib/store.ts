@@ -29,13 +29,18 @@ export type ThemeChoice = "system" | "light" | "dark";
 export interface Prefs {
   theme: ThemeChoice;
   highContrast: boolean;
-  view: "preview" | "source";
+  view: "preview" | "source" | "split";
+  layout: "grid" | "list";
+  /** The sidebar on wide screens. */
+  sidebar: boolean;
+  /** Sections unfolded in the sidebar. */
+  navOpen: string[];
   /** Show "Open in Claude" and "Open in ChatGPT" on entries. */
   chatLinks: boolean;
 }
 
 export const EMPTY_DATA: VaultData = Object.freeze({ version: DATA_VERSION, favourites: [], notes: {}, vars: {}, recent: [] }) as VaultData;
-export const DEFAULT_PREFS: Prefs = Object.freeze({ theme: "system", highContrast: false, view: "preview", chatLinks: true }) as Prefs;
+export const DEFAULT_PREFS: Prefs = Object.freeze({ theme: "system", highContrast: false, view: "preview", layout: "grid", sidebar: true, navOpen: [], chatLinks: true }) as Prefs;
 
 /* ── Validation and migration (pure, tested) ─────────────────────────── */
 
@@ -75,7 +80,10 @@ export function migratePrefs(saved: unknown): Prefs {
   return {
     theme: raw.theme === "light" || raw.theme === "dark" ? raw.theme : "system",
     highContrast: raw.highContrast === undefined ? prefersContrast() : raw.highContrast === true,
-    view: raw.view === "source" ? "source" : "preview",
+    view: raw.view === "source" || raw.view === "split" ? raw.view : "preview",
+    layout: raw.layout === "list" ? "list" : "grid",
+    sidebar: raw.sidebar !== false,
+    navOpen: Array.isArray(raw.navOpen) ? [...new Set(raw.navOpen.filter((s): s is string => typeof s === "string"))].slice(0, 40) : [],
     chatLinks: raw.chatLinks !== false,
   };
 }

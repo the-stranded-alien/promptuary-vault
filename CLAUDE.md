@@ -4,6 +4,8 @@ Promptuary root rules apply (`../CLAUDE.md`, `../brand/BRAND.md`, `../docs/ENGIN
 
 - **Content** lives in `config/resources.json` + `resources/`. `lib/schema.ts` validates it; `lib/content.ts` loads it at build time (server only).
 - **Routes:** `/`, `/favourites/`, `/[section]/`, `/[section]/[category]/`, `/[section]/[category]/[item]/` (all static). `/search-index.json` holds the full text for search, fetched on first use.
+- **Browsing:** `components/Browser.tsx` holds search, filters and the card or list view for Home and every section.
+- **Tool guides** (`resources/commands/claude-code`, `codex`) need `sources` and a `checked` date. Check facts against those sources, not from memory.
 - **User data** (favourites, notes, variable values, recent, prefs) is in localStorage via `lib/store.ts` (`ai-vault-data`, `ai-vault-prefs`, and small values `ai-vault-last-version`, `ai-vault-last-backup`, `ai-vault-backup-asked`; what can't be read is set aside in `ai-vault-data-unreadable`). These names never change. Every write starts from what is stored now, so two tabs don't overwrite each other. Change its shape only with a `DATA_VERSION` bump and a tested `migrate()`.
 - **Styles:** tokens only, in `app/globals.css` (`v-*` classes). `styles/promptuary.css` and `styles/tailwind-theme.css` are copies of `../brand/tokens/`; re-copy deliberately.
 - **Icons:** import from `@/icons` only. Config icons render through `<NamedIcon name=… />`.

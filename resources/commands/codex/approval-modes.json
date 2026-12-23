@@ -1,48 +1,86 @@
 {
   "type": "reference",
-  "intro": "Codex has three approval modes that control how much it does autonomously vs. how much it asks you to confirm.",
+  "intro": "Two settings work together: the sandbox decides what Codex can do, and the approval policy decides when it asks you.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Agent approvals and security",
+      "url": "https://developers.openai.com/codex/agent-approvals-security"
+    },
+    {
+      "title": "Command line options",
+      "url": "https://developers.openai.com/codex/cli/reference"
+    }
+  ],
   "sections": [
     {
       "variant": "cards",
-      "title": "The Three Modes",
+      "title": "Three common set-ups",
       "items": [
         {
-          "badge": "suggest",
-          "badgeColor": "#38bdf8",
-          "title": "Suggest — Safest",
-          "subtitle": "codex --approval-mode suggest",
-          "body": "Codex shows you what it wants to do — you decide whether to apply each change. Best for unfamiliar codebases, high-stakes changes (auth, payments, migrations), or when you want to learn from the approach."
+          "badge": "Look only",
+          "title": "Read-only",
+          "subtitle": "codex --sandbox read-only --ask-for-approval on-request",
+          "body": "Codex reads and explains. It asks before it changes anything. Good for code you don't know."
         },
         {
-          "badge": "auto-edit",
-          "badgeColor": "#a78bfa",
-          "title": "Auto-edit — Recommended Default",
-          "subtitle": "codex --approval-mode auto-edit",
-          "body": "File edits apply automatically; shell commands still need your approval. Best for day-to-day coding in your own codebase — you trust the edits but want control over side effects like installs or test runs."
+          "badge": "Everyday",
+          "title": "Work in this folder",
+          "subtitle": "codex --sandbox workspace-write --ask-for-approval on-request",
+          "body": "Codex edits files and runs commands in the folder. It asks to go outside it or to use the network."
         },
         {
-          "badge": "full-auto",
-          "badgeColor": "#f97316",
-          "title": "Full-auto — Fastest",
-          "subtitle": "codex --approval-mode full-auto",
-          "body": "Everything runs without prompting — reads, writes, and shell commands. Best for CI/CD pipelines, scripted automation, and trusted well-defined tasks. Always use in a git branch, never on main."
+          "badge": "Unattended",
+          "title": "Never ask",
+          "subtitle": "codex exec --sandbox workspace-write \"<task>\"",
+          "body": "For scripts and CI. What the sandbox blocks fails instead of asking. Check the result with tests."
         }
       ]
     },
     {
-      "variant": "tips",
-      "title": "Choosing the Right Mode",
-      "items": [
-        { "title": "New or unfamiliar codebase?", "body": "Use suggest. You want to see every change before it lands.", "type": "info" },
-        { "title": "Routine task in your own project?", "body": "Use auto-edit. Safe default for most day-to-day work.", "type": "good" },
-        { "title": "CI pipeline or scripted automation?", "body": "Use full-auto — but always gate with tests afterwards: codex --approval-mode full-auto '...' && npm test", "type": "warning" }
+      "variant": "table",
+      "title": "Sandbox",
+      "columns": [
+        "Mode",
+        "What Codex can do"
+      ],
+      "rows": [
+        [
+          "read-only",
+          "Read files. The default for codex exec"
+        ],
+        [
+          "workspace-write",
+          "Also edit files and run commands in the folder. No network unless you turn it on"
+        ],
+        [
+          "danger-full-access",
+          "Anything you can do. Only in a container or a virtual machine"
+        ]
       ]
     },
     {
       "variant": "code",
-      "title": "Setting a Default",
-      "language": "bash",
-      "code": "# In your shell profile (~/.zshrc or ~/.bashrc)\nexport CODEX_APPROVAL_MODE=auto-edit"
+      "title": "Set your default",
+      "language": "toml",
+      "code": "# ~/.codex/config.toml\nsandbox_mode = \"workspace-write\"\napproval_policy = \"on-request\"",
+      "note": "Use /permissions to change it during a session."
+    },
+    {
+      "variant": "tips",
+      "title": "Watch out",
+      "items": [
+        {
+          "title": "Remove approval_policy = \"untrusted\"",
+          "body": "It's no longer supported and can stop Codex from starting.",
+          "type": "warning"
+        },
+        {
+          "title": "Don't bypass both on your own machine",
+          "body": "--dangerously-bypass-approvals-and-sandbox is for places that are already isolated.",
+          "type": "bad"
+        }
+      ]
     }
   ]
 }

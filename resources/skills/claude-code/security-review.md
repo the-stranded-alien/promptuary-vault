@@ -6,7 +6,6 @@ Use `/security-review` to run a dedicated security audit on changed code.
 
 ```bash
 /security-review                  # audit all changes on current branch
-/security-review src/api/         # scope to a specific directory
 ```
 
 ## What It Audits
@@ -54,8 +53,8 @@ Each finding includes:
 
 Add to your pre-PR workflow:
 ```
-1. git push branch
+1. Commit your changes
 2. /security-review         ← catch security issues before review
-3. /review                  ← full code quality review
+3. /code-review             ← look for bugs
 4. Open PR
 ```

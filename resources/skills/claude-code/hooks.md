@@ -10,10 +10,10 @@ Hooks are shell commands that fire automatically at specific lifecycle events. T
 
 | Event | Fires When | Common Use |
 |-------|-----------|-----------|
-| `PreToolUse` | Before any tool call | Block risky commands, validate inputs |
-| `PostToolUse` | After any tool call | Run linter, log actions, notify |
-| `Stop` | When Claude stops | Show summary, run tests, send alert |
-| `Notification` | On agent notification | Desktop alert, Slack ping |
+| `PreToolUse` | Before any tool call. Can block it | Block risky commands |
+| `PostToolUse` | After a tool call succeeds | Run a linter or formatter |
+| `Stop` | When Claude finishes. Can send it back to work | Make sure checks pass |
+| `Notification` | When Claude Code notifies you | Desktop alert, sound |
 
 ## Configuration
 
@@ -47,37 +47,77 @@ Add to `.claude/settings.json` (project) or `~/.claude/settings.json` (global):
 }
 ```
 
-## Practical Hook Recipes
+## How a Hook Gets Its Data
 
-### Auto-lint on every file write
+Details arrive as JSON on standard input, not in environment variables. Read them with `jq`:
+
 ```json
-{ "matcher": "Write|Edit", "command": "npx eslint --fix {{file}}" }
+{ "tool_name": "Edit", "tool_input": { "file_path": "/work/app/src/users.ts" } }
 ```
 
-### Run tests after Bash commands
+`${CLAUDE_PROJECT_DIR}` is available for paths to your own scripts.
+
+## Exit Codes
+
+| Code | Meaning |
+|------|---------|
+| `0` | Fine, carry on |
+| `2` | Block. What you print to stderr is given to Claude as the reason |
+| Other | An error, but the action still goes ahead |
+
+## Recipes
+
+Each one is a full `hooks` block for `settings.json`.
+
+### Lint each file Claude edits
 ```json
-{ "matcher": "Bash", "command": "npm test --passWithNoTests" }
+{
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path' | xargs -I{} npx eslint --fix {}" }]
+    }]
+  }
+}
 ```
 
-### Block `rm -rf` in Bash calls
+### Don't finish while types are broken
 ```json
-{ "matcher": "Bash", "command": "echo $CLAUDE_TOOL_INPUT | grep -q 'rm -rf' && exit 1 || exit 0" }
+{
+  "hooks": {
+    "Stop": [{
+      "hooks": [{ "type": "command", "command": "npx tsc --noEmit 1>&2 || exit 2" }]
+    }]
+  }
+}
 ```
 
-### Slack notification when Claude stops
+### Block `rm -rf`
 ```json
-{ "event": "Stop", "command": "curl -X POST $SLACK_WEBHOOK -d '{\"text\":\"Claude Code finished task\"}'" }
+{
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Bash",
+      "hooks": [{ "type": "command", "command": "jq -r '.tool_input.command' | grep -q 'rm -rf' && { echo 'rm -rf is not allowed' >&2; exit 2; } || exit 0" }]
+    }]
+  }
+}
 ```
 
-### Log all tool calls to a file
+### Keep a log of tool calls
 ```json
-{ "matcher": ".*", "command": "echo \"$(date) $CLAUDE_TOOL_NAME\" >> ~/.claude/tool-log.txt" }
+{
+  "hooks": {
+    "PostToolUse": [{
+      "hooks": [{ "type": "command", "command": "jq -r '.tool_name' >> ~/.claude/tool-log.txt" }]
+    }]
+  }
+}
 ```
 
-## Environment Variables in Hooks
+## Before You Rely on One
 
-| Variable | Contains |
-|---------|---------|
-| `CLAUDE_TOOL_NAME` | Name of the tool being called |
-| `CLAUDE_TOOL_INPUT` | JSON-encoded tool input |
-| `CLAUDE_TOOL_OUTPUT` | JSON-encoded tool output (PostToolUse only) |
+- Hooks run with your permissions. Read a hook before you copy it.
+- Run `/hooks` to see which ones are in use.
+
+Reference: https://code.claude.com/docs/en/hooks

@@ -1,7 +1,7 @@
 "use client";
 
 import { Notes, Search, Star } from "@/icons";
-import { ItemCard } from "./ItemCard";
+import { ItemList, LayoutSwitch } from "./Browser";
 import { EmptyState } from "./ui";
 import { useVault } from "./VaultProvider";
 
@@ -16,19 +16,18 @@ export function FavouritesView() {
   return (
     <div className="v-page">
       <div className="v-page-head">
-        <span className="v-tile-icon"><Star size={22} /></span>
+        <span className="v-tile-icon"><Star size={20} /></span>
         <div>
           <h1 className="v-page-title">Favourites</h1>
           <p className="v-page-lede">The entries you starred, and the ones you wrote notes on. Saved on this device.</p>
         </div>
+        {favourites.length + noted.length > 0 && <LayoutSwitch />}
       </div>
 
       {favourites.length ? (
         <>
         <h2 className="sr-only">Starred entries</h2>
-        <div className="v-grid v-stagger">
-          {favourites.map((l) => <ItemCard key={l.item.key} item={l.item} showSection />)}
-        </div>
+        <ItemList items={favourites.map((l) => l.item)} showSection stagger />
         </>
       ) : (
         <EmptyState icon={Star} title="No favourites yet"
@@ -42,9 +41,10 @@ export function FavouritesView() {
           <div className="v-h2-row">
             <h2 className="v-h2"><Notes size={18} /> With your notes</h2>
           </div>
-          <div className="v-grid">
-            {noted.map((l) => <ItemCard key={l.item.key} item={l.item} showSection match={`Note: ${data.notes[l.item.key].text.slice(0, 80)}${data.notes[l.item.key].text.length > 80 ? "…" : ""}`} />)}
-          </div>
+          <ItemList items={noted.map((l) => l.item)} showSection match={(i) => {
+            const { text } = data.notes[i.key];
+            return `Note: ${text.slice(0, 80)}${text.length > 80 ? "…" : ""}`;
+          }} />
         </>
       )}
     </div>

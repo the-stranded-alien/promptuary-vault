@@ -1,32 +1,88 @@
 {
   "type": "reference",
-  "intro": "Patterns that consistently get better results from Codex — structured tasks, good context, and safe workflows.",
+  "intro": "Habits that get better results from Codex.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Codex CLI",
+      "url": "https://developers.openai.com/codex/cli/features"
+    },
+    {
+      "title": "AGENTS.md",
+      "url": "https://developers.openai.com/codex/guides/agents-md"
+    },
+    {
+      "title": "Agent approvals and security",
+      "url": "https://developers.openai.com/codex/agent-approvals-security"
+    }
+  ],
   "sections": [
     {
       "variant": "tips",
-      "title": "Task Prompting",
+      "title": "Asking",
       "items": [
-        { "title": "Imperative, bounded tasks", "body": "Good: 'Fix the null pointer in createUser when email is undefined'. Bad: 'The createUser function has issues'. Specific tasks produce surgical edits.", "type": "good" },
-        { "title": "Reference exact locations", "body": "Include file paths and function names. 'In src/api/users.ts, in the updateUser function, add a check that...' beats 'fix the update function'.", "type": "good" },
-        { "title": "State what not to touch", "body": "Add 'Do not modify other files' or 'Only change src/api/posts.ts' to keep diffs minimal.", "type": "info" }
+        {
+          "title": "One clear task",
+          "body": "“Fix the crash in createUser when email is undefined”, not “createUser has issues”.",
+          "type": "good"
+        },
+        {
+          "title": "Say where",
+          "body": "Name the file and the function.",
+          "type": "good"
+        },
+        {
+          "title": "Say what to leave alone",
+          "body": "“Only change src/api/posts.ts” keeps the diff small.",
+          "type": "good"
+        },
+        {
+          "title": "Show an example",
+          "body": "For a change of style, give one before and one after.",
+          "type": "good"
+        }
       ]
     },
     {
       "variant": "tips",
-      "title": "Context & Safety",
+      "title": "Context",
       "items": [
-        { "title": "Write an AGENTS.md", "body": "Like CLAUDE.md for Claude Code, AGENTS.md gives Codex persistent project context — stack, commands, conventions, and what NOT to do.", "type": "good" },
-        { "title": "Always work in a branch", "body": "git checkout -b codex/feature-name before any Codex task. If something goes wrong: git checkout . to reset.", "type": "warning" },
-        { "title": "Verify with git diff", "body": "After every Codex session: git diff to review what changed. Run npm test. Stage changes with git add -p to pick only the good parts.", "type": "good" }
+        {
+          "title": "Write an AGENTS.md",
+          "body": "Commands, conventions and gotchas. /init writes a first version.",
+          "type": "good"
+        },
+        {
+          "title": "Turn repeated work into a skill",
+          "body": "A folder in .agents/skills/ with a SKILL.md. The same format works in several other tools.",
+          "type": "good"
+        },
+        {
+          "title": "Explore first",
+          "body": "“How does sign-in work here?” Correct its understanding before you ask for changes.",
+          "type": "info"
+        }
       ]
     },
     {
       "variant": "tips",
-      "title": "Multi-Step Workflows",
+      "title": "Checking",
       "items": [
-        { "title": "Explore before implementing", "body": "Start with: 'What files handle authentication in this project?' Review Codex's understanding before asking it to change anything.", "type": "good" },
-        { "title": "Order multi-file changes", "body": "For changes that span files, list them in dependency order: 'Make these changes in order: 1. Add type to types.ts 2. Update model 3. Update API route'", "type": "info" },
-        { "title": "Use before/after examples", "body": "For style-sensitive tasks (like callback→async/await conversions), show one 'before' and one 'after' example before asking Codex to apply the pattern across files.", "type": "good" }
+        {
+          "title": "Name the check",
+          "body": "“Run npm test and fix what fails.”",
+          "type": "good"
+        },
+        {
+          "title": "Review the diff",
+          "body": "/review looks at your working tree. Then read git diff yourself, and stage with git add -p.",
+          "type": "good"
+        },
+        {
+          "title": "Commit before you start",
+          "body": "Then you can always go back. codex --worktree keeps the work separate.",
+          "type": "warning"
+        }
       ]
     }
   ]

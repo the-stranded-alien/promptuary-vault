@@ -1,57 +1,120 @@
 {
   "type": "reference",
-  "intro": "Hooks are shell commands that fire automatically at lifecycle events — they run outside Claude, in your shell, so they execute even mid-task.",
+  "intro": "Hooks are your own commands that Claude Code runs at set moments. Unlike an instruction in a prompt, a hook always runs.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Hooks reference",
+      "url": "https://code.claude.com/docs/en/hooks"
+    },
+    {
+      "title": "Hooks guide",
+      "url": "https://code.claude.com/docs/en/hooks-guide"
+    },
+    {
+      "title": "Best practices",
+      "url": "https://code.claude.com/docs/en/best-practices"
+    }
+  ],
   "sections": [
     {
       "variant": "table",
-      "title": "Hook Events",
-      "columns": ["Event", "Fires When", "Common Use"],
+      "title": "Events you'll use most",
+      "description": "There are more than 30. The hooks reference lists them all.",
+      "columns": [
+        "Event",
+        "Runs",
+        "Good for"
+      ],
       "rows": [
-        ["PreToolUse",    "Before any tool call",         "Block risky commands, validate inputs"],
-        ["PostToolUse",   "After any tool call",          "Run linter, log actions, run tests"],
-        ["Stop",          "When Claude finishes",         "Desktop notification, run test suite"],
-        ["Notification",  "On agent notification",       "Slack ping, custom alert"]
+        [
+          "PreToolUse",
+          "Before a tool call. Can block it",
+          "Stopping risky commands"
+        ],
+        [
+          "PostToolUse",
+          "After a tool call succeeds",
+          "Formatting and linting"
+        ],
+        [
+          "UserPromptSubmit",
+          "When you send a prompt",
+          "Adding context"
+        ],
+        [
+          "SessionStart",
+          "When a session begins or resumes",
+          "Loading notes"
+        ],
+        [
+          "Stop",
+          "When Claude finishes. Can send it back to work",
+          "Making sure checks pass"
+        ],
+        [
+          "Notification",
+          "When Claude Code notifies you",
+          "A sound or a desktop message"
+        ]
       ]
     },
     {
       "variant": "code",
-      "title": "Auto-lint on Every File Write",
+      "title": "How a hook gets its data",
       "language": "json",
-      "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [{\n      \"matcher\": \"Write|Edit\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"npx eslint --fix \\\"$CLAUDE_TOOL_OUTPUT_PATH\\\" 2>/dev/null || true\"\n      }]\n    }]\n  }\n}"
+      "code": "{\n  \"tool_name\": \"Edit\",\n  \"tool_input\": {\n    \"file_path\": \"/work/app/src/users.ts\"\n  }\n}",
+      "description": "Details arrive as JSON on standard input, not in environment variables. Read them with jq.",
+      "note": "${CLAUDE_PROJECT_DIR} is available for paths to your own scripts."
     },
     {
       "variant": "code",
-      "title": "Run Tests After Code Changes",
+      "title": "Lint each file Claude edits",
       "language": "json",
-      "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [{\n      \"matcher\": \"Write|Edit\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"npm test -- --passWithNoTests --bail 2>&1 | tail -5\"\n      }]\n    }]\n  }\n}"
+      "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"jq -r '.tool_input.file_path' | xargs -I{} npx eslint --fix {}\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "note": "Goes in .claude/settings.json. Needs jq."
     },
     {
       "variant": "code",
-      "title": "Desktop Notification When Claude Stops",
-      "description": "macOS. For Linux use: notify-send 'Claude Code' 'Task complete'",
+      "title": "Don't let Claude stop while types are broken",
       "language": "json",
-      "code": "{\n  \"hooks\": {\n    \"Stop\": [{\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"osascript -e 'display notification \\\"Task complete\\\" with title \\\"Claude Code\\\" sound name \\\"Glass\\\"'\"\n      }]\n    }]\n  }\n}"
+      "code": "{\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"npx tsc --noEmit 1>&2 || exit 2\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "description": "Exit code 2 sends Claude back to work. What the command prints to stderr tells it why."
     },
     {
       "variant": "code",
-      "title": "Block Dangerous Bash Commands",
+      "title": "Block a dangerous command: the setting",
       "language": "json",
-      "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [{\n      \"matcher\": \"Bash\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"echo \\\"$CLAUDE_TOOL_INPUT\\\" | python3 -c \\\"import sys,json; cmd=json.load(sys.stdin).get('command',''); exit(1 if any(p in cmd for p in ['rm -rf /', 'DROP TABLE']) else 0)\\\"\"\n      }]\n    }]\n  }\n}"
+      "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh\"\n          }\n        ]\n      }\n    ]\n  }\n}"
     },
     {
       "variant": "code",
-      "title": "TypeScript Type-Check After Edits",
-      "language": "json",
-      "code": "{\n  \"hooks\": {\n    \"PostToolUse\": [{\n      \"matcher\": \"Write|Edit\",\n      \"hooks\": [{\n        \"type\": \"command\",\n        \"command\": \"npx tsc --noEmit 2>&1 | grep 'error TS' | head -5\"\n      }]\n    }]\n  }\n}"
+      "title": "Block a dangerous command: the script",
+      "language": "bash",
+      "code": "#!/bin/bash\n# .claude/hooks/block-rm.sh  (make it executable: chmod +x)\nCOMMAND=$(jq -er '.tool_input.command // \"\"') || { echo \"Could not read the hook input\" >&2; exit 2; }\n\nif echo \"$COMMAND\" | grep -q 'rm -rf'; then\n  echo \"rm -rf is not allowed here\" >&2\n  exit 2\nfi\nexit 0",
+      "note": "Exit code 2 blocks. Exit code 1 does not: the command would still run."
     },
     {
-      "variant": "table",
-      "title": "Hook Environment Variables",
-      "columns": ["Variable", "Contains"],
-      "rows": [
-        ["CLAUDE_TOOL_NAME",   "Name of the tool being called"],
-        ["CLAUDE_TOOL_INPUT",  "JSON-encoded tool input parameters"],
-        ["CLAUDE_TOOL_OUTPUT", "JSON-encoded tool output (PostToolUse only)"]
+      "variant": "code",
+      "title": "Desktop message when Claude finishes (macOS)",
+      "language": "json",
+      "code": "{\n  \"hooks\": {\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"osascript -e 'display notification \\\"Finished\\\" with title \\\"Claude Code\\\"'\"\n          }\n        ]\n      }\n    ]\n  }\n}",
+      "note": "On Linux, use notify-send 'Claude Code' 'Finished'."
+    },
+    {
+      "variant": "tips",
+      "title": "Before you rely on one",
+      "items": [
+        {
+          "title": "Hooks run with your permissions",
+          "body": "They can do anything you can. Read a hook before you copy it, this page's included.",
+          "type": "warning"
+        },
+        {
+          "title": "Check that it loaded",
+          "body": "/hooks lists the hooks in use.",
+          "type": "info"
+        }
       ]
     }
   ]

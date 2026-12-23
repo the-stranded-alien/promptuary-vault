@@ -22,6 +22,7 @@ import {
   Close as ParkClose,
   CloseOne as ParkCloseOne,
   Code as ParkCode,
+  Column as ParkColumn,
   Command as ParkCommand,
   Computer as ParkComputer,
   Contrast as ParkContrast,
@@ -34,6 +35,7 @@ import {
   Experiment as ParkExperiment,
   FileText as ParkFileText,
   Github as ParkGithub,
+  GridFour as ParkGridFour,
   HamburgerButton as ParkHamburger,
   Help as ParkHelp,
   History as ParkHistory,
@@ -44,8 +46,10 @@ import {
   Lightning as ParkLightning,
   LinkOne as ParkLink,
   ListCheckbox as ParkListCheckbox,
+  ListTwo as ParkListTwo,
   Lock as ParkLock,
   Magic as ParkMagic,
+  MenuFold as ParkMenuFold,
   MessageOne as ParkMessage,
   Moon as ParkMoon,
   More as ParkMore,
@@ -123,6 +127,10 @@ export const CheckCircle = make(p(ParkCheckOne), "CheckCircle");
 export const X = make(p(ParkClose), "X");
 export const XCircle = make(p(ParkCloseOne), "XCircle");
 export const Code = make(p(ParkCode), "Code");
+export const Columns = make(p(ParkColumn), "Columns");
+export const LayoutGrid = make(p(ParkGridFour), "LayoutGrid");
+export const List = make(p(ParkListTwo), "List");
+export const PanelLeft = make(p(ParkMenuFold), "PanelLeft");
 export const Command = make(p(ParkCommand), "Command");
 export const Monitor = make(p(ParkComputer), "Monitor");
 export const Contrast = make(p(ParkContrast), "Contrast");

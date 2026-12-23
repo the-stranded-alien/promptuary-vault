@@ -524,7 +524,7 @@
             {
               "id": "claude-pr-review",
               "title": "PR Review (Claude Code)",
-              "description": "Run a full multi-angle PR review using Claude Code slash command pattern",
+              "description": "Review a change with /code-review before anyone else sees it",
               "file": "claude-code/pr-review.md",
               "tags": [
                 "claude code",
@@ -752,7 +752,7 @@
             {
               "id": "slash-commands",
               "title": "Slash Commands",
-              "description": "Every built-in slash command with examples and use cases",
+              "description": "The built-in commands you'll use most, with examples",
               "file": "claude-code/slash-commands.json",
               "tags": [
                 "claude code",
@@ -785,7 +785,7 @@
             {
               "id": "mcp-setup",
               "title": "MCP Setup Guide",
-              "description": "Step-by-step MCP server setup for databases, GitHub, Slack, and more",
+              "description": "Add and manage MCP servers, for GitHub, databases and your own tools",
               "file": "claude-code/mcp-setup.json",
               "tags": [
                 "claude code",
@@ -797,7 +797,7 @@
             {
               "id": "settings-guide",
               "title": "Settings & Permissions",
-              "description": "Master settings.json, permission modes, allow/deny rules, and env vars",
+              "description": "Settings files, permission modes, and rules for what runs without asking",
               "file": "claude-code/settings-guide.json",
               "tags": [
                 "claude code",
@@ -809,7 +809,7 @@
             {
               "id": "best-practices",
               "title": "Best Practices",
-              "description": "Power-user tips: CLAUDE.md, memory, worktrees, parallel agents, and more",
+              "description": "What still makes a difference, and what you can stop doing",
               "file": "claude-code/best-practices.json",
               "tags": [
                 "claude code",
@@ -833,7 +833,7 @@
             {
               "id": "memory-system",
               "title": "Memory System",
-              "description": "Persist knowledge across sessions with the file-based memory system",
+              "description": "CLAUDE.md and auto memory: what carries over between sessions",
               "file": "claude-code/memory-system.json",
               "tags": [
                 "claude code",
@@ -857,7 +857,7 @@
             {
               "id": "extended-thinking",
               "title": "Extended Thinking",
-              "description": "Unlock deep reasoning for hard architectural and debugging problems",
+              "description": "Set the effort in Claude Code and the API",
               "file": "claude-code/extended-thinking.json",
               "tags": [
                 "claude code",
@@ -912,7 +912,7 @@
             {
               "id": "codex-cli",
               "title": "Codex CLI Reference",
-              "description": "Complete CLI flags, modes, environment variables, and exit codes",
+              "description": "The commands and options you'll use most, and the ones that are gone",
               "file": "codex/cli-reference.json",
               "tags": [
                 "codex",
@@ -923,7 +923,7 @@
             {
               "id": "codex-approval-modes",
               "title": "Approval Modes",
-              "description": "Suggest, auto-edit, and full-auto — what each does and when to use it",
+              "description": "Sandbox and approval settings: what each does and when to use it",
               "file": "codex/approval-modes.json",
               "tags": [
                 "codex",
@@ -945,7 +945,7 @@
             {
               "id": "codex-vs-claude",
               "title": "Codex vs Claude Code",
-              "description": "Side-by-side comparison — when to reach for each tool",
+              "description": "Where each keeps its files and commands, and how to use both",
               "file": "codex/vs-claude-code.json",
               "tags": [
                 "codex",
@@ -956,7 +956,7 @@
             {
               "id": "agents-md",
               "title": "AGENTS.md Reference",
-              "description": "Full reference for writing the AGENTS.md / CODEX.md context file",
+              "description": "Where AGENTS.md files live, and how to write a good one",
               "file": "codex/agents-md.json",
               "tags": [
                 "codex",
@@ -980,7 +980,7 @@
             {
               "id": "codex-ci",
               "title": "CI/CD Integration",
-              "description": "Run Codex headlessly in GitHub Actions, GitLab CI, and scripts",
+              "description": "Run Codex in GitHub Actions and other CI systems",
               "file": "codex/ci-integration.json",
               "tags": [
                 "codex",

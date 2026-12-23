@@ -1,26 +1,56 @@
 {
   "type": "reference",
-  "intro": "Run Codex headlessly in GitHub Actions, GitLab CI, and automation scripts. Always: branch → task → test → PR.",
+  "intro": "Run Codex in GitHub Actions or another CI system.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Codex GitHub Action",
+      "url": "https://developers.openai.com/codex/github-action"
+    },
+    {
+      "title": "Non-interactive mode",
+      "url": "https://developers.openai.com/codex/noninteractive"
+    }
+  ],
   "sections": [
     {
       "variant": "code",
-      "title": "GitHub Actions — Auto-Fix Lint Errors",
+      "title": "Review every pull request",
       "language": "yaml",
-      "code": "name: Auto-fix lint\non:\n  pull_request:\n    types: [labeled]\n\njobs:\n  autofix:\n    runs-on: ubuntu-latest\n    if: contains(github.event.label.name, 'autofix')\n    steps:\n      - uses: actions/checkout@v4\n        with: { ref: \"${{ github.head_ref }}\" }\n\n      - uses: actions/setup-node@v4\n        with: { node-version: '20', cache: 'npm' }\n\n      - run: npm ci\n\n      - name: Run Codex\n        env:\n          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}\n        run: |\n          npx @openai/codex --approval-mode full-auto --quiet \\\n            \"Fix all ESLint errors. Only fix what lint reports.\"\n\n      - run: npm test\n\n      - run: |\n          git config user.name \"Codex Bot\"\n          git config user.email \"codex@ci\"\n          git diff --quiet || git commit -am \"fix: auto-fix lint via Codex\" && git push"
+      "code": "name: Codex review\non:\n  pull_request:\n    types: [opened, synchronize, reopened]\n\njobs:\n  codex:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: read\n    outputs:\n      final_message: ${{ steps.run_codex.outputs.final-message }}\n    steps:\n      - uses: actions/checkout@v5\n        with:\n          ref: refs/pull/${{ github.event.pull_request.number }}/merge\n          fetch-depth: 0\n          persist-credentials: false\n      - id: run_codex\n        uses: openai/codex-action@v1\n        with:\n          openai-api-key: ${{ secrets.OPENAI_API_KEY }}\n          prompt-file: .github/codex/prompts/review.md\n          sandbox: read-only",
+      "note": "Post final_message from a second job, so the job that runs Codex can't write to the repository. The action's docs have the full example."
     },
     {
       "variant": "code",
-      "title": "Safe CI Pattern — Always Gate with Tests",
+      "title": "Other CI systems",
       "language": "bash",
-      "code": "# Always: run on a branch, gate with tests\ngit checkout -b codex/autofix-$(date +%Y%m%d)\n\nnpx @openai/codex --approval-mode full-auto --quiet \"$TASK\" \\\n  && npm test \\\n  || (echo \"Codex changes broke tests\" && git checkout . && exit 1)\n\ngit push -u origin HEAD\ngh pr create --title \"Codex: $TASK\""
+      "code": "CODEX_API_KEY=\"$KEY\" codex exec --ephemeral --sandbox read-only \\\n  \"Review the diff against main. List only real bugs.\" \\\n  -o review.md",
+      "note": "Set the key for this one command, not for the whole job: tests and build scripts could read it."
     },
     {
       "variant": "tips",
-      "title": "Security Rules for CI",
+      "title": "Stay safe",
       "items": [
-        { "title": "Never use user-supplied input as the task", "body": "If the Codex task comes from an external source (GitHub comment, webhook), sanitise it first. Injected tasks can cause Codex to execute arbitrary code.", "type": "bad" },
-        { "title": "Always run on a branch, never main", "body": "full-auto on main is irreversible. Always checkout -b before running Codex in automated contexts.", "type": "warning" },
-        { "title": "Review Codex PRs before merging", "body": "For production codebases, the CI creates a PR and a human reviews before merge. full-auto + review is the safest CI pattern.", "type": "good" }
+        {
+          "title": "Don't trust text from outside",
+          "body": "Pull request titles, issues and commit messages can carry instructions meant for Codex.",
+          "type": "bad"
+        },
+        {
+          "title": "Give it as little as you can",
+          "body": "Start with read-only, and use workspace-write only when it has to edit.",
+          "type": "good"
+        },
+        {
+          "title": "Run Codex last",
+          "body": "Then later steps don't inherit something it changed.",
+          "type": "good"
+        },
+        {
+          "title": "Keep a person before the merge",
+          "body": "Let Codex open a pull request, never push to main.",
+          "type": "good"
+        }
       ]
     }
   ]

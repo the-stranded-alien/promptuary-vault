@@ -30,7 +30,7 @@ Output findings as a numbered list ordered by severity.
 </instructions>
 ```
 
-Benefits: cleaner separation of concerns, easier to update individual sections, reduces prompt injection risk.
+Benefits: cleaner separation of concerns, easier to update individual sections, and clearer which text is data. Tags alone do not stop prompt injection.
 
 ## Scratchpad Pattern
 
@@ -64,24 +64,22 @@ The argument is logically valid. If the premises are true, the conclusion follow
 
 ## Extended Thinking (Claude)
 
-For Claude models with extended thinking enabled, you can request deeper reasoning:
+Current Claude models decide how much to think. Say what to weigh, rather than asking for "deep" thought:
 
 ```
-Think deeply about the architecture tradeoffs before recommending an approach.
-Consider at least 3 alternatives and their long-term implications.
+Before recommending an approach, compare at least 3 alternatives
+on cost, failure modes and long-term upkeep.
 ```
 
-In the API, enable via:
+In the API, turn it on and set the effort:
 ```json
 {
-  "thinking": {
-    "type": "enabled",
-    "budget_tokens": 10000
-  }
+  "thinking": { "type": "adaptive" },
+  "output_config": { "effort": "high" }
 }
 ```
 
-Thinking tokens are internal — they don't appear in the output but improve answer quality significantly for hard problems.
+You are billed for thinking tokens, even when the response doesn't show them.
 
 ## Structured Output with Schema
 
@@ -131,5 +129,5 @@ In <changes>, list specific required changes if applicable.
 
 - Use consistent tag names across your prompts — pick a convention and stick to it
 - Don't over-structure simple prompts — XML tags are overhead for one-liners
-- Claude handles XML naturally; GPT models may need JSON-style structure instead
+- XML tags work well with Claude; other models also follow clear Markdown headings
 - Always test whether the model respects your tags with adversarial inputs

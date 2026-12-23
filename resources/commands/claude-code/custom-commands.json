@@ -1,34 +1,83 @@
 {
   "type": "reference",
-  "intro": "Create markdown files in .claude/commands/ to define your own /commands for repeatable workflows. Use $ARGUMENTS to accept input after the command name.",
+  "intro": "Turn a prompt you repeat into a command. Custom commands are now skills; files in .claude/commands/ still work.",
+  "checked": "2026-12-23",
+  "sources": [
+    {
+      "title": "Skills",
+      "url": "https://code.claude.com/docs/en/skills"
+    }
+  ],
   "sections": [
     {
       "variant": "code",
-      "title": "File Structure",
-      "language": "bash",
-      "code": ".claude/\n  commands/\n    deploy.md      →  /deploy\n    check.md       →  /check\n    pr.md          →  /pr <context>\n\n~/.claude/commands/  →  global commands (available everywhere)"
+      "title": "Where they go",
+      "language": "text",
+      "code": ".claude/skills/check/SKILL.md      /check, for this project\n~/.claude/skills/check/SKILL.md    /check, in every project\n\n.claude/commands/check.md          the older form. Still works"
     },
     {
       "variant": "code",
-      "title": "Basic Command — /check",
-      "description": ".claude/commands/check.md",
+      "title": "/check",
       "language": "markdown",
-      "code": "Run the full pre-commit checklist:\n1. `npm run lint` — fix any errors found\n2. `npm run typecheck` — fix any type errors\n3. `npm test` — confirm all tests pass\n4. `git diff` — show me a summary of what changed\n\nIf any step fails, fix it before moving on."
+      "code": "---\nname: check\ndescription: Runs the full check before a commit\ndisable-model-invocation: true\n---\n\n1. `npm run lint`: fix what it finds\n2. `npm run typecheck`: fix type errors\n3. `npm test`: confirm everything passes\n4. Show me a summary of `git diff`\n\nIf a step fails, fix it before going on.",
+      "note": "disable-model-invocation means only you can start it. Leave it out if Claude may use it when it fits."
     },
     {
       "variant": "code",
-      "title": "Command with Arguments — /pr",
-      "description": "$ARGUMENTS is replaced by whatever you type after the command name.",
+      "title": "/pr, with an argument",
       "language": "markdown",
-      "code": "Create a pull request for the current branch.\nContext: $ARGUMENTS\n\n1. Run `git log main..HEAD --oneline` to see all commits\n2. Run `git diff main...HEAD --stat` to see changed files\n3. Write a PR title (under 70 chars) and body with summary + test plan\n4. Run `gh pr create` with the title and body"
+      "code": "---\nname: pr\ndescription: Opens a pull request for the current branch\nargument-hint: \"[context]\"\ndisable-model-invocation: true\n---\n\nOpen a pull request for this branch. Context: $ARGUMENTS\n\n1. Read `git log main..HEAD --oneline` and `git diff main...HEAD --stat`\n2. Write a title under 70 characters, a summary and how to test it\n3. Run `gh pr create`",
+      "note": "$ARGUMENTS is whatever you type after the command."
+    },
+    {
+      "variant": "table",
+      "title": "Useful fields",
+      "columns": [
+        "Field",
+        "What it does"
+      ],
+      "rows": [
+        [
+          "description",
+          "Tells Claude when to use it. Put the main use first"
+        ],
+        [
+          "argument-hint",
+          "Shown while you type"
+        ],
+        [
+          "allowed-tools",
+          "Tools it may use without asking"
+        ],
+        [
+          "disable-model-invocation",
+          "Only you can run it"
+        ],
+        [
+          "model, effort",
+          "Use a different model or effort for it"
+        ]
+      ]
     },
     {
       "variant": "tips",
-      "title": "Real-World Command Ideas",
+      "title": "Ideas",
       "items": [
-        { "title": "/standup", "body": "Run git log --since='24 hours ago' --author=\"$(git config user.name)\" --oneline and format as Yesterday / Today / Blockers.", "type": "info" },
-        { "title": "/security", "body": "Get git diff main...HEAD, then check each changed file for hardcoded secrets, SQL injection, missing auth guards. Report by severity.", "type": "info" },
-        { "title": "/release $ARGUMENTS", "body": "Check CHANGELOG, run tests, bump version in package.json to $ARGUMENTS, create git tag, show completion checklist.", "type": "info" }
+        {
+          "title": "/standup",
+          "body": "Yesterday's commits, as done, doing and blocked.",
+          "type": "info"
+        },
+        {
+          "title": "/release",
+          "body": "Check the changelog, run the tests, raise the version, tag it.",
+          "type": "info"
+        },
+        {
+          "title": "Add files",
+          "body": "A skill's folder can hold scripts, templates and examples that it uses.",
+          "type": "good"
+        }
       ]
     }
   ]
