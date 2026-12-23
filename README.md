@@ -12,7 +12,7 @@ Runs in your browser. Favourites, notes and filled-in variables are saved on you
 - **Fill in the blanks:** `{{VARIABLES}}` in a prompt become fields; values are remembered per entry.
 - **Copy** as filled-in Markdown, as a `SKILL.md`, or as a Claude Code slash command; download `.md`; open in Claude or ChatGPT.
 - **Favourites and personal notes**, kept in this browser, with backup and restore in Settings → Storage.
-- Light, dark and high contrast themes, keyboard shortcuts (`?`), a link for every entry, works offline after the first visit.
+- Light, dark and high contrast themes, keyboard shortcuts (`?`), a link for every entry, a Help dialog, and the whole vault offline after the first visit.
 
 ## Adding content
 

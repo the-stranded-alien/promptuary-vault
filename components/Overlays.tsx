@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Warning, X } from "@/icons";
-import { Dialog } from "./ui";
+import { Dialog, useTopDialog } from "./ui";
 import { useVault } from "./VaultProvider";
 
 /** Toasts (role="status", with Undo where it applies) and the shared confirm dialog. */
@@ -11,9 +12,9 @@ export function Overlays() {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const bodyId = useId();
+  const top = useTopDialog();
 
-  return (
-    <>
+  const messages = (
       <div className="v-toasts" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className="v-toast">
@@ -28,7 +29,11 @@ export function Overlays() {
           </div>
         ))}
       </div>
+  );
 
+  return (
+    <>
+      {top ? createPortal(messages, top) : messages}
       <Dialog
         open={Boolean(pendingConfirm)}
         onClose={() => pendingConfirm?.resolve(false)}

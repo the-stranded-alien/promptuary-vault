@@ -40,6 +40,10 @@ jobs:
           npx playwright install --with-deps chrome
           npm run test:browser
 
+      - name: Keep the last build's files for tabs that are still open
+        if: github.event_name != 'pull_request'
+        run: node scripts/keep-previous-assets.mjs
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

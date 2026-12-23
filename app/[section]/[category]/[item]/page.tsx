@@ -1,3 +1,4 @@
+import { OG } from "@/lib/formats";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ItemView } from "@/components/ItemView";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: f.item.description,
     keywords: f.item.tags,
     alternates: { canonical: `/${f.item.key}/` },
-    openGraph: { title: f.item.title, description: f.item.description, type: "article" },
+    openGraph: { ...OG, title: f.item.title, description: f.item.description, type: "article" },
   };
 }
 

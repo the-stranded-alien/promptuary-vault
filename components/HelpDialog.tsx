@@ -1,0 +1,80 @@
+"use client";
+
+import { useState } from "react";
+import { Search } from "@/icons";
+import { Dialog, Kbd, useModKey } from "./ui";
+import { useVault, type SettingsTab } from "./VaultProvider";
+
+const TOPICS: { title: string; items: { q: string; a: string; open?: [string, SettingsTab] }[] }[] = [
+  { title: "Getting started", items: [
+    { q: "How does it work?", a: "Find an entry, fill in the blanks and choose Copy. Then paste it into Claude, ChatGPT or any other assistant." },
+    { q: "What are the blanks?", a: "Words such as {{LANGUAGE}} in an entry. Each one is a field beside the text. What you type is remembered for that entry." },
+    { q: "Finding something", a: "Search looks through titles, tags and the full text. On a section page you can also filter by tag." },
+  ] },
+  { title: "Using an entry", items: [
+    { q: "Copy as a skill or a command", a: "Open More ways to use this, next to Copy. It makes a SKILL.md or a slash command for Claude Code, or a Markdown file." },
+    { q: "Open in Claude or ChatGPT", a: "This opens their website with the text already filled in, so the text is sent to them. Long entries are cut short there: copy and paste those.", open: ["Open Entries", "entries"] },
+    { q: "Favourites and notes", a: "Choose the star to keep an entry in Favourites. Every entry also has room for your own notes." },
+  ] },
+  { title: "Storage and backup", items: [
+    { q: "Where are my favourites and notes?", a: "In this browser, on this device. They aren’t uploaded, so they don’t appear in other browsers or on your phone by themselves.", open: ["Open Storage", "storage"] },
+    { q: "Moving to another device", a: "Back up in Settings → Storage, send yourself the file, and choose Restore on the other device.", open: ["Open Storage", "storage"] },
+    { q: "Can I lose them?", a: "Clearing this site’s data in the browser removes them. Choose Keep my data in Settings, and keep a backup.", open: ["Open Storage", "storage"] },
+    { q: "Undoing a change", a: "Choose Undo in the message at the bottom. It stays for eight seconds." },
+    { q: "Working offline", a: "After your first visit every entry opens without a connection. You can also install AI Vault.", open: ["Open App", "app"] },
+  ] },
+  { title: "Settings", items: [
+    { q: "Dark theme and high contrast", a: "Use the button at the top, or Settings → Appearance. System follows your device.", open: ["Open Appearance", "appearance"] },
+    { q: "What changed in the last version?", a: "Every version and its changes are listed in Settings.", open: ["Open Versions", "versions"] },
+  ] },
+];
+
+export function HelpDialog() {
+  const { ui } = useVault();
+  const mod = useModKey();
+  const [query, setQuery] = useState("");
+  const close = () => { ui.setHelp(false); setQuery(""); };
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const match = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+  const shortcuts: { title: string; items: [string[], string][] }[] = [
+    { title: "Anywhere", items: [[[mod, "K"], "Search"], [["/"], "Search"], [[","], "Settings"], [["?"], "Help"], [["Esc"], "Close what’s open"]] },
+    { title: "On an entry", items: [[["C"], "Copy"], [["F"], "Add to favourites, or remove"], [["P"], "Preview or source"], [["["], "Previous entry"], [["]"], "Next entry"]] },
+  ];
+  const topics = TOPICS.map((t) => ({ ...t, items: t.items.filter((i) => match(`${t.title} ${i.q} ${i.a}`)) })).filter((t) => t.items.length);
+  const groups = shortcuts.map((g) => ({ ...g, items: g.items.filter(([k, what]) => match(`${k.join(" ")} ${what} shortcuts keyboard`)) })).filter((g) => g.items.length);
+  return (
+    <Dialog open={ui.help} onClose={close} title="Help" className="v-help">
+      <div className="v-help-search" role="search">
+        <Search size={16} />
+        <input type="search" className="v-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search help" aria-label="Search help" />
+      </div>
+      <div className="v-help-body" tabIndex={0} role="region" aria-label="Answers">
+        <div>
+          {topics.map((t) => (
+            <section key={t.title}>
+              <h3 className="v-eyebrow">{t.title}</h3>
+              {t.items.map((i) => (
+                <div key={i.q} className="v-topic">
+                  <h4>{i.q}</h4>
+                  <p>{i.a}</p>
+                  {i.open && <button type="button" className="v-link" onClick={() => { close(); ui.setSettings(i.open![1]); }}>{i.open[0]}</button>}
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+        {groups.length > 0 && (
+          <section>
+            <h3 className="v-eyebrow">Shortcuts</h3>
+            {groups.map((g) => (
+              <dl key={g.title} className="v-shortcuts" aria-label={g.title}>
+                {g.items.map(([k, what]) => <div key={k.join()}><dt>{what}</dt><dd>{k.map((key) => <Kbd key={key}>{key}</Kbd>)}</dd></div>)}
+              </dl>
+            ))}
+          </section>
+        )}
+        <p role="status" className="v-muted">{!topics.length && !groups.length && `Nothing in Help matches “${query}”. Try one word.`}</p>
+      </div>
+    </Dialog>
+  );
+}

@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { ExternalLink, Github, Help, Home, Lock, Menu as MenuIcon, Moon, Search, Settings, Star, Sun, X, NamedIcon } from "@/icons";
+import { Contrast, ExternalLink, Github, Help, Home, Lock, Menu as MenuIcon, Moon, More, Search, Settings, Star, Sun, X, NamedIcon } from "@/icons";
 import { CommandPalette } from "./CommandPalette";
 import { SettingsDialog } from "./SettingsDialog";
-import { ShortcutsDialog } from "./ShortcutsDialog";
+import { HelpDialog } from "./HelpDialog";
+import { Notices } from "./Notices";
+import { WhatsNew } from "./WhatsNew";
 import { Overlays } from "./Overlays";
-import { Kbd, isTyping, useModKey } from "./ui";
+import { Kbd, Menu, isTyping, useModKey } from "./ui";
 import { useVault } from "./VaultProvider";
 
 export const REPO_URL = "https://github.com/the-stranded-alien/promptuary-vault";
@@ -19,7 +21,7 @@ export function Lockup() {
   return (
     <Link href="/" className="v-lockup" aria-label="Promptuary AI Vault, home">
       {/* eslint-disable-next-line @next/next/no-img-element -- static export, no image optimiser */}
-      <img src="/promptuary-mark.svg" alt="" width={26} height={26} />
+      <img src="/favicon.svg" alt="" width={28} height={28} />
       <span className="v-lockup-text">
         <span className="v-lockup-brand">Promptuary</span> <span className="v-lockup-product">AI Vault</span>
       </span>
@@ -28,7 +30,7 @@ export function Lockup() {
 }
 
 function Header() {
-  const { ui, resolvedTheme, setPrefs } = useVault();
+  const { ui, resolvedTheme, prefs, setPrefs } = useVault();
   const mod = useModKey();
   const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
   const themeLabel = nextTheme === "dark" ? "Switch to dark theme" : "Switch to light theme";
@@ -43,23 +45,31 @@ function Header() {
       </div>
       <div className="v-header-center">
         <button type="button" className="v-search-trigger" onClick={() => ui.setPalette(true)} aria-haspopup="dialog">
-          <Search size={15} />
+          <Search size={16} />
           <span className="label">Search prompts, skills, commands…</span>
           <Kbd>{mod}K</Kbd>
         </button>
       </div>
       <div className="v-header-end">
-        <button type="button" className="pr-icon-btn" aria-label={themeLabel} data-tooltip={themeLabel} data-tooltip-align="end"
+        <button type="button" className="pr-icon-btn v-wide" aria-label={themeLabel} data-tooltip={themeLabel} data-tooltip-align="end"
           onClick={() => setPrefs({ theme: nextTheme })}>
           {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-        <button type="button" className="pr-icon-btn v-hide-sm" aria-label="Keyboard shortcuts" data-tooltip="Keyboard shortcuts" data-tooltip-align="end"
-          aria-haspopup="dialog" onClick={() => ui.setShortcuts(true)}>
-          <Help size={18} />
-        </button>
+        <span className="v-narrow">
+          <Menu label="More" items={[
+            { label: themeLabel, icon: resolvedTheme === "dark" ? Sun : Moon, onSelect: () => setPrefs({ theme: nextTheme }) },
+            { label: prefs.highContrast ? "Turn off high contrast" : "Turn on high contrast", icon: Contrast, onSelect: () => setPrefs({ highContrast: !prefs.highContrast }) },
+          ]}>
+            <More size={18} />
+          </Menu>
+        </span>
         <button type="button" className="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" data-tooltip-align="end"
           aria-haspopup="dialog" onClick={() => ui.setSettings("appearance")}>
           <Settings size={18} />
+        </button>
+        <button type="button" className="pr-icon-btn" aria-label="Help" data-tooltip="Help" data-tooltip-align="end"
+          aria-haspopup="dialog" onClick={() => ui.setHelp(true)}>
+          <Help size={18} />
         </button>
       </div>
     </header>
@@ -69,6 +79,14 @@ function Header() {
 function Sidebar() {
   const { index, data, ui, byKey } = useVault();
   const pathname = usePathname() ?? "/";
+  const closer = useRef<HTMLButtonElement>(null);
+  // The drawer covers the page, so focus goes into it, and back to the button that opened it
+  useEffect(() => {
+    if (!ui.drawer) return;
+    const from = document.activeElement as HTMLElement | null;
+    closer.current?.focus();
+    return () => from?.focus();
+  }, [ui.drawer]);
   const parts = pathname.split("/").filter(Boolean);
   const [activeSection, activeCategory] = parts;
   const favCount = data.favourites.filter((k) => byKey.has(k)).length;
@@ -80,7 +98,7 @@ function Sidebar() {
         onKeyDown={(e) => { if (e.key === "Escape" && ui.drawer) ui.setDrawer(false); }}>
         <div className="v-sidebar-head">
           <Lockup />
-          <button type="button" className="pr-icon-btn" aria-label="Close navigation" data-tooltip="Close navigation" data-tooltip-align="end" onClick={() => ui.setDrawer(false)}>
+          <button ref={closer} type="button" className="pr-icon-btn" aria-label="Close navigation" data-tooltip="Close navigation" data-tooltip-align="end" onClick={() => ui.setDrawer(false)}>
             <X size={16} />
           </button>
         </div>
@@ -157,7 +175,7 @@ function GlobalKeys() {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
       if (document.querySelector('[aria-modal="true"]')) return;
       if (e.key === "/") { e.preventDefault(); ui.setPalette(true); }
-      else if (e.key === "?") { e.preventDefault(); ui.setShortcuts(true); }
+      else if (e.key === "?") { e.preventDefault(); ui.setHelp(true); }
       else if (e.key === ",") { e.preventDefault(); ui.setSettings("appearance"); }
     }
     window.addEventListener("keydown", onKey);
@@ -190,7 +208,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <GlobalKeys />
       <CommandPalette />
       <SettingsDialog />
-      <ShortcutsDialog />
+      <HelpDialog />
+      <Notices />
+      <WhatsNew />
       <Overlays />
     </div>
   );

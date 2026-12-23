@@ -1,11 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X, type Icon } from "@/icons";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/* The dialog on top. Messages are shown inside it, because nothing behind an open dialog can be reached. */
+let openDialogs: HTMLElement[] = [];
+const watchers = new Set<() => void>();
+const setOpenDialogs = (next: HTMLElement[]) => { openDialogs = next; watchers.forEach((w) => w()); };
+export function useTopDialog(): HTMLElement | null {
+  return useSyncExternalStore((w) => { watchers.add(w); return () => { watchers.delete(w); }; }, () => openDialogs.at(-1) ?? null, () => null);
+}
 
 /* ── Dialog ────────────────────────────────────────────────────────── */
 
@@ -13,6 +21,8 @@ interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** A line under the title. */
+  note?: string;
   /** Hide the visible header (the palette has its own input row). */
   bare?: boolean;
   className?: string;
@@ -23,7 +33,7 @@ interface DialogProps {
   children: ReactNode;
 }
 
-export function Dialog({ open, onClose, title, bare, className, center, initialFocus, role = "dialog", describedBy, children }: DialogProps) {
+export function Dialog({ open, onClose, title, note, bare, className, center, initialFocus, role = "dialog", describedBy, children }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const onCloseRef = useRef(onClose);
@@ -33,6 +43,7 @@ export function Dialog({ open, onClose, title, bare, className, center, initialF
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const node = ref.current;
+    if (node) setOpenDialogs([...openDialogs, node]);
     (initialFocus?.current ?? node)?.focus();
 
     function onKey(e: KeyboardEvent) {
@@ -51,6 +62,7 @@ export function Dialog({ open, onClose, title, bare, className, center, initialF
     node?.addEventListener("keydown", onKey);
     return () => {
       node?.removeEventListener("keydown", onKey);
+      setOpenDialogs(openDialogs.filter((d) => d !== node));
       if (previous && document.contains(previous)) previous.focus();
     };
   }, [open, initialFocus]);
@@ -70,7 +82,7 @@ export function Dialog({ open, onClose, title, bare, className, center, initialF
       >
         {!bare && (
           <div className="v-dialog-head">
-            <h2 id={titleId}>{title}</h2>
+            <div className="v-dialog-title"><h2 id={titleId}>{title}</h2>{note && <p>{note}</p>}</div>
             <button type="button" className="pr-icon-btn" aria-label="Close" data-tooltip="Close" data-tooltip-align="end" onClick={onClose}>
               <X size={16} />
             </button>

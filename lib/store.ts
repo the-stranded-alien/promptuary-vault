@@ -7,6 +7,8 @@
  * and parseBackup() validates anything that comes from a file.
  */
 
+import { APP_VERSION } from "./releases";
+
 export const DATA_KEY = "ai-vault-data";
 export const PREFS_KEY = "ai-vault-prefs";
 export const DATA_VERSION = 1;
@@ -28,10 +30,12 @@ export interface Prefs {
   theme: ThemeChoice;
   highContrast: boolean;
   view: "preview" | "source";
+  /** Show "Open in Claude" and "Open in ChatGPT" on entries. */
+  chatLinks: boolean;
 }
 
 export const EMPTY_DATA: VaultData = Object.freeze({ version: DATA_VERSION, favourites: [], notes: {}, vars: {}, recent: [] }) as VaultData;
-export const DEFAULT_PREFS: Prefs = Object.freeze({ theme: "system", highContrast: false, view: "preview" }) as Prefs;
+export const DEFAULT_PREFS: Prefs = Object.freeze({ theme: "system", highContrast: false, view: "preview", chatLinks: true }) as Prefs;
 
 /* ── Validation and migration (pure, tested) ─────────────────────────── */
 
@@ -64,41 +68,63 @@ export function migrate(raw: unknown): VaultData {
   return { version: DATA_VERSION, favourites, notes, vars, recent };
 }
 
-export function migratePrefs(raw: unknown): Prefs {
-  if (!isObj(raw)) return { ...DEFAULT_PREFS };
+const prefersContrast = () => typeof matchMedia === "function" && matchMedia("(prefers-contrast: more)").matches;
+
+export function migratePrefs(saved: unknown): Prefs {
+  const raw = isObj(saved) ? saved : {};
   return {
     theme: raw.theme === "light" || raw.theme === "dark" ? raw.theme : "system",
-    highContrast: raw.highContrast === true,
+    highContrast: raw.highContrast === undefined ? prefersContrast() : raw.highContrast === true,
     view: raw.view === "source" ? "source" : "preview",
+    chatLinks: raw.chatLinks !== false,
   };
 }
 
 export interface Backup {
   app: "promptuary-ai-vault";
   version: number;
-  exportedAt: string;
+  appVersion: string;
+  createdAt: string;
+  counts: { favourites: number; notes: number; blanks: number };
   data: VaultData;
 }
 
 export function makeBackup(data: VaultData, now = new Date()): Backup {
-  return { app: "promptuary-ai-vault", version: DATA_VERSION, exportedAt: now.toISOString(), data: migrate(data) };
+  const clean = migrate(data);
+  return {
+    app: "promptuary-ai-vault", version: DATA_VERSION, appVersion: APP_VERSION, createdAt: now.toISOString(),
+    counts: { favourites: clean.favourites.length, notes: Object.keys(clean.notes).length, blanks: Object.keys(clean.vars).length },
+    data: clean,
+  };
+}
+
+/** Today in the reader's own time zone, for file names. */
+export function localDate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** "3 favourites, 1 note": what's saved here or in a backup. Empty when there's nothing. */
+export function describe(d: VaultData): string {
+  const n = (count: number, one: string, many = `${one}s`) => (count ? `${count} ${count === 1 ? one : many}` : "");
+  return [n(d.favourites.length, "favourite"), n(Object.keys(d.notes).length, "note"), n(Object.keys(d.vars).length, "entry with filled-in blanks", "entries with filled-in blanks")].filter(Boolean).join(", ");
 }
 
 /** Parses a backup file. Throws an Error with a user-facing message when it can't be used. */
-export function parseBackup(text: string): VaultData {
+export function parseBackup(text: string): { data: VaultData; at: string | null } {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new Error("This file isn't valid JSON. Choose a backup exported from AI Vault.");
+    throw new Error("This file isn't valid JSON. Choose a backup from AI Vault.");
   }
   if (!isObj(raw) || raw.app !== "promptuary-ai-vault" || !isObj(raw.data)) {
-    throw new Error("This file isn't an AI Vault backup. Choose a file exported from Settings → Storage.");
+    throw new Error("This file isn't an AI Vault backup. Choose a file made in Settings → Storage.");
   }
   if (typeof raw.version === "number" && raw.version > DATA_VERSION) {
     throw new Error("This backup comes from a newer AI Vault. Reload the page to update, then try again.");
   }
-  return migrate(raw.data);
+  const at = raw.createdAt ?? raw.exportedAt; // 1.0 called it exportedAt
+  return { data: migrate(raw.data), at: typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : null };
 }
 
 /** Import never deletes: favourites are combined and the newer of two notes wins. */
@@ -124,18 +150,38 @@ export function pushRecent(recent: string[], key: string): string[] {
 
 type Listener = () => void;
 
-function read<T>(key: string, fix: (raw: unknown) => T, fallback: T): T {
+const UNREADABLE = "-unreadable";
+
+/** What can't be read is set aside, never replaced by an empty list. The same goes for data from a newer version. */
+function read<T>(key: string, fix: (raw: unknown) => T): T {
+  let text: string | null = null;
   try {
-    const text = localStorage.getItem(key);
-    return text ? fix(JSON.parse(text)) : fallback;
+    text = localStorage.getItem(key);
+    if (!text) return fix(null);
+    const raw: unknown = JSON.parse(text);
+    if (isObj(raw) && typeof raw.version === "number" && raw.version > DATA_VERSION) write(key + UNREADABLE, text, true);
+    return fix(raw);
   } catch {
-    return fallback;
+    if (text) write(key + UNREADABLE, text, true);
+    return fix(null);
   }
 }
 
-function write(key: string, value: unknown): boolean {
+/** Saved data that couldn't be read, as it was. Null when all is well. */
+export function setAside(): string | null {
+  try { return localStorage.getItem(DATA_KEY + UNREADABLE); } catch { return null; }
+}
+export function forgetSetAside() { try { localStorage.removeItem(DATA_KEY + UNREADABLE); } catch { /* blocked */ } }
+
+/** Small values of their own: the last version seen here and the last backup. */
+export const LAST_VERSION_KEY = "ai-vault-last-version";
+export const LAST_BACKUP_KEY = "ai-vault-last-backup";
+export function readSmall(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }
+export function writeSmall(key: string, value: string) { write(key, value, true); }
+
+function write(key: string, value: unknown, asText = false): boolean {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, asText ? String(value) : JSON.stringify(value));
     return true;
   } catch {
     return false;
@@ -147,14 +193,15 @@ function createStore<T>(key: string, fix: (raw: unknown) => T, fallback: T) {
   let loaded = false;
   const listeners = new Set<Listener>();
   const emit = () => listeners.forEach((l) => l());
+  let unsaved = false; // the browser refused the last save: what's on screen is newer than what's stored
 
   function ensure() {
     if (!loaded && typeof window !== "undefined") {
       loaded = true;
-      value = read(key, fix, fallback);
+      value = read(key, fix);
       window.addEventListener("storage", (e) => {
-        if (e.key !== key) return;
-        value = read(key, fix, fallback);
+        if (e.key !== key && e.key !== null) return;
+        value = read(key, fix);
         emit();
       });
     }
@@ -171,9 +218,11 @@ function createStore<T>(key: string, fix: (raw: unknown) => T, fallback: T) {
     /** Returns false when the browser refused to save (storage full or blocked). */
     set(next: T | ((prev: T) => T)): boolean {
       ensure();
+      if (!unsaved) value = read(key, fix); // another tab may have saved a moment ago
       value = typeof next === "function" ? (next as (p: T) => T)(value) : next;
+      unsaved = !write(key, value);
       emit();
-      return write(key, value);
+      return !unsaved;
     },
     subscribe(l: Listener) {
       listeners.add(l);

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Contrast, Help, History, Moon, Search, Settings, Star, Sun, iconByName, type Icon } from "@/icons";
+import { Contrast, Help, History, Moon, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon } from "@/icons";
 import { search } from "@/lib/search";
 import { Dialog, Kbd } from "./ui";
 import { useFullText } from "./useFullText";
@@ -72,8 +72,9 @@ export function CommandPalette() {
         : { id: "a:dark", group: "Actions", title: "Switch to dark theme", icon: Moon, run: () => setPrefs({ theme: "dark" }) },
       { id: "a:hc", group: "Actions", title: prefs.highContrast ? "Turn off high contrast" : "Turn on high contrast", icon: Contrast, run: () => setPrefs({ highContrast: !prefs.highContrast }) },
       { id: "a:settings", group: "Actions", title: "Open settings", end: ",", icon: Settings, run: () => ui.setSettings("appearance") },
-      { id: "a:backup", group: "Actions", title: "Back up favourites and notes…", icon: Settings, run: () => ui.setSettings("storage") },
-      { id: "a:keys", group: "Actions", title: "Keyboard shortcuts", end: "?", icon: Help, run: () => ui.setShortcuts(true) },
+      { id: "a:backup", group: "Actions", title: "Back up or restore…", icon: Storage, run: () => ui.setSettings("storage") },
+      { id: "a:new", group: "Actions", title: "What’s new", icon: Zap, run: () => ui.setSettings("versions") },
+      { id: "a:help", group: "Actions", title: "Help and keyboard shortcuts", end: "?", icon: Help, run: () => ui.setHelp(true) },
     ];
     out.push(...actions.filter((a) => !ql || a.title.toLowerCase().includes(ql)));
     return out;

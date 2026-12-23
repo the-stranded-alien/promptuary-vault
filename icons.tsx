@@ -11,6 +11,7 @@
 import { createContext, createElement, useContext } from "react";
 import type { ComponentType, CSSProperties, ReactElement } from "react";
 import {
+  Application as ParkApplication,
   ArrowRightUp as ParkArrowRightUp,
   BookOpen as ParkBookOpen,
   Brain as ParkBrain,
@@ -26,6 +27,7 @@ import {
   Contrast as ParkContrast,
   Copy as ParkCopy,
   Data as ParkData,
+  DatabaseSetting as ParkDatabaseSetting,
   Delete as ParkDelete,
   Down as ParkDown,
   Download as ParkDownload,
@@ -60,6 +62,7 @@ import {
   Star as ParkStar,
   Sun as ParkSun,
   Tag as ParkTag,
+  Platte as ParkPlatte,
   Terminal as ParkTerminal,
   Toolkit as ParkToolkit,
   Undo as ParkUndo,
@@ -108,6 +111,9 @@ const p = (c: unknown) => c as ComponentType<Record<string, unknown>>;
 
 // Fixed brand meanings: Sparkles = AI, Lock = private / on-device, Trash = delete, Settings = settings.
 export const ExternalLink = make(p(ParkArrowRightUp), "ExternalLink");
+export const App = make(p(ParkApplication), "App");
+export const Storage = make(p(ParkDatabaseSetting), "Storage");
+export const Appearance = make(p(ParkPlatte), "Appearance");
 export const Book = make(p(ParkBookOpen), "Book");
 export const Brain = make(p(ParkBrain), "Brain");
 export const Branch = make(p(ParkBranch), "Branch");

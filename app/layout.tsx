@@ -3,7 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { VaultProvider } from "@/components/VaultProvider";
 import { getIndex } from "@/lib/content";
-import { SITE_URL } from "@/lib/formats";
+import { OG, SITE_URL } from "@/lib/formats";
 import { PREFS_KEY } from "@/lib/store";
 import "./globals.css";
 
@@ -13,22 +13,23 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Promptuary AI Vault", template: "%s · Promptuary AI Vault" },
+  title: { default: "AI Vault", template: "%s · AI Vault" },
   description: "Prompts, skills, commands, workflows and evals for Claude Code, Codex and any LLM. Search, fill in the blanks and copy. Runs in your browser.",
-  applicationName: "Promptuary AI Vault",
-  openGraph: { siteName: "Promptuary AI Vault", type: "website" },
+  applicationName: "AI Vault",
+  appleWebApp: { title: "AI Vault" },
+  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
+  openGraph: OG,
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f3fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e0c1a" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#16142a" },
   ],
 };
 
 /** Sets theme classes before first paint so there's no flash of the wrong theme. */
-const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}"),t=p.theme==="light"||p.theme==="dark"?p.theme:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),r=document.documentElement;if(t==="dark")r.classList.add("dark");if(p.highContrast===true)r.classList.add("high-contrast");r.style.colorScheme=t}catch(e){}
-if("serviceWorker"in navigator&&location.hostname!=="localhost")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})`;
+const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}"),t=p.theme==="light"||p.theme==="dark"?p.theme:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),r=document.documentElement;if(t==="dark")r.classList.add("dark");if(p.highContrast===undefined?matchMedia("(prefers-contrast: more)").matches:p.highContrast===true)r.classList.add("high-contrast");r.style.colorScheme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const index = getIndex();

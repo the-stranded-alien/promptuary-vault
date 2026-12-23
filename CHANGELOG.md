@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+- The whole vault opens offline after one visit; install from Settings → App; a message when a new version is ready.
+- Restore shows what is inside a backup, then adds to what is here or replaces it. Delete everything, with Undo. A backup reminder once a month.
+- Help with search and shortcuts, What's new after an update, and the family's Settings and header. On phones the theme is under More.
+- Own logo and home screen icons. The tab says AI Vault.
+- Fixed: two tabs could overwrite each other's changes; saved data that couldn't be read was replaced by an empty list.
+
 ## 1.0.0 (2026-12-22)
 
 AI Vault joins Promptuary.

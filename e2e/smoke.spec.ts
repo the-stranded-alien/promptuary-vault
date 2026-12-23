@@ -1,5 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+
+const DATA = { version: 1, favourites: ["prompts/coding/debug"], notes: { "prompts/coding/debug": { text: "Mine", updated: 10 } }, vars: {}, recent: [] };
 
 const THEMES = [
   { name: "light", prefs: { theme: "light", highContrast: false } },
@@ -78,8 +81,9 @@ test("menus and dialogs open, stay on screen and close with Escape", async ({ pa
   await page.getByRole("button", { name: "Settings" }).click();
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeVisible();
-  for (const tab of ["Storage", "About", "Versions", "Appearance"]) {
-    await dialog.getByRole("tab", { name: tab }).click();
+  for (const tab of ["Entries", "Storage", "App", "Versions", "About", "Appearance"]) {
+    await dialog.getByRole("button", { name: tab, exact: true }).click();
+    await expect(dialog.getByRole("heading", { level: 3, name: tab })).toBeVisible();
     expect(await axe(page), tab).toEqual([]);
   }
   await page.keyboard.press("Escape");
@@ -87,8 +91,13 @@ test("menus and dialogs open, stay on screen and close with Escape", async ({ pa
 
   await page.locator("main h1").click(); // focus back on the page
   await page.keyboard.press("?");
-  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  const help = page.getByRole("dialog", { name: "Help" });
+  await expect(help).toBeVisible();
+  expect(await axe(page), "Help").toEqual([]);
+  await help.getByRole("searchbox").fill("another device");
+  await expect(help.getByRole("heading", { level: 4 })).toHaveCount(1);
+  await help.getByRole("button", { name: "Open Storage" }).click();
+  await expect(dialog.getByRole("heading", { level: 3, name: "Storage" })).toBeVisible();
 });
 
 test("390px wide: no horizontal scroll, the drawer opens and closes", async ({ page }) => {
@@ -102,4 +111,106 @@ test("390px wide: no horizontal scroll, the drawer opens and closes", async ({ p
   await page.getByRole("link", { name: /Skills/ }).click();
   await expect(page).toHaveURL(/\/skills\/$/);
   await expect(page.locator("#vault-nav")).toHaveAttribute("data-open", "false");
+});
+
+test("phone: the header keeps the name, search, Settings and Help, and the rest is under More", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const header = page.locator("header.v-header");
+  await expect(header.getByText("AI Vault", { exact: true })).toBeVisible();
+  await expect(header.getByRole("button", { name: /^Switch to/ })).toBeHidden();
+  await header.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Switch to dark theme" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  for (const name of ["Settings", "Help"]) {
+    await header.getByRole("button", { name }).click();
+    await expect(page.getByRole("dialog", { name })).toBeVisible();
+    expect(await axe(page), name).toEqual([]);
+    await page.keyboard.press("Escape");
+  }
+});
+
+test("back up, delete everything, undo, and restore with a look inside first", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate((d) => localStorage.setItem("ai-vault-data", JSON.stringify(d)), DATA);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  const openStorage = async () => { await page.getByRole("button", { name: "Settings" }).click(); await settings.getByRole("button", { name: "Storage", exact: true }).click(); };
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("ai-vault-data")!));
+
+  await openStorage();
+  const [download] = await Promise.all([page.waitForEvent("download"), settings.getByRole("button", { name: "Back up" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^promptuary-ai-vault-backup-\d{4}-\d\d-\d\d\.json$/);
+  const backup = readFileSync(await download.path(), "utf8");
+  expect(JSON.parse(backup).counts).toEqual({ favourites: 1, notes: 1, blanks: 0 });
+
+  // The message is inside the open dialog, so its Undo can be reached
+  await settings.getByRole("button", { name: "Delete everything…" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete everything" }).click();
+  expect((await saved()).favourites).toEqual([]);
+  await settings.getByRole("button", { name: "Undo" }).click();
+  expect((await saved()).notes["prompts/coding/debug"].text).toBe("Mine");
+
+  await page.evaluate(() => localStorage.setItem("ai-vault-data", JSON.stringify({ version: 1, favourites: ["prompts/coding/code-review"], notes: {}, vars: {}, recent: [] })));
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await openStorage();
+  const choose = (name: string, text: string) => settings.locator("input[type=file]").setInputFiles({ name, mimeType: "application/json", buffer: Buffer.from(text) });
+  await choose("todos.json", JSON.stringify({ app: "promptuary-todos", data: {} }));
+  await expect(settings.getByText("isn't an AI Vault backup")).toBeVisible();
+  await choose("backup.json", backup);
+  await expect(settings.getByText("1 favourite, 1 note")).toBeVisible();
+  expect(await axe(page), "restore").toEqual([]);
+  expect((await saved()).favourites).toHaveLength(1);
+  await settings.getByRole("button", { name: "Add to what’s here" }).click();
+  expect((await saved()).favourites).toHaveLength(2);
+});
+
+test("two tabs: neither one overwrites what the other saved", async ({ page, context }) => {
+  await page.goto("/prompts/coding/debug/");
+  const other = await context.newPage();
+  await other.goto("/prompts/coding/code-review/");
+  await page.getByRole("button", { name: /Add “Debug Assistant” to favourites/ }).click();
+  await other.getByRole("button", { name: /^Add “.*” to favourites/ }).first().click();
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem("ai-vault-data")!))).favourites.sort()).toEqual(["prompts/coding/code-review", "prompts/coding/debug"]);
+});
+
+test("what's new: once after an update, never to a new visitor; unreadable data is kept", async ({ page }) => {
+  const card = page.getByRole("complementary", { name: /What’s new/ });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await expect(card).toHaveCount(0);
+  await page.evaluate(() => { localStorage.setItem("ai-vault-last-version", "1.0.0"); localStorage.setItem("ai-vault-data", "{broken"); });
+  await page.reload();
+  await expect(card).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await expect(page.getByText("Nothing was deleted.")).toBeVisible();
+  await page.goto("/prompts/coding/debug/"); // saves the recently viewed list over the broken text
+  await expect(card).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("ai-vault-data-unreadable"))).toBe("{broken");
+});
+
+test.describe("offline", () => {
+  test.use({ serviceWorkers: "allow" });
+  test("after one visit, pages never opened before open without a connection", async ({ page, context }) => {
+    await page.goto("/");
+    await expect.poll(() => page.evaluate(async () => {
+      const name = (await caches.keys()).find((k) => k.startsWith("ai-vault-pages-"));
+      return name ? (await (await caches.open(name)).keys()).length : 0;
+    }), { timeout: 25_000 }).toBeGreaterThan(100);
+    await context.setOffline(true);
+    await page.goto("/prompts/coding/debug/");
+    await expect(page.getByRole("heading", { level: 1, name: "Debug Assistant" })).toBeVisible();
+    await page.getByRole("link", { name: /^Skills/ }).first().click(); // moving inside the app as well
+    await expect(page.getByRole("heading", { level: 1, name: /Skills/ })).toBeVisible();
+    // Offline this is a full page load, so the shortcut works once the page is ready
+    await expect(async () => {
+      if (!(await page.getByRole("combobox").isVisible())) await page.keyboard.press("ControlOrMeta+k");
+      await expect(page.getByRole("combobox")).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await page.getByRole("combobox").fill("stack trace");
+    await expect(page.getByRole("option").first()).toBeVisible();
+  });
 });

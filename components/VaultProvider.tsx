@@ -13,6 +13,10 @@ export interface ToastInput {
   message: string;
   action?: { label: string; run: () => void };
   tone?: "default" | "error";
+  /** A toast with the same key replaces the one before it. */
+  key?: string;
+  /** Stays until it is used or closed. */
+  sticky?: boolean;
 }
 interface Toast extends ToastInput { id: number }
 
@@ -23,7 +27,7 @@ export interface ConfirmInput {
   danger?: boolean;
 }
 
-export type SettingsTab = "appearance" | "storage" | "about" | "versions";
+export type SettingsTab = "appearance" | "entries" | "storage" | "app" | "versions" | "about";
 
 interface VaultContextValue {
   index: VaultIndex;
@@ -39,13 +43,14 @@ interface VaultContextValue {
   setNote: (key: string, text: string) => boolean;
   setVars: (key: string, values: Record<string, string>) => void;
   markViewed: (key: string) => void;
-  replaceData: (next: VaultData) => boolean;
+  /** Replaces the saved data, or changes it from what is saved now. */
+  replaceData: (next: VaultData | ((now: VaultData) => VaultData)) => boolean;
   toast: (t: ToastInput) => void;
   confirm: (c: ConfirmInput) => Promise<boolean>;
   ui: {
     palette: boolean; setPalette: (open: boolean) => void;
     settings: SettingsTab | null; setSettings: (tab: SettingsTab | null) => void;
-    shortcuts: boolean; setShortcuts: (open: boolean) => void;
+    help: boolean; setHelp: (open: boolean) => void;
     drawer: boolean; setDrawer: (open: boolean) => void;
   };
   toasts: Toast[];
@@ -81,7 +86,7 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
 
   const [palette, setPalette] = useState(false);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
-  const [shortcuts, setShortcuts] = useState(false);
+  const [help, setHelp] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [pendingConfirm, setPendingConfirm] = useState<VaultContextValue["pendingConfirm"]>(null);
@@ -110,8 +115,13 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const toast = useCallback((t: ToastInput) => {
     const id = ++toastId.current;
-    setToasts((list) => [...list.slice(-2), { ...t, id }]);
-    setTimeout(() => dismissToast(id), t.action ? 8000 : 4000);
+    // At most three, and a notice that stays is not pushed out by one that doesn't
+    setToasts((list) => {
+      const next = list.filter((x) => !t.key || x.key !== t.key);
+      const passing = next.filter((x) => !x.sticky);
+      return [...(next.length > 2 && passing.length ? next.filter((x) => x !== passing[0]) : next), { ...t, id }];
+    });
+    if (!t.sticky) setTimeout(() => dismissToast(id), t.action ? 8000 : 4000);
   }, [dismissToast]);
 
   const confirm = useCallback((c: ConfirmInput) => new Promise<boolean>((resolve) => {
@@ -119,12 +129,12 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   }), []);
 
   const saveFailed = useCallback(() => {
-    toast({ tone: "error", message: "Your browser didn't save that. Storage may be full or blocked; export a backup from Settings → Storage." });
+    toast({ key: "save-failed", tone: "error", message: "Your browser didn’t save that. Storage may be full or blocked. Back up now to keep what you have.", action: { label: "Open Storage", run: () => setSettings("storage") } });
   }, [toast]);
 
   const setPrefs = useCallback((patch: Partial<Prefs>) => {
-    prefsStore.set((p) => ({ ...p, ...patch }));
-  }, []);
+    if (!prefsStore.set((p) => ({ ...p, ...patch }))) saveFailed();
+  }, [saveFailed]);
 
   const isFavourite = useCallback((key: string) => data.favourites.includes(key), [data.favourites]);
 
@@ -149,26 +159,27 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   }, []);
 
   const setVars = useCallback((key: string, values: Record<string, string>) => {
-    dataStore.set((d) => {
+    const ok = dataStore.set((d) => {
       const vars = { ...d.vars };
       const clean = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""));
       if (Object.keys(clean).length) vars[key] = clean;
       else delete vars[key];
       return { ...d, vars };
     });
-  }, []);
+    if (!ok) saveFailed();
+  }, [saveFailed]);
 
   const markViewed = useCallback((key: string) => {
     if (dataStore.get().recent[0] === key) return;
     dataStore.set((d) => ({ ...d, recent: pushRecent(d.recent, key) }));
   }, []);
 
-  const replaceData = useCallback((next: VaultData) => dataStore.set(next), []);
+  const replaceData = useCallback((next: VaultData | ((now: VaultData) => VaultData)) => dataStore.set(next), []);
 
   const value: VaultContextValue = {
     index, entries, byKey, total: entries.length, data, prefs, resolvedTheme, setPrefs,
     isFavourite, toggleFavourite, setNote, setVars, markViewed, replaceData, toast, confirm,
-    ui: { palette, setPalette, settings, setSettings, shortcuts, setShortcuts, drawer, setDrawer },
+    ui: { palette, setPalette, settings, setSettings, help, setHelp, drawer, setDrawer },
     toasts, dismissToast, pendingConfirm,
   };
 

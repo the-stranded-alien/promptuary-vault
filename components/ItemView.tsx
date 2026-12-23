@@ -56,7 +56,7 @@ function NotesPanel({ itemKey, title }: { itemKey: string; title: string }) {
 
   function remove() {
     const before = note;
-    setNote(itemKey, "");
+    if (!setNote(itemKey, "")) return setFailed(true);
     toast({ message: `Note on “${title}” deleted.`, action: before ? { label: "Undo", run: () => setNote(itemKey, before.text) } : undefined });
   }
 
@@ -152,10 +152,12 @@ export function ItemView({ itemKey, markdown, reference }: Props) {
       { heading: "Copy for Claude Code" } as const,
       { label: "Copy as SKILL.md", icon: Toolkit, onSelect: () => copyAs(toSkillMd(item, filled), "SKILL.md") },
       { label: "Copy as slash command", icon: Terminal, onSelect: () => copyAs(toSlashCommand(item, filled), "a slash command") },
+      ...(prefs.chatLinks ? [
       { divider: true } as const,
       { heading: "Open in a chat (sends the text)" } as const,
       { label: "Open in Claude", icon: ExternalLink, onSelect: () => openIn("claude") },
       { label: "Open in ChatGPT", icon: ExternalLink, onSelect: () => openIn("chatgpt") },
+      ] : []),
     ] : []),
   ];
 

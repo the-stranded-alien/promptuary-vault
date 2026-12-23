@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.1.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.1.0",
+    date: "2026-12-23",
+    notes: [
+      "The whole vault opens without a connection after your first visit, and you can install it.",
+      "Restoring a backup shows what’s inside first. Add it to what’s here, or replace it.",
+      "Help, on the button at the top or with ?, answers questions and lists the shortcuts.",
+      "AI Vault has its own logo, and tells you when a new version is ready.",
+    ],
+  },
   {
     version: "1.0.0",
     date: "2026-12-22",
