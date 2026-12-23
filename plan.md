@@ -24,13 +24,13 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - The folder holds only your entries and favourites.
 - Part 2 tools: Kiro, Cursor, GitHub Copilot, Gemini.
 - Restyle now, within the current family look.
-- Pause for review after phases 2, 6 and 8. Ask before every push.
+- Keep going from phase to phase, and push each one to main when its checks pass (changed 2026-12-23).
 
 ## Progress
 
-- [x] Phase 1 (1.2.0, built 2026-12-23, not deployed)
-- [x] Phase 2 (1.3.0, built 2026-12-23, not deployed). New and Import buttons arrive with phases 4 and 5
-- [ ] Phase 3
+- [x] Phase 1 (1.2.0, live 2026-12-23)
+- [x] Phase 2 (1.3.0, live 2026-12-23). New and Import buttons arrive with phases 4 and 5
+- [x] Phase 3 (1.4.0, 2026-12-23)
 - [ ] Phase 4
 - [ ] Phase 5
 - [ ] Phase 6

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { App, Appearance, CheckCircle, Download, ExternalLink, File, Github, History, Info, Lock, Monitor, Moon, Shield, Storage, Sun, Trash, Upload, type Icon } from "@/icons";
 import { downloadText } from "@/lib/formats";
 import { install, useInstall } from "@/lib/pwa";
+import { emptyOwn, mergeOwn, toBase64 } from "@/lib/own";
+import { changeOwn, ownStore, readOwn } from "@/lib/ownDb";
 import { APP_VERSION, RELEASES } from "@/lib/releases";
-import { EMPTY_DATA, LAST_BACKUP_KEY, describe, localDate, makeBackup, mergeData, migrate, parseBackup, readSmall, writeSmall, type ThemeChoice, type VaultData } from "@/lib/store";
+import { EMPTY_DATA, LAST_BACKUP_KEY, describe, localDate, makeBackup, mergeData, migrate, parseBackup, readSmall, writeSmall, type FoundBackup, type ThemeChoice } from "@/lib/store";
 import { HUB_URL, REPO_URL } from "./AppShell";
 import { Dialog } from "./ui";
 import { useVault, type SettingsTab } from "./VaultProvider";
@@ -74,14 +76,24 @@ function EntriesPanel() {
 function StoragePanel() {
   const { data, replaceData, toast, confirm } = useVault();
   const file = useRef<HTMLInputElement>(null);
-  const [found, setFound] = useState<{ data: VaultData; at: string | null; name: string } | null>(null);
+  const [found, setFound] = useState<(FoundBackup & { name: string }) | null>(null);
+  const own = useSyncExternalStore(ownStore.subscribe, ownStore.get, ownStore.server);
   const [error, setError] = useState("");
   const [space, setSpace] = useState<number | null>(null);
   const [kept, setKept] = useState<boolean | null>(null);
   const [last, setLast] = useState(() => readSmall(LAST_BACKUP_KEY));
-  const here = describe(data);
+  const [yours, setYours] = useState(0);
+  const here = describe(data, own.entries.length);
+  const NOT_SAVED = "Your browser didn’t save it. Storage may be full or blocked.";
   const canKeep = Boolean(navigator.storage?.persist);
-  const yours = JSON.stringify(data).length;
+
+  useEffect(() => {
+    let live = true;
+    const small = JSON.stringify(data).length;
+    readOwn().then((o) => JSON.stringify([o.entries, o.versions]).length + o.files.reduce((n, f) => n + f.bytes.length, 0), () => 0)
+      .then((n) => { if (live) setYours(small + n); });
+    return () => { live = false; };
+  }, [data, own.entries]);
 
   useEffect(() => {
     let live = true;
@@ -90,29 +102,59 @@ function StoragePanel() {
     return () => { live = false; };
   }, []);
 
-  function backUp() {
+  async function backUp() {
+    setError("");
     const now = new Date();
-    downloadText(`promptuary-ai-vault-backup-${localDate(now)}.json`, JSON.stringify(makeBackup(data, now), null, 2), "application/json");
-    writeSmall(LAST_BACKUP_KEY, now.toISOString());
-    setLast(now.toISOString());
-    toast({ message: `Backed up ${here}.` });
+    try {
+      const mine = await readOwn().catch(() => null);
+      downloadText(`promptuary-ai-vault-backup-${localDate(now)}.json`, JSON.stringify(makeBackup(data, now, mine ?? undefined), null, 2), "application/json");
+      // Say what's missing, and don't count it as a full backup
+      if (!mine) return setError("Your own entries couldn’t be read, so this backup doesn’t include them. It has the rest.");
+      writeSmall(LAST_BACKUP_KEY, now.toISOString());
+      setLast(now.toISOString());
+      toast({ message: `Backed up ${describe(data, mine.entries.length)}.` });
+    } catch { setError("The backup couldn’t be made. Try again."); }
   }
 
   async function open(f: File) {
     setError(""); setFound(null);
     try {
       const backup = parseBackup(await f.text());
-      if (!describe(backup.data)) throw new Error("This backup is empty. There’s nothing to restore.");
+      if (!describe(backup.data, backup.own.entries.length)) throw new Error(backup.skipped ? "Nothing in this backup could be read." : "This backup is empty. There’s nothing to restore.");
       setFound({ ...backup, name: f.name });
     } catch (e) { setError((e as Error).message); }
   }
 
-  function restore(how: "add" | "replace") {
+  /** Changes both stores, or neither. Null leaves the entries alone, so the rest works where the database is blocked. */
+  async function both(changeData: Parameters<typeof replaceData>[0], change: Parameters<typeof changeOwn>[0] | null): Promise<boolean> {
+    if (!change) {
+      if (replaceData(changeData)) return true;
+      replaceData(data);
+      setError(NOT_SAVED);
+      return false;
+    }
+    try {
+      const before = await readOwn();
+      await changeOwn(change);
+      if (replaceData(changeData)) return true;
+      replaceData(data);
+      await changeOwn(() => before);
+    } catch { /* said below */ }
+    setError(NOT_SAVED);
+    return false;
+  }
+
+  async function restore(how: "add" | "replace") {
     if (!found) return;
+    setError("");
     const before = data;
-    if (!replaceData((now) => (how === "add" ? mergeData(now, found.data) : found.data))) { replaceData(before); setError("Your browser didn’t save it. Storage may be full or blocked."); return; }
+    const touches = how === "replace" || found.own.entries.length > 0;
+    const ownBefore = touches ? await readOwn().catch(() => null) : null;
+    if (touches && !ownBefore) return setError(NOT_SAVED);
+    if (!(await both((now) => (how === "add" ? mergeData(now, found.data) : found.data), touches ? (now) => (how === "add" ? mergeOwn(now, found.own) : found.own) : null))) return;
     setFound(null);
-    toast({ message: how === "add" ? `Added ${describe(found.data)}.` : `Restored ${describe(found.data)}.`, action: { label: "Undo", run: () => { replaceData(before); } } });
+    const what = describe(found.data, found.own.entries.length);
+    toast({ message: how === "add" ? `Added ${what}.` : `Restored ${what}.`, action: { label: "Undo", run: () => void both(before, ownBefore && (() => ownBefore)) } });
   }
 
   async function keep() {
@@ -127,18 +169,26 @@ function StoragePanel() {
       body: `This removes ${here || "your recently viewed list"} from this browser. You can undo it for a few seconds afterwards. After that, only a backup brings them back.`,
     }))) return;
     const before = data;
-    if (!replaceData(migrate(EMPTY_DATA))) return;
+    const ownBefore = await readOwn().catch(() => null);
+    if (!ownBefore) return setError(NOT_SAVED);
+    if (!(await both(migrate(EMPTY_DATA), emptyOwn))) return;
     // Undo adds back what was deleted, so anything saved in the meantime stays
-    toast({ message: "Everything is deleted.", action: { label: "Undo", run: () => { replaceData((now) => mergeData(before, now)); } } });
+    toast({ message: "Everything is deleted.", action: { label: "Undo", run: () => void both((now) => mergeData(before, now), (now) => mergeOwn(ownBefore, now)) } });
   }
 
   return (
     <>
+      {own.status === "failed" && <p className="v-found">Your own entries can’t be opened right now. {own.error}</p>}
+      {own.unreadable.length > 0 && (
+        <Row label="Entries that can’t be read" hint={`${own.unreadable.length} of your own entries couldn’t be read. Nothing was deleted, and a backup doesn’t include them.`}>
+          <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={() => downloadText("ai-vault-unreadable-entries.json", JSON.stringify(own.unreadable, (_, v) => (v instanceof Uint8Array ? toBase64(v) : v), 2), "application/json")}><Download size={14} />Download them</button>
+        </Row>
+      )}
       <Row label="Space used" hint={`${here ? `${here}: ${size(yours)}.` : "Nothing saved yet."}${space && space > 100_000 ? ` The offline copy of the vault takes ${size(space)}.` : ""}`} />
       <Row label="Keep my data" hint={kept ? "Protected. The browser won’t clear it by itself." : canKeep ? "Browsers may clear site data when the disk is nearly full. Ask this one not to." : "This browser can’t promise to keep site data, so keep a backup."}>
         {kept ? <span className="v-done"><CheckCircle size={14} />Protected</span> : canKeep && <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={keep}><Shield size={14} />Keep my data</button>}
       </Row>
-      <Row label="Back up" hint={last ? `Last backup: ${day(last)}.` : "Saves your favourites, notes and filled-in blanks to one file on your device."}>
+      <Row label="Back up" hint={last ? `Last backup: ${day(last)}.` : "Saves your own entries, favourites, notes and filled-in blanks to one file on your device."}>
         <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={backUp} disabled={!here}><Download size={14} />Back up</button>
       </Row>
       <Row label="Restore" hint="Opens a backup and shows what’s inside before anything changes.">
@@ -150,17 +200,18 @@ function StoragePanel() {
         {error && <p className="v-found">{error}</p>}
         {found && (
           <div className="v-found">
-            <p><b>{describe(found.data)}</b>{found.at && ` from ${day(found.at)}`}, in “{found.name}”.</p>
-            {here && <p className="d">Adding deletes nothing, and keeps the newer of two notes. Replacing swaps what’s here for the backup.</p>}
+            <p><b>{describe(found.data, found.own.entries.length)}</b>{found.at && ` from ${day(found.at)}`}, in “{found.name}”.</p>
+            {found.skipped > 0 && <p className="d">{found.skipped === 1 ? "1 part of this file couldn’t be read and will be left out." : `${found.skipped} parts of this file couldn’t be read and will be left out.`}</p>}
+            {here && <p className="d">Adding deletes nothing, and keeps the newer of two copies. Replacing swaps what’s here for the backup.</p>}
             <div className="v-found-actions">
               <button type="button" className="v-btn v-btn-ghost v-btn-sm" onClick={() => setFound(null)}>Cancel</button>
-              {here && <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={() => restore("replace")}>Replace everything</button>}
-              <button type="button" className="v-btn v-btn-primary v-btn-sm" onClick={() => restore("add")}>{here ? "Add to what’s here" : "Restore"}</button>
+              {here && <button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={() => void restore("replace")}>Replace everything</button>}
+              <button type="button" className="v-btn v-btn-primary v-btn-sm" onClick={() => void restore("add")}>{here ? "Add to what’s here" : "Restore"}</button>
             </div>
           </div>
         )}
       </div>
-      <Row label="Delete everything" hint="Removes your favourites, notes, filled-in blanks and history from this browser. Settings stay.">
+      <Row label="Delete everything" hint="Removes your own entries, favourites, notes, filled-in blanks and history from this browser. Settings stay.">
         <button type="button" className="v-btn v-btn-danger v-btn-sm" onClick={deleteAll} disabled={!here && !data.recent.length}><Trash size={14} />Delete everything…</button>
       </Row>
     </>

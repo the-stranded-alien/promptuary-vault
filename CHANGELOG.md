@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 (2026-12-23)
+
+- Storage for your own entries, skill files and version history, in IndexedDB `ai-vault`. Existing `ai-vault-*` data is untouched.
+- Backups (format 2) include them. Every older backup still restores.
+
 ## 1.3.0 (2026-12-23)
 
 - Home is a workspace: search and filters, recent, favourites, then the library. The tall welcome panel is gone.

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { downloadText } from "@/lib/formats";
+import { readOwn } from "@/lib/ownDb";
 import { registerWorker } from "@/lib/pwa";
 import { LAST_BACKUP_KEY, dataStore, forgetSetAside, readSmall, setAside, writeSmall } from "@/lib/store";
 import { useVault } from "./VaultProvider";
@@ -23,12 +24,17 @@ export function Notices() {
         action: { label: "Download them", run: () => { downloadText("ai-vault-unreadable.json", kept, "application/json"); forgetSetAside(); } } });
     }
 
-    if (!Object.keys(notes).length && favourites.length < 5) return;
-    const last = Math.max(Date.parse(readSmall(LAST_BACKUP_KEY) ?? "") || 0, Date.parse(readSmall(ASKED_KEY) ?? "") || 0);
-    if (Date.now() - last < MONTH) return;
-    writeSmall(ASKED_KEY, new Date().toISOString());
-    // The first time only starts the month
-    if (last) toast({ key: "backup", sticky: true, message: "It’s been a month since your last backup.", action: { label: "Open Storage", run: () => setSettings("storage") } });
+    const remind = (own: number) => {
+      if (!own && !Object.keys(notes).length && favourites.length < 5) return;
+      const last = Math.max(Date.parse(readSmall(LAST_BACKUP_KEY) ?? "") || 0, Date.parse(readSmall(ASKED_KEY) ?? "") || 0);
+      if (Date.now() - last < MONTH) return;
+      writeSmall(ASKED_KEY, new Date().toISOString());
+      // The first time only starts the month
+      if (last) toast({ key: "backup", sticky: true, message: "It’s been a month since your last backup.", action: { label: "Open Storage", run: () => setSettings("storage") } });
+    };
+    let live = true;
+    void readOwn().then((o) => o.entries.length, () => 0).then((n) => { if (live) remind(n); });
+    return () => { live = false; };
   }, [toast, setSettings]);
   return null;
 }

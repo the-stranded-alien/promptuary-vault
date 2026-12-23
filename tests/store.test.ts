@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import pkg from "../package.json";
 import { isUpdate } from "@/lib/pwa";
 import { APP_VERSION, RELEASES } from "@/lib/releases";
+import { emptyOwn } from "@/lib/own";
 import { DATA_VERSION, describe as describe_, makeBackup, mergeData, migrate, migratePrefs, parseBackup, pushRecent } from "@/lib/store";
 
 describe("migrate", () => {
@@ -30,13 +31,13 @@ describe("backups", () => {
   const data = migrate({ favourites: ["a/b/c"], notes: { "a/b/c": { text: "mine", updated: 10 } } });
 
   it("round-trips", () => {
-    expect(parseBackup(JSON.stringify(makeBackup(data, new Date("2026-12-23T10:00:00Z"))))).toEqual({ data, at: "2026-12-23T10:00:00.000Z" });
+    expect(parseBackup(JSON.stringify(makeBackup(data, new Date("2026-12-23T10:00:00Z"))))).toEqual({ data, own: emptyOwn(), skipped: 0, at: "2026-12-23T10:00:00.000Z" });
   });
   it("reads backups from 1.0, and says what is inside", () => {
     const old = parseBackup(JSON.stringify({ app: "promptuary-ai-vault", version: 1, exportedAt: "2026-12-22T10:00:00.000Z", data }));
-    expect(old).toEqual({ data, at: "2026-12-22T10:00:00.000Z" });
+    expect(old).toEqual({ data, own: emptyOwn(), skipped: 0, at: "2026-12-22T10:00:00.000Z" });
     expect(describe_(old.data)).toBe("1 favourite, 1 note");
-    expect(makeBackup(data)).toMatchObject({ appVersion: APP_VERSION, counts: { favourites: 1, notes: 1, blanks: 0 } });
+    expect(makeBackup(data)).toMatchObject({ appVersion: APP_VERSION, counts: { entries: 0, favourites: 1, notes: 1, blanks: 0 } });
   });
   it("explains what's wrong with a bad file", () => {
     expect(() => parseBackup("{")).toThrow(/isn't valid JSON/);

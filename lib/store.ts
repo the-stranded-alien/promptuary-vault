@@ -1,17 +1,20 @@
 /**
- * The user's own data: favourites, personal notes, variable values, recently
- * viewed items and preferences. Kept in this browser's localStorage only.
- * Nothing is uploaded.
+ * Favourites, personal notes, variable values, recently viewed items and
+ * preferences. Kept in this browser's localStorage only. Nothing is uploaded.
+ * The user's own entries are in IndexedDB (lib/ownDb.ts); a backup holds both.
  *
  * Storage format is versioned (DATA_VERSION). migrate() upgrades older shapes,
  * and parseBackup() validates anything that comes from a file.
  */
 
+import { emptyOwn, packOwn, unpackOwn, type OwnData, type PackedOwn } from "./own";
 import { APP_VERSION } from "./releases";
 
 export const DATA_KEY = "ai-vault-data";
 export const PREFS_KEY = "ai-vault-prefs";
 export const DATA_VERSION = 1;
+/** The backup file's own number. 2 added the user's own entries. Every older one still opens. */
+export const BACKUP_VERSION = 2;
 const MAX_RECENT = 12;
 const MAX_NOTE = 20000;
 
@@ -93,16 +96,18 @@ export interface Backup {
   version: number;
   appVersion: string;
   createdAt: string;
-  counts: { favourites: number; notes: number; blanks: number };
+  counts: { entries: number; favourites: number; notes: number; blanks: number };
   data: VaultData;
+  own: PackedOwn;
 }
 
-export function makeBackup(data: VaultData, now = new Date()): Backup {
+export function makeBackup(data: VaultData, now = new Date(), own: OwnData = emptyOwn()): Backup {
   const clean = migrate(data);
   return {
-    app: "promptuary-ai-vault", version: DATA_VERSION, appVersion: APP_VERSION, createdAt: now.toISOString(),
-    counts: { favourites: clean.favourites.length, notes: Object.keys(clean.notes).length, blanks: Object.keys(clean.vars).length },
+    app: "promptuary-ai-vault", version: BACKUP_VERSION, appVersion: APP_VERSION, createdAt: now.toISOString(),
+    counts: { entries: own.entries.length, favourites: clean.favourites.length, notes: Object.keys(clean.notes).length, blanks: Object.keys(clean.vars).length },
     data: clean,
+    own: packOwn(own),
   };
 }
 
@@ -111,14 +116,16 @@ export function localDate(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** "3 favourites, 1 note": what's saved here or in a backup. Empty when there's nothing. */
-export function describe(d: VaultData): string {
+/** "2 entries of your own, 3 favourites, 1 note": what's saved here or in a backup. Empty when there's nothing. */
+export function describe(d: VaultData, own = 0): string {
   const n = (count: number, one: string, many = `${one}s`) => (count ? `${count} ${count === 1 ? one : many}` : "");
-  return [n(d.favourites.length, "favourite"), n(Object.keys(d.notes).length, "note"), n(Object.keys(d.vars).length, "entry with filled-in blanks", "entries with filled-in blanks")].filter(Boolean).join(", ");
+  return [n(own, "entry of your own", "entries of your own"), n(d.favourites.length, "favourite"), n(Object.keys(d.notes).length, "note"), n(Object.keys(d.vars).length, "entry with filled-in blanks", "entries with filled-in blanks")].filter(Boolean).join(", ");
 }
 
 /** Parses a backup file. Throws an Error with a user-facing message when it can't be used. */
-export function parseBackup(text: string): { data: VaultData; at: string | null } {
+export interface FoundBackup { data: VaultData; own: OwnData; /** Parts that couldn't be read. */ skipped: number; at: string | null }
+
+export function parseBackup(text: string): FoundBackup {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -128,11 +135,11 @@ export function parseBackup(text: string): { data: VaultData; at: string | null 
   if (!isObj(raw) || raw.app !== "promptuary-ai-vault" || !isObj(raw.data)) {
     throw new Error("This file isn't an AI Vault backup. Choose a file made in Settings → Storage.");
   }
-  if (typeof raw.version === "number" && raw.version > DATA_VERSION) {
+  if (typeof raw.version === "number" && raw.version > BACKUP_VERSION) {
     throw new Error("This backup comes from a newer AI Vault. Reload the page to update, then try again.");
   }
   const at = raw.createdAt ?? raw.exportedAt; // 1.0 called it exportedAt
-  return { data: migrate(raw.data), at: typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : null };
+  return { data: migrate(raw.data), ...unpackOwn(raw.own), at: typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : null };
 }
 
 /** Import never deletes: favourites are combined and the newer of two notes wins. */

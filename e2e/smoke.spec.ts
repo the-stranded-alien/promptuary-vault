@@ -208,14 +208,14 @@ test("back up, delete everything, undo, and restore with a look inside first", a
   const [download] = await Promise.all([page.waitForEvent("download"), settings.getByRole("button", { name: "Back up" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^promptuary-ai-vault-backup-\d{4}-\d\d-\d\d\.json$/);
   const backup = readFileSync(await download.path(), "utf8");
-  expect(JSON.parse(backup).counts).toEqual({ favourites: 1, notes: 1, blanks: 0 });
+  expect(JSON.parse(backup).counts).toEqual({ entries: 0, favourites: 1, notes: 1, blanks: 0 });
 
   // The message is inside the open dialog, so its Undo can be reached
   await settings.getByRole("button", { name: "Delete everything…" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Delete everything" }).click();
-  expect((await saved()).favourites).toEqual([]);
+  await expect.poll(async () => (await saved()).favourites).toEqual([]);
   await settings.getByRole("button", { name: "Undo" }).click();
-  expect((await saved()).notes["prompts/coding/debug"].text).toBe("Mine");
+  await expect.poll(async () => (await saved()).notes["prompts/coding/debug"]?.text).toBe("Mine");
 
   await page.evaluate(() => localStorage.setItem("ai-vault-data", JSON.stringify({ version: 1, favourites: ["prompts/coding/code-review"], notes: {}, vars: {}, recent: [] })));
   await page.reload();
@@ -229,7 +229,85 @@ test("back up, delete everything, undo, and restore with a look inside first", a
   expect(await axe(page), "restore").toEqual([]);
   expect((await saved()).favourites).toHaveLength(1);
   await settings.getByRole("button", { name: "Add to what’s here" }).click();
-  expect((await saved()).favourites).toHaveLength(2);
+  await expect.poll(async () => (await saved()).favourites).toHaveLength(2);
+});
+
+/** Puts an entry of the user's own straight into the database: there's no editor yet. */
+const addOwn = (page: Page, title: string) => page.evaluate((title) => new Promise<void>((resolve, reject) => {
+  const req = indexedDB.open("ai-vault");
+  req.onerror = () => reject(req.error);
+  req.onsuccess = () => {
+    const tx = req.result.transaction(["entries", "files"], "readwrite");
+    const id = crypto.randomUUID(), at = new Date().toISOString();
+    tx.objectStore("entries").put({ id, kind: "skill", title, description: "", body: "Do {{THIS}}", tags: [], collections: [], created: at, updated: at });
+    tx.objectStore("files").put({ entryId: id, path: "scripts/run.sh", bytes: Uint8Array.from([0, 200, 255]) });
+    tx.oncomplete = () => { req.result.close(); const c = new BroadcastChannel("ai-vault"); c.postMessage("changed"); setTimeout(() => { c.close(); resolve(); }, 50); };
+  };
+}), title);
+const ownFiles = (page: Page) => page.evaluate(() => new Promise<number[][]>((resolve) => {
+  const req = indexedDB.open("ai-vault");
+  req.onsuccess = () => { const all = req.result.transaction("files").objectStore("files").getAll(); all.onsuccess = () => { req.result.close(); resolve(all.result.map((f) => [...f.bytes])); }; };
+}));
+
+test("your own entries: in a backup, back after Undo, restored in an empty browser, and in step with other tabs", async ({ page, context, browser }) => {
+  const openStorage = async (p: Page) => {
+    await p.goto("/");
+    await p.waitForLoadState("networkidle");
+    await p.getByRole("button", { name: "Settings" }).click();
+    const s = p.getByRole("dialog", { name: "Settings" });
+    await s.getByRole("button", { name: "Storage", exact: true }).click();
+    return s;
+  };
+  const settings = await openStorage(page);
+  await expect(settings.getByText("Nothing saved yet.")).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/");
+  await addOwn(other, "My skill");
+  await expect(settings.getByText(/^1 entry of your own: /)).toBeVisible(); // told by the other tab
+
+  const [download] = await Promise.all([page.waitForEvent("download"), settings.getByRole("button", { name: "Back up" }).click()]);
+  const backup = readFileSync(await download.path(), "utf8");
+  expect(JSON.parse(backup)).toMatchObject({ version: 2, counts: { entries: 1 }, own: { entries: [{ title: "My skill" }] } });
+
+  await settings.getByRole("button", { name: "Delete everything…" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete everything" }).click();
+  await expect(settings.getByText("Nothing saved yet.")).toBeVisible();
+  expect(await ownFiles(page)).toEqual([]);
+  await settings.getByRole("button", { name: "Undo" }).click();
+  await expect(settings.getByText(/^1 entry of your own: /)).toBeVisible();
+  expect(await ownFiles(page)).toEqual([[0, 200, 255]]);
+
+  const empty = await browser.newContext();
+  const fresh = await empty.newPage();
+  const there = await openStorage(fresh);
+  await there.locator("input[type=file]").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(backup) });
+  await there.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(there.getByText(/^1 entry of your own: /)).toBeVisible();
+  expect(await ownFiles(fresh)).toEqual([[0, 200, 255]]);
+  await empty.close();
+});
+
+test("a browser that blocks the database can still back up and restore the rest, and says so", async ({ page }) => {
+  await page.addInitScript(() => { IDBFactory.prototype.open = () => { throw new DOMException("blocked", "SecurityError"); }; });
+  await page.goto("/");
+  await page.evaluate((d) => localStorage.setItem("ai-vault-data", JSON.stringify(d)), DATA);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Settings" }).click();
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  await settings.getByRole("button", { name: "Storage", exact: true }).click();
+  await expect(settings.getByText("can’t be opened right now")).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), settings.getByRole("button", { name: "Back up" }).click()]);
+  await expect(settings.getByText("this backup doesn’t include them")).toBeVisible();
+  const backup = readFileSync(await download.path(), "utf8");
+  await page.evaluate(() => localStorage.removeItem("ai-vault-data"));
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await settings.getByRole("button", { name: "Storage", exact: true }).click();
+  await settings.locator("input[type=file]").setInputFiles({ name: "backup.json", mimeType: "application/json", buffer: Buffer.from(backup) });
+  await settings.getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(settings.getByText(/^1 favourite, 1 note: /)).toBeVisible();
 });
 
 test("two tabs: neither one overwrites what the other saved", async ({ page, context }) => {

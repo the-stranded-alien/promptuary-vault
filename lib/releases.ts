@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.4.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,14 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.4.0",
+    date: "2026-12-23",
+    notes: [
+      "AI Vault can now store entries of your own on this device. The editor for writing them comes next.",
+      "Backups will include them, and every backup you already have still restores.",
+    ],
+  },
   {
     version: "1.3.0",
     date: "2026-12-23",
