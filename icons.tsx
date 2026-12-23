@@ -60,6 +60,7 @@ import {
   NetworkTree as ParkNetworkTree,
   Notepad as ParkNotepad,
   Plan as ParkPlan,
+  CollectionFiles as ParkCollectionFiles,
   Plus as ParkPlus,
   PreviewOpen as ParkPreviewOpen,
   Right as ParkRight,
@@ -120,6 +121,7 @@ const p = (c: unknown) => c as ComponentType<Record<string, unknown>>;
 
 // Fixed brand meanings: Sparkles = AI, Lock = private / on-device, Trash = delete, Settings = settings.
 export const ExternalLink = make(p(ParkArrowRightUp), "ExternalLink");
+export const Bundle = make(p(ParkCollectionFiles), "Bundle");
 export const App = make(p(ParkApplication), "App");
 export const Storage = make(p(ParkDatabaseSetting), "Storage");
 export const Appearance = make(p(ParkPlatte), "Appearance");

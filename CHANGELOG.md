@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0 (2026-12-24)
+
+- Bundles (`/bundles/`): ten sets of entries for a job, in order. Shared blanks are filled in once. Copy all, copy one step, Add to Yours (a collection, with Undo), or download a ZIP laid out for Claude Code, Codex, GitHub Copilot, Kiro, Antigravity or Grok Build. They are on Home, in the sidebar and in search.
+- 63 new entries, 171 in all: 33 prompts (including a new Research category), 24 skills (new Writing, Data and From Promptuary categories), 4 workflows and 2 evals. Each one was run on a small sample project, and the ones that were unclear were reworded and run again.
+- An entry says which bundles it is part of.
+
 ## 1.9.0 (2026-12-24)
 
 - New guides for Kiro, Grok Build (called Cursor until 30 November 2026), GitHub Copilot, and Gemini with Antigravity (which replaced Gemini CLI for personal accounts). Search still finds them by their old names.

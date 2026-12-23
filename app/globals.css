@@ -746,3 +746,22 @@ section:first-of-type > .v-group-title { margin-top: 0; }
 .v-decide .t { display: flex; flex-direction: column; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .v-decide code { font-size: 12px; font-weight: 400; color: var(--text-3); }
 .v-decide-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Bundles ───────────────────────────────────────────────────────── */
+.v-page > .v-h2-row { margin: var(--space-8) 0 var(--space-3); }
+.v-page > .v-results-note + .v-h2-row { margin-top: 0; }
+.v-page > .v-h2-row .v-h2 { font-size: 16px; }
+@media (min-width: 760px) { .v-jobs { flex-wrap: wrap; overflow: visible; } }
+.v-bundles { margin-bottom: var(--space-4); }
+.v-textarea-short { min-height: 76px; }
+.v-bundle-steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.v-bundle-steps > li { counter-increment: step; min-width: 0; }
+.v-bundle-step { display: flex; align-items: flex-start; gap: 4px; padding: 14px 10px 14px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); }
+.v-bundle-step::before { content: counter(step); flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: 8px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+.v-bundle-step .body { flex: 1; min-width: 0; }
+.v-bundle-step h3 { margin: 0; font-size: 15px; font-weight: 650; line-height: 26px; }
+.v-bundle-step h3 a { margin-right: 6px; }
+.v-bundle-step h3 a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+.v-bundle-step p { margin: 2px 0 0; font-size: 14px; color: var(--text-2); }
+.v-bundle-step .later { font-size: 13px; color: var(--text-3); }
+.v-bundle-steps .v-doc { margin-top: 8px; }

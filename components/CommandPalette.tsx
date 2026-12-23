@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Contrast, Help, History, Moon, Plus, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon, Upload } from "@/icons";
+import { Bundle, Contrast, Help, History, Moon, Plus, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon, Upload } from "@/icons";
+import { BUNDLES, bundleHref, searchBundles } from "@/lib/bundles";
 import { KINDS, hrefOf, newHref } from "@/lib/mine";
 import { search } from "@/lib/search";
 import { Dialog, Kbd } from "./ui";
@@ -53,6 +54,7 @@ export function CommandPalette() {
       data.recent.slice(0, 5).forEach((k) => { const o = itemOption(k, "Recently viewed"); if (o) out.push({ ...o, icon: History }); });
       data.favourites.slice(0, 5).forEach((k) => { const o = itemOption(k, "Favourites"); if (o) out.push({ ...o, icon: Star }); });
     } else {
+      for (const b of searchBundles(index.bundles, q)) out.push({ id: `bundle:${b.id}`, group: "Bundles", title: b.title, detail: b.description, end: `${b.steps.length} steps`, icon: iconByName(b.icon), run: go(bundleHref(b.id)) });
       for (const hit of search(entries, q, { fullText, limit: 30 })) {
         const o = itemOption(hit.item.key, "Entries", hit.inContent ? `Mentions “${q}” in the text` : undefined);
         if (o) out.push(o);
@@ -60,6 +62,7 @@ export function CommandPalette() {
     }
 
     const ql = q.toLowerCase();
+    if (!ql || "bundles".includes(ql)) out.push({ id: "section:bundles", group: "Sections", title: "Bundles", detail: "Entries that belong together, for one job", icon: Bundle, run: go(`/${BUNDLES}/`) });
     for (const s of [mine, ...index.sections]) {
       if (!ql || s.name.toLowerCase().includes(ql)) {
         out.push({ id: `section:${s.id}`, group: "Sections", title: s.name, detail: s.description, icon: iconByName(s.icon), run: go(`/${s.id}/`) });
@@ -81,7 +84,7 @@ export function CommandPalette() {
     ];
     out.push(...actions.filter((a) => !ql || a.title.toLowerCase().includes(ql)));
     return out;
-  }, [query, entries, byKey, data.recent, data.favourites, index.sections, mine, fullText, resolvedTheme, prefs.highContrast, setPrefs, ui, router]);
+  }, [query, entries, byKey, data.recent, data.favourites, index, mine, fullText, resolvedTheme, prefs.highContrast, setPrefs, ui, router]);
 
   // Keep the highlighted row valid and visible.
   const current = Math.min(active, Math.max(0, options.length - 1));

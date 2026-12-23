@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  Check, ChevronLeft, ChevronRight, Code, Columns, Copy, Download, ExternalLink, Eye, History, Link as LinkIcon, Lock, More, Notes, Pencil,
-  Sliders, SourceCode, Terminal, Toolkit, Trash, Write, NamedIcon,
+  Check, ChevronLeft, ChevronRight, Code, Columns, Copy, Bundle, Download, ExternalLink, Eye, History, Link as LinkIcon, Lock, More, Notes, Pencil,
+  SourceCode, Terminal, Toolkit, Trash, Write, NamedIcon,
 } from "@/icons";
+import { bundleHref } from "@/lib/bundles";
 import { SITE_URL, chatUrl, copyText, downloadText, readingTime, toSkillMd, toSlashCommand } from "@/lib/formats";
 import { blankEntry, editHref, hrefOf, kindOf, kindOfSection } from "@/lib/mine";
 import { exportOne } from "@/lib/exportOwn";
@@ -14,6 +15,7 @@ import { ownKey, type OwnEntry } from "@/lib/own";
 import { readFiles, saveEntry, saveFiles } from "@/lib/ownDb";
 import type { ReferenceData } from "@/lib/types";
 import { extractVars, fillVars, fillVarsForPreview, varLabel } from "@/lib/vars";
+import { BlanksPanel } from "./BlanksPanel";
 import { FilesPanel } from "./FilesPanel";
 import { HistoryDialog } from "./HistoryDialog";
 import { ItemList } from "./Browser";
@@ -35,36 +37,6 @@ const VIEWS = [
 ] as const;
 
 interface Props { itemKey: string; markdown: string; reference: ReferenceData | null; /** Set when it is the user's own. */ own?: OwnEntry }
-
-function VariablesPanel({ vars, values, onChange, onClear }: { vars: string[]; values: Record<string, string>; onChange: (name: string, v: string) => void; onClear: () => void }) {
-  const id = useId();
-  const filled = vars.filter((v) => values[v]?.trim()).length;
-  return (
-    <section className="v-panel" aria-labelledby={`${id}-h`}>
-      <div className="v-panel-head">
-        <Sliders size={16} />
-        <h2 id={`${id}-h`}>Fill in the blanks</h2>
-        <span className="end">
-          {filled}/{vars.length}
-          {filled > 0 && <button type="button" className="v-btn v-btn-ghost v-btn-sm" style={{ height: 26, padding: "0 8px" }} onClick={onClear}>Clear</button>}
-        </span>
-      </div>
-      <div className="v-panel-body">
-        <div className="v-progress" role="progressbar" aria-label="Blanks filled" aria-valuemin={0} aria-valuemax={vars.length} aria-valuenow={filled}>
-          <span style={{ width: `${(filled / vars.length) * 100}%` }} />
-        </div>
-        {vars.map((name) => (
-          <div className="v-field" key={name}>
-            <label htmlFor={`${id}-${name}`}>{varLabel(name)} <code>{`{{${name}}}`}</code></label>
-            <input id={`${id}-${name}`} className="v-input" value={values[name] ?? ""} placeholder={varLabel(name)} autoComplete="off" spellCheck={false}
-              onChange={(e) => onChange(name, e.target.value)} />
-          </div>
-        ))}
-        <p className="v-note-status" style={{ margin: 0 }}><Lock size={12} /> Saved on this device for next time.</p>
-      </div>
-    </section>
-  );
-}
 
 function NotesPanel({ itemKey, title }: { itemKey: string; title: string }) {
   const { data, setNote, toast } = useVault();
@@ -105,7 +77,8 @@ function NotesPanel({ itemKey, title }: { itemKey: string; title: string }) {
 }
 
 export function ItemView({ itemKey, markdown, reference, own }: Props) {
-  const { byKey, data, prefs, setPrefs, setVars, markViewed, toast, toggleFavourite, removeOwn } = useVault();
+  const { index, byKey, data, prefs, setPrefs, setVars, markViewed, toast, toggleFavourite, removeOwn } = useVault();
+  const inBundles = index.bundles.filter((b) => b.steps.some((s) => s.key === itemKey));
   const [history, setHistory] = useState(false);
   const router = useRouter();
   const loc = byKey.get(itemKey)!;
@@ -216,7 +189,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
     toast({ message: "Blanks cleared.", action: { label: "Undo", run: () => setVars(itemKey, before) } });
   };
   const varsPanel = vars.length > 0 && (
-    <VariablesPanel vars={vars} values={values} onClear={clearVars} onChange={(name, v) => setVars(itemKey, { ...values, [name]: v })} />
+    <BlanksPanel fields={vars.map((v) => ({ name: v, label: varLabel(v), hint: varLabel(v), code: true }))} values={values} onClear={clearVars} onChange={(name, v) => setVars(itemKey, { ...values, [name]: v })} />
   );
 
   return (
@@ -313,6 +286,14 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
           {varsPanel && <div className="v-wide-only">{varsPanel}</div>}
           <NotesPanel itemKey={itemKey} title={item.title} />
           {own && <FilesPanel entry={own} />}
+          {inBundles.length > 0 && (
+            <section className="v-panel" aria-labelledby="bundles-h">
+              <div className="v-panel-head"><Bundle size={16} /><h2 id="bundles-h">Part of {inBundles.length === 1 ? "a bundle" : "these bundles"}</h2></div>
+              <ul className="v-related">
+                {inBundles.map((b) => <li key={b.id}><Link href={bundleHref(b.id)}><span className="t">{b.title}</span><span className="d">{b.description}</span></Link></li>)}
+              </ul>
+            </section>
+          )}
           {category.items.length > 1 && <section className="v-panel" aria-labelledby="related-h">
             <div className="v-panel-head">
               <NamedIcon name={category.icon} size={16} />

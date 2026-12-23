@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ChevronDown, Folder, LayoutGrid, List, Notes, Search, Sliders, Star, Tag, X, type Icon } from "@/icons";
+import { searchBundles } from "@/lib/bundles";
 import { search, tagCounts } from "@/lib/search";
 import type { ItemMeta } from "@/lib/types";
+import { BundleList } from "./BundleList";
 import { ItemCard } from "./ItemCard";
 import { EmptyState } from "./ui";
 import { useFullText } from "./useFullText";
@@ -98,6 +100,8 @@ export function Browser({ sectionId, categoryId, label, above, children }: { sec
   const results = inside ? hits.filter((h) => h.item.sectionId === inside) : hits;
   const mentions = new Set(hits.filter((h) => h.inContent).map((h) => h.item.key));
 
+  const packs = !sectionId && !inside && !tags.length && !only.length && !collection ? searchBundles(index.bundles, query) : [];
+
   const flip = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const clear = () => { setQuery(""); setTags([]); setOnly([]); setCollection(""); setWithin(null); };
 
@@ -145,9 +149,10 @@ export function Browser({ sectionId, categoryId, label, above, children }: { sec
         {filtering && <button type="button" className="v-link v-link-btn" onClick={clear}><X size={12} /> Clear</button>}
       </div>
 
-      {!filtering ? children : results.length ? (
+      {!filtering ? children : results.length || packs.length ? (
         <>
           <h2 className="sr-only">Results</h2>
+          {packs.length > 0 && <BundleList bundles={packs} />}
           <ItemList items={results.map((h) => h.item)} showSection={!sectionId} match={(i) => (mentions.has(i.key) ? `Mentions “${query.trim()}” in the text` : undefined)} />
         </>
       ) : (

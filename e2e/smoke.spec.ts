@@ -10,7 +10,7 @@ const THEMES = [
   { name: "light high contrast", prefs: { theme: "light", highContrast: true } },
   { name: "dark high contrast", prefs: { theme: "dark", highContrast: true } },
 ];
-const PAGES = ["/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/", "/commands/claude-duet/guide/", "/commands/github-copilot/guide/", "/commands/compare/where-files-live/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
+const PAGES = ["/", "/bundles/", "/bundles/ship-a-feature/", "/bundles/set-up-claude-code/", "/prompts/", "/prompts/coding/", "/prompts/coding/debug/", "/commands/", "/commands/claude-duet/guide/", "/commands/github-copilot/guide/", "/commands/compare/where-files-live/", "/commands/claude-code-commands/slash-commands/", "/favourites/", "/mine/", "/mine/entry/?id=00000000-0000-4000-8000-000000000000&new=skill"];
 
 async function axe(page: Page) {
   await page.waitForTimeout(450); // let entrance animations settle
@@ -20,7 +20,7 @@ async function axe(page: Page) {
 
 for (const theme of THEMES) {
   test(`no axe violations, console errors or unmapped icon colours (${theme.name})`, async ({ page }) => {
-    test.setTimeout(120_000); // ten pages, each checked by axe
+    test.setTimeout(120_000); // every page, each checked by axe
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));
@@ -82,7 +82,7 @@ test("home: search and filters narrow the list, stay in the address, and clear",
   await main.getByRole("button", { name: "List", exact: true }).click();
   await expect(main.locator(".v-list .v-card").first()).toBeVisible();
   expect(await axe(page), "results as a list").toEqual([]);
-  await main.locator(".v-card a").first().click();
+  await main.locator(".v-list .v-card a").first().click(); // after the bundles, which come first
   await expect(page.locator("#item-title")).toBeVisible();
   await page.goBack();
   await expect(main.getByRole("searchbox")).toHaveValue("review");
@@ -598,4 +598,39 @@ test.describe("offline", () => {
     await page.getByRole("combobox").fill("stack trace");
     await expect(page.getByRole("option").first()).toBeVisible();
   });
+});
+
+test("bundle: one answer fills every step, then copy all, add to Yours, undo, and download", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Ship a feature" }).click();
+  await page.waitForURL("**/bundles/ship-a-feature/");
+  await page.getByRole("textbox", { name: "The feature" }).locator("visible=true").fill("Saved baskets");
+  await page.getByRole("button", { name: "Copy all" }).click();
+  await expect(page.getByText(/All 6 steps copied/)).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text.match(/<step number=/g)).toHaveLength(6);
+  expect(text.match(/Saved baskets/g)!.length).toBeGreaterThan(2);
+
+  await page.getByRole("button", { name: "Show the text of Acceptance Criteria" }).click();
+  await expect(page.locator(".v-bundle-steps .v-doc strong", { hasText: "Saved baskets" })).toBeVisible();
+
+  const count = page.locator("#vault-nav").getByRole("link", { name: /^Yours/ });
+  await page.getByRole("button", { name: "Add to Yours" }).click();
+  await expect(count).toHaveText(/6$/);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(count).toHaveText(/0$/);
+  await page.getByRole("button", { name: "Add to Yours" }).click();
+  await page.getByRole("link", { name: "See in Yours" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "6 entries" })).toBeVisible();
+  await page.getByRole("link", { name: "Acceptance Criteria" }).click(); // the copy already has the answer
+  await expect(page.locator("#doc-panel strong", { hasText: "Saved baskets" })).toBeVisible();
+
+  await page.goto("/bundles/ship-a-feature/");
+  await expect(page.getByRole("textbox", { name: "The feature" }).locator("visible=true")).toHaveValue("Saved baskets");
+  await page.getByRole("button", { name: "Download for your tool" }).click();
+  const file = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Claude Code" }).click();
+  expect((await file).suggestedFilename()).toBe("ship-a-feature-claude-code.zip");
 });

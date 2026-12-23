@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight, History, Lock, Star, Write, NamedIcon, type Icon } from "@/icons";
+import { bundleHref } from "@/lib/bundles";
 import { hrefOf } from "@/lib/mine";
 import { ownKey } from "@/lib/own";
 import { Browser, ItemList } from "./Browser";
@@ -72,6 +73,14 @@ export function HomeView() {
             )}
           </div>
         )}
+
+        <div className="v-h2-row">
+          <h2 className="v-h2">Start with a job</h2>
+          <Link className="v-link" href="/bundles/">All bundles <ChevronRight size={12} /></Link>
+        </div>
+        <ul className="v-filter-row v-jobs">
+          {index.bundles.map((b) => <li key={b.id}><Link className="v-chip" href={bundleHref(b.id)}><NamedIcon name={b.icon} size={14} /> {b.title}</Link></li>)}
+        </ul>
 
         <h2 className="v-h2">Library</h2>
         <div className="v-sections">

@@ -40,8 +40,22 @@ export interface SectionMeta {
   categories: CategoryMeta[];
 }
 
+/** One answer that fills the same gap in several entries. */
+export interface BundleBlank { name: string; label: string; hint: string; long?: boolean; /** The blanks it fills. */ fills: string[] }
+export interface BundleMeta {
+  id: string;
+  title: string;
+  icon: string;
+  description: string;
+  blanks: BundleBlank[];
+  steps: { key: string; when: string }[];
+  /** Reference pages worth reading with it. */
+  guides: string[];
+}
+
 export interface VaultIndex {
   sections: SectionMeta[];
+  bundles: BundleMeta[];
 }
 
 /** One searchable record per item, served at /search-index.json. */

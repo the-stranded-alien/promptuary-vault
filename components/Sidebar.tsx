@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, ExternalLink, Github, Home, Lock, Search, Star, Write, X, NamedIcon } from "@/icons";
+import { Bundle, ChevronRight, ExternalLink, Github, Home, Lock, Search, Star, Write, X, NamedIcon } from "@/icons";
+import { bundleHref, searchBundles } from "@/lib/bundles";
 import { hrefOf } from "@/lib/mine";
 import { FolderLine } from "./FolderSync";
 import { search } from "@/lib/search";
@@ -30,6 +31,7 @@ export function Sidebar() {
   const [activeSection, activeCategory] = parts;
   const favCount = data.favourites.filter((k) => byKey.has(k)).length;
   const hits = filter.trim() ? search(entries, filter) : null;
+  const packs = searchBundles(index.bundles, filter);
 
   return (
     <>
@@ -46,13 +48,22 @@ export function Sidebar() {
           <Search size={14} />
           <input className="v-input" type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter entries" aria-label="Filter entries"
             onKeyDown={(e) => {
-              if (e.key === "Enter" && hits?.[0]) router.push(hrefOf(hits[0].item.key));
+              if (e.key === "Enter" && packs[0]) router.push(bundleHref(packs[0].id));
+              else if (e.key === "Enter" && hits?.[0]) router.push(hrefOf(hits[0].item.key));
               if (e.key === "Escape" && filter) { e.stopPropagation(); setFilter(""); }
             }} />
         </div>
         <nav ref={scroller} className="v-sidebar-scroll" aria-label="Sections">
           {hits ? (
             <>
+              {packs.length > 0 && (
+                <div className="v-nav-group">
+                  <span className="v-eyebrow v-nav-label" id="hits-bundles">Bundles</span>
+                  <ul className="v-nav-list" aria-labelledby="hits-bundles">
+                    {packs.map((b) => <li key={b.id}><Link className="v-nav-link" href={bundleHref(b.id)} aria-current={pathname === bundleHref(b.id) ? "page" : undefined}>{b.title}</Link></li>)}
+                  </ul>
+                </div>
+              )}
               {[mine, ...index.sections].map((s) => {
                 const found = hits.filter((h) => h.item.sectionId === s.id);
                 return found.length > 0 && (
@@ -68,7 +79,7 @@ export function Sidebar() {
                   </div>
                 );
               })}
-              <p className="v-nav-empty" role="status">{!hits.length && `No entry matches “${filter.trim()}”.`}</p>
+              <p className="v-nav-empty" role="status">{!hits.length && !packs.length && `No entry matches “${filter.trim()}”.`}</p>
             </>
           ) : (
             <>
@@ -88,6 +99,11 @@ export function Sidebar() {
               <div className="v-nav-group">
                 <span className="v-eyebrow v-nav-label" id="nav-library">Library</span>
                 <ul className="v-nav-list" aria-labelledby="nav-library">
+                  <li>
+                    <Link className="v-nav-link" href="/bundles/" aria-current={pathname === "/bundles/" ? "page" : undefined} data-active={activeSection === "bundles" && parts.length > 1 ? "true" : undefined}>
+                      <Bundle size={16} /> Bundles <span className="count">{index.bundles.length}</span>
+                    </Link>
+                  </li>
                   {index.sections.map((s) => {
                     const here = activeSection === s.id;
                     const open = here || prefs.navOpen.includes(s.id);

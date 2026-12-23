@@ -7,10 +7,11 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
-import { isReference, validateConfig, validateReference, type RawConfig } from "./schema";
+import { validateBundles } from "./bundles";
+import { ICON_NAMES, isReference, validateConfig, validateReference, type RawConfig } from "./schema";
 import { referenceToMarkdown } from "./reference";
 import { extractVars } from "./vars";
-import type { ItemContent, ItemMeta, SearchDoc, VaultIndex } from "./types";
+import type { BundleMeta, ItemContent, ItemMeta, SearchDoc, VaultIndex } from "./types";
 
 const ROOT = process.cwd();
 
@@ -79,10 +80,14 @@ const load = cache((): Loaded => {
 
   for (const [key, c] of content) for (const r of c.reference?.related ?? []) if (!content.has(r)) errors.push(`${key}: "related" names an entry that doesn't exist (${r})`);
 
+  const items = new Map(sections.flatMap((s) => s.categories.flatMap((c) => c.items.map((i) => [i.key, i] as const))));
+  const packs = JSON.parse(fs.readFileSync(path.join(ROOT, "config", "bundles.json"), "utf-8"));
+  if (!errors.length) errors.push(...validateBundles(packs, items, ICON_NAMES));
+
   if (errors.length) {
     throw new Error(`AI Vault content has ${errors.length} problem(s):\n  - ${errors.join("\n  - ")}`);
   }
-  return { index: { sections }, content };
+  return { index: { sections, bundles: (packs as { bundles: BundleMeta[] }).bundles }, content };
 });
 
 export function getIndex(): VaultIndex {

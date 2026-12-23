@@ -36,12 +36,12 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - [x] Phase 6 (1.7.0, 2026-12-23)
 - [x] Phase 7 (1.8.0, live 2026-12-23). The section keeps its old address, `/commands/`, so saved links and favourites still work
 - [x] Phase 8 (1.9.0, 2026-12-24). Cursor is now called Grok Build, and Antigravity replaced Gemini CLI, so the guides use those names
-- [ ] Phase 9
+- [x] Phase 9 (1.10.0, 2026-12-24). 10 bundles and 63 new entries, 171 in all
 - [ ] Phase 10
 
 ## Where to pick up
 
-**Next: phase 9.** Ready-made bundles, and about 60 new entries.
+**Next: phase 10.** Finish and release 2.0.
 
 **Still to check:**
 - Folder sync with a real folder chosen in Chrome's own window. So far it's tested with a folder in memory and Chrome's private file system (planned for phase 10).

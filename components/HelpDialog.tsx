@@ -11,6 +11,12 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "What are the blanks?", a: "Words such as {{LANGUAGE}} in an entry. Each one is a field beside the text. What you type is remembered for that entry." },
     { q: "Finding something", a: "Search looks through titles, tags and the full text. Home and every section also have filters: favourites, notes, blanks and tags." },
   ] },
+  { title: "Bundles", items: [
+    { q: "What is a bundle?", a: "A few entries that belong together for one job, in the order you need them. Open Bundles in the sidebar, or choose a job on Home." },
+    { q: "Use a bundle in a chat", a: "Fill in the blanks once, then choose Copy all and paste it into your assistant. It works through the steps one at a time. You can also copy a single step." },
+    { q: "Use a bundle in Claude Code, Codex or another tool", a: "Choose Download and pick your tool. You get a ZIP with the skills in the folder that tool reads, and a page on how to use them. Unpack it in your project." },
+    { q: "Change a bundle", a: "Choose Add to Yours. You get a copy of each entry in a collection with the bundle’s name, with your answers filled in. Undo takes them out again." },
+  ] },
   { title: "Tool guides", items: [
     { q: "Get better at Claude, ChatGPT, Copilot or another tool", a: "Open Tools and choose one. Its guide has first steps, set-up, daily habits, tips, shortcuts and common mistakes, and entries here that go well with it." },
     { q: "Not sure which tool to use?", a: "Open Tools, then Compare Tools. One page matches jobs to tools. The other shows where each tool keeps instructions, skills and commands." },

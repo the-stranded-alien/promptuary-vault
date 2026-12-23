@@ -32,6 +32,7 @@ export function validateConfig(config: Json): string[] {
     const at = `sections[${si}]${isObj(s) && isStr(s.id) ? ` (${s.id})` : ""}`;
     if (!isObj(s)) { errors.push(`${at}: expected an object`); return; }
     if (!isStr(s.id) || !SLUG.test(s.id)) errors.push(`${at}: "id" must be a lowercase slug`);
+    else if (["bundles", "favourites", "mine"].includes(s.id)) errors.push(`${at}: this id is the address of another page`);
     else if (sectionIds.has(s.id)) errors.push(`${at}: duplicate section id`);
     else sectionIds.add(s.id);
     if (!isStr(s.name)) errors.push(`${at}: "name" is required`);

@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.9.0";
+export const APP_VERSION = "1.10.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.10.0",
+    date: "2026-12-24",
+    notes: [
+      "Bundles: ten sets of entries for a job, such as Ship a feature, Research and write or Set up Claude Code.",
+      "Fill in the blanks once for a whole bundle, then copy it all, add it to Yours, or download it for your tool.",
+      "63 new entries. Writing, research and data have grown the most, and each one was tried before it went in.",
+      "From Promptuary: the skills we use to build these apps, rewritten so they work in any project.",
+    ],
+  },
   {
     version: "1.9.0",
     date: "2026-12-24",

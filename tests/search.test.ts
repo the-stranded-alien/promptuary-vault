@@ -6,7 +6,7 @@ const item = (sectionId: string, categoryId: string, id: string, title: string, 
   key: `${sectionId}/${categoryId}/${id}`, id, sectionId, categoryId, title, description, tags, file: `${id}.md`, kind: "markdown", vars: [], words: 10,
 });
 
-const index: VaultIndex = {
+const index: Pick<VaultIndex, "sections"> = {
   sections: [
     { id: "prompts", name: "Prompts", icon: "message", description: "", primary: true, categories: [
       { id: "coding", name: "Coding", icon: "code", items: [

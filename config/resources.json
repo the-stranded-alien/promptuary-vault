@@ -5,7 +5,7 @@
       "name": "Prompts",
       "icon": "message",
       "primary": true,
-      "description": "LLM prompts for coding, system design, agentic AI, planning, and more",
+      "description": "Prompts for coding, planning, writing, research, data and more",
       "categories": [
         {
           "id": "coding",
@@ -120,6 +120,90 @@
                 "database",
                 "upgrade"
               ]
+            },
+            {
+              "id": "codebase-tour",
+              "title": "Codebase Tour",
+              "description": "Get a guided tour of a project you don't know, with a reading order",
+              "file": "coding/codebase-tour.md",
+              "tags": [
+                "onboarding",
+                "codebase",
+                "explain"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "trace-a-flow",
+              "title": "Trace a Flow",
+              "description": "Follow one action through the code, step by step, before you change it",
+              "file": "coding/trace-a-flow.md",
+              "tags": [
+                "codebase",
+                "explain",
+                "debugging"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "minimal-fix",
+              "title": "Smallest Safe Fix",
+              "description": "Fix the cause of a bug and change as little as possible",
+              "file": "coding/minimal-fix.md",
+              "tags": [
+                "bug",
+                "fix",
+                "debugging"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "pull-request-description",
+              "title": "Pull Request Description",
+              "description": "Turn a set of changes into a description that a reviewer can use",
+              "file": "coding/pull-request-description.md",
+              "tags": [
+                "pull request",
+                "git",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "commit-plan",
+              "title": "Split Into Commits",
+              "description": "Turn a pile of changes into small commits that each make sense",
+              "file": "coding/commit-plan.md",
+              "tags": [
+                "git",
+                "commits",
+                "workflow"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "accessibility-review",
+              "title": "Accessibility Review",
+              "description": "Check a screen for people who use a keyboard, a screen reader or larger text",
+              "file": "coding/accessibility-review.md",
+              "tags": [
+                "accessibility",
+                "review",
+                "frontend"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "error-messages",
+              "title": "Better Error Messages",
+              "description": "Rewrite errors so people know what happened and what to do",
+              "file": "coding/error-messages.md",
+              "tags": [
+                "ux writing",
+                "errors",
+                "frontend"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -333,6 +417,66 @@
                 "agile",
                 "estimation"
               ]
+            },
+            {
+              "id": "requirements-interview",
+              "title": "Requirements Interview",
+              "description": "Let the AI ask the questions until an idea is clear enough to build",
+              "file": "planning/requirements-interview.md",
+              "tags": [
+                "requirements",
+                "planning",
+                "interview"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "acceptance-criteria",
+              "title": "Acceptance Criteria",
+              "description": "Write checks that say when a feature is finished",
+              "file": "planning/acceptance-criteria.md",
+              "tags": [
+                "requirements",
+                "testing",
+                "planning"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "break-into-tasks",
+              "title": "Break Into Tasks",
+              "description": "Turn a plan into small tasks in a sensible order",
+              "file": "planning/break-into-tasks.md",
+              "tags": [
+                "planning",
+                "tasks",
+                "project"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "premortem",
+              "title": "Premortem",
+              "description": "Imagine the project failed, then work out why and what to do now",
+              "file": "planning/premortem.md",
+              "tags": [
+                "risk",
+                "planning",
+                "decision"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "decision-record",
+              "title": "Decision Record",
+              "description": "Write down a decision so that people understand it a year later",
+              "file": "planning/decision-record.md",
+              "tags": [
+                "decision",
+                "documentation",
+                "planning"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -361,6 +505,102 @@
                 "docs",
                 "technical"
               ]
+            },
+            {
+              "id": "edit-for-clarity",
+              "title": "Edit for Clarity",
+              "description": "Cut and tighten a draft without losing your voice",
+              "file": "writing/edit-for-clarity.md",
+              "tags": [
+                "editing",
+                "writing",
+                "clarity"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "rewrite-for-audience",
+              "title": "Rewrite for Another Reader",
+              "description": "Take a text written for one group and make it work for another",
+              "file": "writing/rewrite-for-audience.md",
+              "tags": [
+                "rewriting",
+                "audience",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "meeting-notes",
+              "title": "Meeting Notes to Actions",
+              "description": "Turn rough notes or a transcript into decisions and actions",
+              "file": "writing/meeting-notes.md",
+              "tags": [
+                "meetings",
+                "notes",
+                "summary"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "email-reply",
+              "title": "Reply to an Email",
+              "description": "Answer a difficult or long email clearly and politely",
+              "file": "writing/email-reply.md",
+              "tags": [
+                "email",
+                "reply",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "proposal",
+              "title": "One-page Proposal",
+              "description": "Ask for a decision, money or time on one page",
+              "file": "writing/proposal.md",
+              "tags": [
+                "proposal",
+                "writing",
+                "business"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "how-to-guide",
+              "title": "How-to Guide",
+              "description": "Write instructions that someone can follow without help",
+              "file": "writing/how-to-guide.md",
+              "tags": [
+                "documentation",
+                "guide",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "release-notes",
+              "title": "Release Notes",
+              "description": "Turn commits or tickets into notes that people want to read",
+              "file": "writing/release-notes.md",
+              "tags": [
+                "release notes",
+                "changelog",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "outline",
+              "title": "Outline First",
+              "description": "Agree on the structure before anyone writes a paragraph",
+              "file": "writing/outline.md",
+              "tags": [
+                "outline",
+                "writing",
+                "planning"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -390,6 +630,169 @@
                 "database",
                 "query"
               ]
+            },
+            {
+              "id": "explore-dataset",
+              "title": "First Look at a Dataset",
+              "description": "Find out what you have before you analyse it",
+              "file": "data/explore-dataset.md",
+              "tags": [
+                "exploration",
+                "data quality",
+                "analysis"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "clean-data",
+              "title": "Clean Up Data",
+              "description": "Tidy messy rows, and keep a record of every change",
+              "file": "data/clean-data.md",
+              "tags": [
+                "data cleaning",
+                "spreadsheet",
+                "data quality"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "choose-a-chart",
+              "title": "Choose a Chart",
+              "description": "Pick the chart that makes your point, and set it up well",
+              "file": "data/choose-a-chart.md",
+              "tags": [
+                "charts",
+                "visualisation",
+                "presentation"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "spreadsheet-formula",
+              "title": "Spreadsheet Formula",
+              "description": "Get a formula that works, with an explanation you can follow",
+              "file": "data/spreadsheet-formula.md",
+              "tags": [
+                "spreadsheet",
+                "excel",
+                "google sheets"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "define-a-metric",
+              "title": "Define a Metric",
+              "description": "Agree on exactly what a number means before you report it",
+              "file": "data/define-a-metric.md",
+              "tags": [
+                "metrics",
+                "kpi",
+                "definition"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "check-an-analysis",
+              "title": "Check an Analysis",
+              "description": "Look for mistakes in an analysis before you share it",
+              "file": "data/check-an-analysis.md",
+              "tags": [
+                "review",
+                "statistics",
+                "analysis"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "research",
+          "name": "Research",
+          "icon": "search",
+          "items": [
+            {
+              "id": "research-brief",
+              "title": "Research Brief",
+              "description": "Turn a vague question into one you can answer",
+              "file": "research/research-brief.md",
+              "tags": [
+                "research",
+                "planning",
+                "question"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "source-check",
+              "title": "Check a Source",
+              "description": "Decide how far to trust an article, a paper or a website",
+              "file": "research/source-check.md",
+              "tags": [
+                "sources",
+                "fact checking",
+                "research"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "read-a-paper",
+              "title": "Read a Paper",
+              "description": "Understand a research paper: what it shows, and what it doesn't",
+              "file": "research/read-a-paper.md",
+              "tags": [
+                "papers",
+                "science",
+                "research"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "synthesise-notes",
+              "title": "Synthesise Notes",
+              "description": "Turn notes from many sources into one clear picture",
+              "file": "research/synthesise-notes.md",
+              "tags": [
+                "synthesis",
+                "notes",
+                "research"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "compare-options",
+              "title": "Compare Options",
+              "description": "Put choices side by side and get a real recommendation",
+              "file": "research/compare-options.md",
+              "tags": [
+                "comparison",
+                "decision",
+                "research"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "opposing-view",
+              "title": "Best Case Against",
+              "description": "Hear the strongest argument against what you think",
+              "file": "research/opposing-view.md",
+              "tags": [
+                "critical thinking",
+                "decision",
+                "research"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "interview-questions",
+              "title": "Interview Questions",
+              "description": "Prepare questions that get stories, not polite answers",
+              "file": "research/interview-questions.md",
+              "tags": [
+                "interview",
+                "user research",
+                "research"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -565,6 +968,42 @@
                 "tools",
                 "integration"
               ]
+            },
+            {
+              "id": "trim-claude-md",
+              "title": "Trim CLAUDE.md",
+              "description": "Shortens a CLAUDE.md or AGENTS.md so that the important rules stand out. Use when the file is long, out of date or being ignored.",
+              "file": "claude-code/trim-claude-md.md",
+              "tags": [
+                "claude code",
+                "claude.md",
+                "agents.md"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "set-permissions",
+              "title": "Set Up Permissions",
+              "description": "Suggests a safe allow, ask and deny list for a project in Claude Code. Use when someone is tired of permission prompts or sets up a new project.",
+              "file": "claude-code/set-permissions.md",
+              "tags": [
+                "claude code",
+                "permissions",
+                "settings"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "write-a-skill",
+              "title": "Write a Skill",
+              "description": "Turns a routine into a SKILL.md that starts at the right moment. Use when someone repeats the same instructions or asks for a new skill.",
+              "file": "claude-code/write-a-skill.md",
+              "tags": [
+                "claude code",
+                "skills",
+                "skill.md"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -645,6 +1084,54 @@
                 "review",
                 "git"
               ]
+            },
+            {
+              "id": "plan-before-code",
+              "title": "Plan Before Code",
+              "description": "Explores the code and writes a short plan for approval before any change. Use for work that touches several files or has more than one possible approach.",
+              "file": "coding/plan-before-code.md",
+              "tags": [
+                "planning",
+                "workflow",
+                "coding"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "fix-with-a-test",
+              "title": "Fix a Bug With a Test",
+              "description": "Fixes a bug by first writing a test that fails because of it. Use when someone reports a bug that can be repeated.",
+              "file": "coding/fix-with-a-test.md",
+              "tags": [
+                "bug",
+                "testing",
+                "coding"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "commit-message",
+              "title": "Commit Message",
+              "description": "Writes a clear commit message from the staged changes. Use when someone asks to commit or wants a commit message.",
+              "file": "coding/commit-message.md",
+              "tags": [
+                "git",
+                "commits",
+                "coding"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "refactor-safely",
+              "title": "Refactor Safely",
+              "description": "Improves the structure of code without changing what it does, in small checked steps. Use when someone asks to clean up, split or simplify code.",
+              "file": "coding/refactor-safely.md",
+              "tags": [
+                "refactoring",
+                "testing",
+                "coding"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -674,6 +1161,115 @@
                 "tl;dr",
                 "content"
               ]
+            },
+            {
+              "id": "fact-check",
+              "title": "Fact Check",
+              "description": "Checks the claims in a text against sources and marks what's true, wrong or unproven. Use before publishing, or when someone asks \"is this right?\"",
+              "file": "research/fact-check.md",
+              "tags": [
+                "fact checking",
+                "sources",
+                "research"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "source-notes",
+              "title": "Take Notes From Sources",
+              "description": "Reads sources and keeps notes that can be cited later. Use while collecting material for a report, article or decision.",
+              "file": "research/source-notes.md",
+              "tags": [
+                "notes",
+                "sources",
+                "research"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "writing",
+          "name": "Writing",
+          "icon": "write",
+          "items": [
+            {
+              "id": "edit-draft",
+              "title": "Edit a Draft",
+              "description": "Edits a draft for clarity and length while keeping the writer's voice and facts. Use when someone asks to edit, tighten, shorten or proofread a text.",
+              "file": "writing/edit-draft.md",
+              "tags": [
+                "editing",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "style-check",
+              "title": "Check Against a Style Guide",
+              "description": "Checks a text against the team's style guide and lists what breaks it. Use when someone asks if a text follows the style guide, brand voice or house style.",
+              "file": "writing/style-check.md",
+              "tags": [
+                "style guide",
+                "review",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "release-notes-writer",
+              "title": "Release Notes From Git",
+              "description": "Writes release notes from the git history since the last release. Use when someone asks for release notes, a changelog entry or \"what changed\".",
+              "file": "writing/release-notes-writer.md",
+              "tags": [
+                "release notes",
+                "git",
+                "changelog"
+              ],
+              "added": "2026-12-24"
+            }
+          ]
+        },
+        {
+          "id": "data",
+          "name": "Data",
+          "icon": "data",
+          "items": [
+            {
+              "id": "analyse-csv",
+              "title": "Analyse a CSV File",
+              "description": "Answers a question from a CSV or spreadsheet file with code, and shows how it got there. Use when someone gives a data file and asks what it shows.",
+              "file": "data/analyse-csv.md",
+              "tags": [
+                "csv",
+                "analysis",
+                "data"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "make-a-chart",
+              "title": "Make a Chart",
+              "description": "Makes one clear chart from data, with a title that states the point. Use when someone asks for a chart, graph or plot.",
+              "file": "data/make-a-chart.md",
+              "tags": [
+                "charts",
+                "visualisation",
+                "data"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "safe-sql",
+              "title": "Safe SQL",
+              "description": "Writes and checks SQL queries that read data, and never changes data without permission. Use when someone asks a question that a database can answer.",
+              "file": "data/safe-sql.md",
+              "tags": [
+                "sql",
+                "database",
+                "data"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -732,6 +1328,121 @@
                 "extraction",
                 "schema"
               ]
+            }
+          ]
+        },
+        {
+          "id": "promptuary",
+          "name": "From Promptuary",
+          "icon": "checklist",
+          "items": [
+            {
+              "id": "brand-check",
+              "title": "Brand Check",
+              "description": "Checks a page or component against the project's own colours, type, icons and voice. Use before a design change is merged, or when apps in a family look different.",
+              "file": "promptuary/brand-check.md",
+              "tags": [
+                "brand",
+                "design system",
+                "review"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "build-a-component",
+              "title": "Build a Component",
+              "description": "Builds an interface component that fits the project's design system and works for everyone. Use when adding or restyling a button, menu, dialog, card or form.",
+              "file": "promptuary/build-a-component.md",
+              "tags": [
+                "components",
+                "design system",
+                "accessibility"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "add-motion",
+              "title": "Add Motion",
+              "description": "Adds small, useful animation without slowing anyone down. Use when someone asks to animate something or make it feel more alive.",
+              "file": "promptuary/add-motion.md",
+              "tags": [
+                "animation",
+                "motion",
+                "frontend"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "make-a-dashboard",
+              "title": "Make a Dashboard",
+              "description": "Designs a dashboard that answers a few real questions. Use when someone asks for a dashboard, stats page or KPI tiles.",
+              "file": "promptuary/make-a-dashboard.md",
+              "tags": [
+                "dashboard",
+                "charts",
+                "data"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "landing-page",
+              "title": "Landing Page",
+              "description": "Plans and writes a page that says what a product does and earns the click. Use for a home page, product page or launch page.",
+              "file": "promptuary/landing-page.md",
+              "tags": [
+                "landing page",
+                "marketing",
+                "copywriting"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "newsletter-issue",
+              "title": "Newsletter Issue",
+              "description": "Writes an email newsletter that people finish, and builds it so that it works in mail apps. Use for a newsletter, a product update or an announcement email.",
+              "file": "promptuary/newsletter-issue.md",
+              "tags": [
+                "newsletter",
+                "email",
+                "writing"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "release-check",
+              "title": "Release Check",
+              "description": "Checks a web app before it goes live and reports what was tested. Use before a commit, release or deploy, or when someone asks \"is it ready?\"",
+              "file": "promptuary/release-check.md",
+              "tags": [
+                "release",
+                "testing",
+                "checklist"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "start-a-project",
+              "title": "Start a Project",
+              "description": "Sets up a new web project with the basics that are painful to add later. Use when someone starts a new app or site.",
+              "file": "promptuary/start-a-project.md",
+              "tags": [
+                "setup",
+                "scaffold",
+                "web app"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "match-the-family",
+              "title": "Match the Family",
+              "description": "Compares several apps by the same team and lists what should be the same. Use when products have drifted apart, or when adding one to a family.",
+              "file": "promptuary/match-the-family.md",
+              "tags": [
+                "consistency",
+                "audit",
+                "design system"
+              ],
+              "added": "2026-12-24"
             }
           ]
         }
@@ -1309,6 +2020,42 @@
                 "pipeline",
                 "etl"
               ]
+            },
+            {
+              "id": "learn-a-codebase",
+              "title": "Learn a Codebase in a Day",
+              "description": "Go from never having seen a project to making a safe first change",
+              "file": "agentic/learn-a-codebase.md",
+              "tags": [
+                "onboarding",
+                "codebase",
+                "learning"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "question-to-report",
+              "title": "From Question to Report",
+              "description": "Research a question and write it up, with a check at every step",
+              "file": "agentic/question-to-report.md",
+              "tags": [
+                "research",
+                "writing",
+                "report"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "data-to-decision",
+              "title": "From Data to a Decision",
+              "description": "Take a data file to a recommendation that people can trust",
+              "file": "agentic/data-to-decision.md",
+              "tags": [
+                "data",
+                "analysis",
+                "decision"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -1338,6 +2085,18 @@
                 "pr",
                 "automation"
               ]
+            },
+            {
+              "id": "weekly-review",
+              "title": "Weekly Review",
+              "description": "Look back at the week, clear what's open and choose what matters next",
+              "file": "automation/weekly-review.md",
+              "tags": [
+                "review",
+                "planning",
+                "productivity"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },
@@ -1417,6 +2176,30 @@
                 "rubric",
                 "scoring"
               ]
+            },
+            {
+              "id": "writing-quality",
+              "title": "Writing Quality Check",
+              "description": "Score a piece of writing on clarity, structure and honesty",
+              "file": "output/writing-quality.md",
+              "tags": [
+                "writing",
+                "quality",
+                "rubric"
+              ],
+              "added": "2026-12-24"
+            },
+            {
+              "id": "code-review-quality",
+              "title": "Code Review Quality",
+              "description": "Check whether a code review found what matters",
+              "file": "output/code-review-quality.md",
+              "tags": [
+                "code review",
+                "quality",
+                "rubric"
+              ],
+              "added": "2026-12-24"
             }
           ]
         },

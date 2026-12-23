@@ -26,7 +26,7 @@ export interface SearchOptions {
   limit?: number;
 }
 
-export function entriesOf(index: VaultIndex): SearchEntry[] {
+export function entriesOf(index: Pick<VaultIndex, "sections">): SearchEntry[] {
   return index.sections.flatMap((s) =>
     s.categories.flatMap((c) => c.items.map((item) => ({ item, sectionName: s.name, categoryName: c.name }))),
   );

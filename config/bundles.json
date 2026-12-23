@@ -1,0 +1,167 @@
+{
+  "bundles": [
+    {
+      "id": "ship-a-feature", "title": "Ship a feature", "icon": "lightning",
+      "description": "From a rough idea to a pull request, with a check at every step",
+      "blanks": [
+        { "name": "FEATURE", "label": "The feature", "hint": "Saved baskets for later", "fills": ["FEATURE", "FEATURE_REQUEST"] },
+        { "name": "PROJECT", "label": "Your project", "hint": "A small shop, Next.js and Postgres", "fills": ["PROJECT", "CODEBASE_CONTEXT"] }
+      ],
+      "steps": [
+        { "key": "prompts/planning/requirements-interview", "when": "First, while the idea is still vague. It asks the questions." },
+        { "key": "prompts/planning/acceptance-criteria", "when": "When you agree on the idea. This is how you’ll know it’s done." },
+        { "key": "skills/coding/plan-before-code", "when": "Before any file changes. Approve the plan, or change it." },
+        { "key": "workflows/agentic/code-feature", "when": "To build it in stages. Paste your criteria in." },
+        { "key": "prompts/coding/code-review", "when": "In a new chat, so the reviewer hasn’t seen the reasoning." },
+        { "key": "prompts/coding/pull-request-description", "when": "When the checks pass." }
+      ],
+      "guides": ["commands/claude-code-commands/best-practices", "commands/compare/which-tool"]
+    },
+    {
+      "id": "review-code", "title": "Review code", "icon": "checklist",
+      "description": "Look at a change from four sides, then check the review itself",
+      "blanks": [
+        { "name": "CODE", "label": "The code", "hint": "Paste it, or name the files", "long": true, "fills": ["CODE", "CODE_OR_DESCRIPTION"] },
+        { "name": "STACK", "label": "What it’s built with", "hint": "TypeScript, Express, Postgres", "fills": ["STACK"] }
+      ],
+      "steps": [
+        { "key": "skills/coding/pr-review", "when": "Start here for a whole pull request." },
+        { "key": "prompts/coding/code-review", "when": "For one file or a small piece of code." },
+        { "key": "prompts/coding/security-audit", "when": "When it touches sign-in, payments, uploads or personal data." },
+        { "key": "prompts/coding/accessibility-review", "when": "When it changes something people see or click." },
+        { "key": "evals/output/code-review-quality", "when": "Now and then, to see whether the reviews find what matters." }
+      ],
+      "guides": ["commands/github-copilot/guide"]
+    },
+    {
+      "id": "fix-a-bug", "title": "Fix a bug", "icon": "search",
+      "description": "Find the cause, prove it with a test, and change as little as possible",
+      "blanks": [
+        { "name": "ERROR_MESSAGE", "label": "What goes wrong", "hint": "The error, or what you see", "long": true, "fills": ["ERROR_MESSAGE"] },
+        { "name": "ACTION", "label": "What you did", "hint": "Choosing Pay with an empty basket", "fills": ["ACTION"] },
+        { "name": "PROJECT", "label": "Your project", "hint": "A small shop, Next.js and Postgres", "fills": ["PROJECT", "ENVIRONMENT"] }
+      ],
+      "steps": [
+        { "key": "prompts/coding/trace-a-flow", "when": "When you don’t know this part of the code." },
+        { "key": "prompts/coding/debug", "when": "When the cause isn’t clear yet." },
+        { "key": "skills/coding/fix-with-a-test", "when": "In a coding tool, for a bug you can repeat." },
+        { "key": "prompts/coding/minimal-fix", "when": "In a chat, or when there are no tests." },
+        { "key": "skills/coding/commit-message", "when": "When the fix is checked." }
+      ],
+      "guides": ["commands/claude-code-commands/debugging-sessions"]
+    },
+    {
+      "id": "learn-a-codebase", "title": "Learn a codebase", "icon": "network",
+      "description": "Understand a project you’ve never seen, and make a safe first change",
+      "blanks": [
+        { "name": "PROJECT", "label": "The project", "hint": "Our billing service, in this folder", "fills": ["PROJECT"] },
+        { "name": "GOAL", "label": "What you’ll work on first", "hint": "Refunds", "fills": ["GOAL", "FOCUS"] },
+        { "name": "AUDIENCE", "label": "What you know already", "hint": "A developer who is new to Go", "fills": ["AUDIENCE"] }
+      ],
+      "steps": [
+        { "key": "prompts/coding/codebase-tour", "when": "For the big picture in ten minutes." },
+        { "key": "workflows/agentic/learn-a-codebase", "when": "For a full day, with questions that check you understood." },
+        { "key": "prompts/coding/trace-a-flow", "when": "To follow one action from start to finish." },
+        { "key": "prompts/coding/code-explainer", "when": "For the one file that makes no sense." }
+      ],
+      "guides": ["commands/claude-code-commands/context-window"]
+    },
+    {
+      "id": "set-up-claude-code", "title": "Set up Claude Code", "icon": "terminal",
+      "description": "Good instructions, fewer permission prompts, hooks, tools and your own skills",
+      "blanks": [],
+      "steps": [
+        { "key": "skills/claude-code/claude-init", "when": "In a project that has no CLAUDE.md." },
+        { "key": "skills/claude-code/trim-claude-md", "when": "In a project that has one, but it’s long or ignored." },
+        { "key": "skills/claude-code/set-permissions", "when": "When you keep approving the same safe commands." },
+        { "key": "skills/claude-code/claude-hooks", "when": "For things that must happen every time." },
+        { "key": "skills/claude-code/claude-mcp", "when": "To connect your issue tracker, database or browser." },
+        { "key": "skills/claude-code/write-a-skill", "when": "When you’ve typed the same instructions three times." }
+      ],
+      "guides": ["commands/claude-code-commands/guide", "commands/claude-code-commands/settings-guide"]
+    },
+    {
+      "id": "research-and-write", "title": "Research and write", "icon": "write",
+      "description": "From a question to a report with sources that someone else can check",
+      "blanks": [
+        { "name": "QUESTION", "label": "Your question", "hint": "Does a faster checkout lead to more sales?", "fills": ["QUESTION", "TOPIC"] },
+        { "name": "AUDIENCE", "label": "Who will read it", "hint": "Our managers, not technical", "fills": ["AUDIENCE"] },
+        { "name": "GOAL", "label": "What it’s for", "hint": "To decide what to build next", "fills": ["GOAL"] },
+        { "name": "LENGTH", "label": "How long", "hint": "Two pages", "fills": ["LENGTH"] }
+      ],
+      "steps": [
+        { "key": "prompts/research/research-brief", "when": "Before you search. A better question saves hours." },
+        { "key": "skills/research/source-notes", "when": "While you read. Every point keeps its source." },
+        { "key": "prompts/research/synthesise-notes", "when": "When you have five or more sources." },
+        { "key": "prompts/writing/outline", "when": "Before the first paragraph." },
+        { "key": "prompts/writing/edit-for-clarity", "when": "When you have a draft." },
+        { "key": "skills/research/fact-check", "when": "Last, before anyone else reads it." }
+      ],
+      "guides": ["commands/claude/guide", "commands/chatgpt/guide"]
+    },
+    {
+      "id": "analyse-data", "title": "Analyse data", "icon": "data",
+      "description": "Go from a messy file to an answer you can defend",
+      "blanks": [
+        { "name": "QUESTION", "label": "What you want to know", "hint": "Which region grew most this year?", "fills": ["QUESTION"] },
+        { "name": "GOAL", "label": "What it’s for", "hint": "To decide where to spend the budget", "fills": ["GOAL"] },
+        { "name": "DATA", "label": "The data", "hint": "Paste some rows, or name the file", "long": true, "fills": ["DATA"] },
+        { "name": "AUDIENCE", "label": "Who will see it", "hint": "The sales team", "fills": ["AUDIENCE"] }
+      ],
+      "steps": [
+        { "key": "prompts/data/explore-dataset", "when": "First, always. Find out what you have." },
+        { "key": "prompts/data/clean-data", "when": "When the first look finds problems." },
+        { "key": "skills/data/analyse-csv", "when": "In a tool that can run code, so the sums are real." },
+        { "key": "prompts/data/choose-a-chart", "when": "When you know the point you want to make." },
+        { "key": "prompts/data/check-an-analysis", "when": "Before you share it." }
+      ],
+      "guides": ["commands/gemini/guide"]
+    },
+    {
+      "id": "make-a-decision", "title": "Make a decision", "icon": "plan",
+      "description": "Compare the options, hear the other side, and write down why",
+      "blanks": [
+        { "name": "OPTIONS", "label": "The options", "hint": "Build it, buy it, or wait", "fills": ["OPTIONS"] },
+        { "name": "GOAL", "label": "What you want to achieve", "hint": "Take payments by March", "fills": ["GOAL"] },
+        { "name": "CONSTRAINTS", "label": "Limits", "hint": "One developer, six weeks", "fills": ["CONSTRAINTS"] },
+        { "name": "NOTES", "label": "What you know so far", "hint": "Facts, numbers, opinions", "long": true, "fills": ["NOTES", "PROJECT"] }
+      ],
+      "steps": [
+        { "key": "prompts/research/compare-options", "when": "While more than one option is still open." },
+        { "key": "prompts/research/opposing-view", "when": "When you have a favourite." },
+        { "key": "prompts/planning/premortem", "when": "Before you commit time or money." },
+        { "key": "prompts/planning/decision-record", "when": "The same day, while you remember the reasons." }
+      ],
+      "guides": ["commands/techniques/chain-of-thought"]
+    },
+    {
+      "id": "launch-a-page", "title": "Launch a page", "icon": "message",
+      "description": "Plan, build and check a web page before anyone sees it",
+      "blanks": [],
+      "steps": [
+        { "key": "skills/promptuary/landing-page", "when": "To plan the page and write the words." },
+        { "key": "skills/promptuary/build-a-component", "when": "For each new part of the page." },
+        { "key": "skills/promptuary/add-motion", "when": "After it works without any." },
+        { "key": "skills/promptuary/brand-check", "when": "When it looks finished." },
+        { "key": "prompts/coding/accessibility-review", "when": "Before real people use it." },
+        { "key": "skills/promptuary/release-check", "when": "Right before it goes live, and right after." }
+      ],
+      "guides": ["commands/claude-duet/guide"]
+    },
+    {
+      "id": "run-your-week", "title": "Run your week", "icon": "checklist",
+      "description": "Meetings, email and tasks, with less left in your head",
+      "blanks": [
+        { "name": "GOAL", "label": "What matters most right now", "hint": "Launch the new site in March", "fills": ["GOAL"] },
+        { "name": "PROJECT", "label": "Background", "hint": "Team of three, launch already moved once", "fills": ["PROJECT"] }
+      ],
+      "steps": [
+        { "key": "workflows/automation/weekly-review", "when": "Friday afternoon or Monday morning." },
+        { "key": "prompts/planning/break-into-tasks", "when": "For the one big thing you keep putting off." },
+        { "key": "prompts/writing/meeting-notes", "when": "Right after a meeting." },
+        { "key": "prompts/writing/email-reply", "when": "For the email you’ve read four times." }
+      ],
+      "guides": ["commands/compare/which-tool"]
+    }
+  ]
+}
