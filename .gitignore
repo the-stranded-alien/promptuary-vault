@@ -46,3 +46,6 @@ next-env.d.ts
 
 # local settings
 .claude/settings.local.json
+
+# Written by scripts/index.mjs
+/lib/index.generated.json

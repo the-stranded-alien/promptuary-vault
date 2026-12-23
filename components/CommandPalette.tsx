@@ -80,6 +80,7 @@ export function CommandPalette() {
       { id: "a:settings", group: "Actions", title: "Open settings", end: ",", icon: Settings, run: () => ui.setSettings("appearance") },
       { id: "a:backup", group: "Actions", title: "Back up or restore…", icon: Storage, run: () => ui.setSettings("storage") },
       { id: "a:new", group: "Actions", title: "What’s new", icon: Zap, run: () => ui.setSettings("versions") },
+      { id: "a:tour", group: "Actions", title: "Take the tour", icon: Bundle, run: () => ui.setTour(true) },
       { id: "a:help", group: "Actions", title: "Help and keyboard shortcuts", end: "?", icon: Help, run: () => ui.setHelp(true) },
     ];
     out.push(...actions.filter((a) => !ql || a.title.toLowerCase().includes(ql)));

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { VaultProvider } from "@/components/VaultProvider";
-import { getIndex } from "@/lib/content";
 import { OG, SITE_URL } from "@/lib/formats";
 import { PREFS_KEY } from "@/lib/store";
 import "./globals.css";
@@ -32,14 +31,13 @@ export const viewport: Viewport = {
 const THEME_SCRIPT = `try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(PREFS_KEY)})||"{}"),t=p.theme==="light"||p.theme==="dark"?p.theme:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),r=document.documentElement;if(t==="dark")r.classList.add("dark");if(p.highContrast===undefined?matchMedia("(prefers-contrast: more)").matches:p.highContrast===true)r.classList.add("high-contrast");if(p.sidebar===false)r.classList.add("nav-hidden");r.style.colorScheme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const index = getIndex();
   return (
     <html lang="en" data-facet="violet" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <VaultProvider index={index}>
+        <VaultProvider>
           <AppShell>{children}</AppShell>
         </VaultProvider>
       </body>

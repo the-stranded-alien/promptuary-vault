@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0 (2026-12-24)
+
+- A tour with five stops, offered once on Home to new visitors, and always in Help and the command palette. `ai-vault-tour` remembers the answer.
+- The library index is one shared file (`lib/index.generated.json`, made by `scripts/index.mjs`) instead of a copy in every page. The site went from 85 MB to 24 MB, and Home from 158 KB to 72 KB.
+- Esc and Tab keep working in a dialog after the button just pressed is disabled or goes away, such as Sync now.
+- Checked: data saved by a real 1.1.1 opens unchanged in this version, and new pages open offline.
+
 ## 1.10.0 (2026-12-24)
 
 - Bundles (`/bundles/`): ten sets of entries for a job, in order. Shared blanks are filled in once. Copy all, copy one step, Add to Yours (a collection, with Undo), or download a ZIP laid out for Claude Code, Codex, GitHub Copilot, Kiro, Antigravity or Grok Build. They are on Home, in the sidebar and in search.

@@ -1,17 +1,21 @@
 {
   "name": "promptuary-ai-vault",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
+    "index": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/index.mjs",
+    "predev": "npm run index",
     "dev": "next dev",
+    "prebuild": "npm run index",
     "build": "next build && node scripts/offline.mjs",
     "start": "node scripts/serve-out.mjs 4320",
     "preview": "node scripts/serve-out.mjs 4320",
     "lint": "eslint",
+    "pretest": "npm run index",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "playwright test",
-    "check": "npm run lint && tsc --noEmit && npm test"
+    "check": "npm run index && npm run lint && tsc --noEmit && npm test"
   },
   "dependencies": {
     "@icon-park/react": "^1.4.2",

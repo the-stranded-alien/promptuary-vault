@@ -18,7 +18,7 @@ export function WhatsNew() {
   const show = useSyncExternalStore(() => () => {}, () => updated, () => false);
   const [closed, setClosed] = useState(false);
   useEffect(() => { if (readSmall(LAST_VERSION_KEY) !== APP_VERSION) writeSmall(LAST_VERSION_KEY, APP_VERSION); }, []);
-  if (!show || closed) return null;
+  if (!show || closed || ui.tour) return null; // the tour comes first, this returns after it
   const release = RELEASES[0];
   return (
     <aside className="v-whats-new" aria-labelledby="whats-new">

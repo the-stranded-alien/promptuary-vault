@@ -37,12 +37,12 @@ Each phase leaves the app working and is its own release. No accounts, no server
 - [x] Phase 7 (1.8.0, live 2026-12-23). The section keeps its old address, `/commands/`, so saved links and favourites still work
 - [x] Phase 8 (1.9.0, 2026-12-24). Cursor is now called Grok Build, and Antigravity replaced Gemini CLI, so the guides use those names
 - [x] Phase 9 (1.10.0, 2026-12-24). 10 bundles and 63 new entries, 171 in all
-- [ ] Phase 10
+- [x] Phase 10 (2.0.0, 2026-12-24). Tour, smaller pages, upgrade from a real 1.1.1 checked
 
 ## Where to pick up
 
-**Next: phase 10.** Finish and release 2.0.
+All ten phases are done.
 
 **Still to check:**
-- Folder sync with a real folder chosen in Chrome's own window. So far it's tested with a folder in memory and Chrome's private file system (planned for phase 10).
+- Folder sync with a real folder chosen in Chrome's own window. A script can't click Chrome's permission prompt, so a person has to try it once: Settings, Storage, Choose a folder. So far it's tested with a folder in memory and Chrome's private file system.
 - On 2027-01-15 OpenAI ends support for Intel Macs, and ChatGPT's combined Chat and Work is still rolling out. Read those guides again when it has.

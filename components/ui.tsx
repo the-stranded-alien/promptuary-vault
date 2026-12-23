@@ -59,9 +59,17 @@ export function Dialog({ open, onClose, title, note, bare, className, center, in
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     }
+    // A pressed button that is disabled or removed drops the focus on the page, outside the dialog
+    function onLost(e: KeyboardEvent) {
+      if (openDialogs.at(-1) !== node || document.activeElement !== document.body) return;
+      if (e.key === "Escape") onKey(e);
+      else if (e.key === "Tab") node?.focus(); // Tab then moves on from the dialog
+    }
     node?.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onLost, true);
     return () => {
       node?.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onLost, true);
       setOpenDialogs(openDialogs.filter((d) => d !== node));
       if (previous && document.contains(previous)) previous.focus();
     };

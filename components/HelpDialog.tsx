@@ -77,6 +77,7 @@ export function HelpDialog() {
         <Search size={16} />
         <input type="search" className="v-input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search help" aria-label="Search help" />
       </div>
+      {!query && <div className="v-help-tour"><span>New here? See the main parts in under a minute.</span><button type="button" className="v-btn v-btn-secondary v-btn-sm" onClick={() => { close(); ui.setTour(true); }}>Take the tour</button></div>}
       <div className="v-help-body" tabIndex={0} role="region" aria-label="Answers">
         <div>
           {topics.map((t) => (

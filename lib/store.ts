@@ -12,6 +12,8 @@ import { APP_VERSION } from "./releases";
 
 export const DATA_KEY = "ai-vault-data";
 export const PREFS_KEY = "ai-vault-prefs";
+/** Set once the tour was taken or turned down. */
+export const TOUR_KEY = "ai-vault-tour";
 export const DATA_VERSION = 1;
 /** The backup file's own number. 2 added the user's own entries. Every older one still opens. */
 export const BACKUP_VERSION = 2;

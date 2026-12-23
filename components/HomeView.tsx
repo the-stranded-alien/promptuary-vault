@@ -7,6 +7,7 @@ import { hrefOf } from "@/lib/mine";
 import { ownKey } from "@/lib/own";
 import { Browser, ItemList } from "./Browser";
 import { NewButton } from "./NewButton";
+import { TourOffer } from "./Tour";
 import { useVault, type Located } from "./VaultProvider";
 
 /** Hand-picked first stops for someone new to the vault. */
@@ -59,8 +60,10 @@ export function HomeView() {
           <h1 className="v-page-title">What do you want to do?</h1>
           <p className="v-page-lede">{total} prompts, skills and guides. Find one, fill in the blanks, copy it.</p>
         </div>
-        <span className="end v-narrow"><NewButton /></span>
+        <span className="end v-narrow" data-tour="new"><NewButton /></span>
       </div>
+
+      {!returning && <TourOffer />}
 
       <Browser label="Search the whole vault">
         {returning && (
@@ -78,12 +81,12 @@ export function HomeView() {
           <h2 className="v-h2">Start with a job</h2>
           <Link className="v-link" href="/bundles/">All bundles <ChevronRight size={12} /></Link>
         </div>
-        <ul className="v-filter-row v-jobs">
+        <ul className="v-filter-row v-jobs" data-tour="jobs">
           {index.bundles.map((b) => <li key={b.id}><Link className="v-chip" href={bundleHref(b.id)}><NamedIcon name={b.icon} size={14} /> {b.title}</Link></li>)}
         </ul>
 
         <h2 className="v-h2">Library</h2>
-        <div className="v-sections">
+        <div className="v-sections" data-tour="library">
           {index.sections.map((s) => (
             <Link key={s.id} href={`/${s.id}/`} className="v-section-tile">
               <span className="v-tile-icon sm"><NamedIcon name={s.icon} size={18} /></span>

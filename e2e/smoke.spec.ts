@@ -634,3 +634,47 @@ test("bundle: one answer fills every step, then copy all, add to Yours, undo, an
   await page.getByRole("menuitem", { name: "Claude Code" }).click();
   expect((await file).suggestedFilename()).toBe("ship-a-feature-claude-code.zip");
 });
+
+test("tour: offered on the first visit, works with the keyboard, stays away afterwards and starts again from Help", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  test.setTimeout(120_000); // ten stops, each checked by axe
+  const tour = page.getByRole("dialog", { name: /Find anything|Start with a job|Look around the library|Add your own|It stays with you/ });
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    if (width === 1280) await page.getByRole("button", { name: "Take the tour" }).click();
+    else {
+      await page.goto("/prompts/");
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: "Help" }).click();
+      await page.getByRole("button", { name: "Take the tour" }).click();
+      await page.waitForURL((u) => u.pathname === "/");
+    }
+    for (let n = 1; n <= 5; n++) {
+      await expect(tour).toContainText(`${n} of 5`);
+      expect(await axe(page), `stop ${n} at ${width}`).toEqual([]);
+      const box = (await tour.boundingBox())!;
+      expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= 700, `stop ${n} at ${width} is on the screen`).toBe(true);
+      await page.keyboard.press(n === 2 ? "ArrowRight" : "Enter");
+    }
+    await expect(tour).toHaveCount(0);
+  }
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Library" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Take the tour" })).toHaveCount(0);
+});
+
+test("dialog: Esc and Tab still work after the focused button goes away", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const settings = page.getByRole("dialog", { name: "Settings" });
+  const lose = () => page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(settings).toBeVisible();
+  await lose();
+  await page.keyboard.press("Tab");
+  expect(await settings.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  await lose();
+  await page.keyboard.press("Escape");
+  await expect(settings).toHaveCount(0);
+});

@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.10.0";
+export const APP_VERSION = "2.0.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,15 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "2.0.0",
+    date: "2026-12-24",
+    notes: [
+      "Your own AI toolbox: a library of 171 entries, your own beside it, ready-made bundles and a guide for each major tool.",
+      "A short tour of the main parts. Take it from Home or Help.",
+      "Pages are less than half the size, so AI Vault opens faster and its offline copy takes much less space.",
+    ],
+  },
   {
     version: "1.10.0",
     date: "2026-12-24",

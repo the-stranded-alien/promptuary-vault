@@ -16,6 +16,7 @@ import { Notices } from "./Notices";
 import { WhatsNew } from "./WhatsNew";
 import { Overlays } from "./Overlays";
 import { Sidebar } from "./Sidebar";
+import { Tour } from "./Tour";
 import { Kbd, Menu, isTyping, useModKey } from "./ui";
 import { useVault } from "./VaultProvider";
 
@@ -55,14 +56,14 @@ function Header() {
         <Lockup />
       </div>
       <div className="v-header-center">
-        <button type="button" className="v-search-trigger" onClick={() => ui.setPalette(true)} aria-haspopup="dialog">
+        <button type="button" className="v-search-trigger" data-tour="search" onClick={() => ui.setPalette(true)} aria-haspopup="dialog">
           <Search size={16} />
           <span className="label">Search prompts, skills, commands…</span>
           <Kbd>{mod}K</Kbd>
         </button>
       </div>
       <div className="v-header-end">
-        <span className="v-wide"><NewButton small /></span>
+        <span className="v-wide" data-tour="new"><NewButton small /></span>
         <button type="button" className="pr-icon-btn v-wide" aria-label={themeLabel} data-tooltip={themeLabel} data-tooltip-align="end"
           onClick={() => setPrefs({ theme: nextTheme })}>
           {resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
@@ -78,7 +79,7 @@ function Header() {
             <More size={18} />
           </Menu>
         </span>
-        <button type="button" className="pr-icon-btn" aria-label="Settings" data-tooltip="Settings" data-tooltip-align="end"
+        <button type="button" className="pr-icon-btn" data-tour="settings" aria-label="Settings" data-tooltip="Settings" data-tooltip-align="end"
           aria-haspopup="dialog" onClick={() => ui.setSettings("appearance")}>
           <Settings size={18} />
         </button>
@@ -144,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <HelpDialog />
       <Notices />
       <WhatsNew />
+      <Tour />
       <Overlays />
     </div>
   );

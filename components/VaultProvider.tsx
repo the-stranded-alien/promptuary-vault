@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { IconStyleContext } from "@/icons";
+import generated from "@/lib/index.generated.json";
 import type { RawFile } from "@/lib/files";
 import { mineSection } from "@/lib/mine";
 import { mergeOwn, ownKey, type OwnEntry } from "@/lib/own";
@@ -10,6 +11,9 @@ import { changeOwn, deleteEntry, ownStore, type OwnState } from "@/lib/ownDb";
 import { entriesOf, normalise, type SearchEntry } from "@/lib/search";
 import { dataStore, mergeData, migrate, prefsStore, pushRecent, type Prefs, type VaultData } from "@/lib/store";
 import type { CategoryMeta, ItemMeta, SectionMeta, VaultIndex } from "@/lib/types";
+
+/** The built-in library, made by scripts/index.mjs. */
+const index = generated as VaultIndex;
 
 export interface Located { item: ItemMeta; section: SectionMeta; category: CategoryMeta }
 
@@ -64,6 +68,7 @@ interface VaultContextValue {
     palette: boolean; setPalette: (open: boolean) => void;
     settings: SettingsTab | null; setSettings: (tab: SettingsTab | null) => void;
     help: boolean; setHelp: (open: boolean) => void;
+    tour: boolean; setTour: (on: boolean) => void;
     drawer: boolean; setDrawer: (open: boolean) => void;
   };
   toasts: Toast[];
@@ -91,7 +96,7 @@ function useSystemDark(): boolean {
   );
 }
 
-export function VaultProvider({ index, children }: { index: VaultIndex; children: ReactNode }) {
+export function VaultProvider({ children }: { children: ReactNode }) {
   const data = useSyncExternalStore(dataStore.subscribe, dataStore.get, dataStore.server);
   const prefs = useSyncExternalStore(prefsStore.subscribe, prefsStore.get, prefsStore.server);
   const own = useSyncExternalStore(ownStore.subscribe, ownStore.get, ownStore.server);
@@ -102,6 +107,7 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   const [palette, setPalette] = useState(false);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
   const [help, setHelp] = useState(false);
+  const [tour, setTour] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [pendingConfirm, setPendingConfirm] = useState<VaultContextValue["pendingConfirm"]>(null);
@@ -122,15 +128,15 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
 
   const mine = useMemo(() => mineSection(own.entries), [own.entries]);
   const ownText = useMemo(() => new Map(own.entries.map((e) => [ownKey(e.id), normalise(e.body)])), [own.entries]);
-  const entries = useMemo(() => entriesOf({ sections: [mine, ...index.sections] }), [index, mine]);
-  const total = useMemo(() => entriesOf(index).length, [index]);
+  const entries = useMemo(() => entriesOf({ sections: [mine, ...index.sections] }), [mine]);
+  const total = useMemo(() => entriesOf(index).length, []);
   const byKey = useMemo(() => {
     const map = new Map<string, Located>();
     for (const section of [mine, ...index.sections])
       for (const category of section.categories)
         for (const item of category.items) map.set(item.key, { item, section, category });
     return map;
-  }, [index, mine]);
+  }, [mine]);
 
   const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
   const toast = useCallback((t: ToastInput) => {
@@ -217,7 +223,7 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   const value: VaultContextValue = {
     index, mine, own, ownText, removeOwn, entries, byKey, total, data, prefs, resolvedTheme, setPrefs,
     isFavourite, toggleFavourite, setNote, setVars, markViewed, replaceData, toast, confirm,
-    ui: { importing, setImporting, palette, setPalette, settings, setSettings, help, setHelp, drawer, setDrawer },
+    ui: { importing, setImporting, palette, setPalette, settings, setSettings, help, setHelp, tour, setTour, drawer, setDrawer },
     toasts, dismissToast, pendingConfirm,
   };
 
