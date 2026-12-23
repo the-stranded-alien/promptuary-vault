@@ -328,6 +328,61 @@ test("text typed just before the page closes is not lost", async ({ page }) => {
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("ai-vault-draft-")))).toEqual([]);
 });
 
+test("import: paste, a skill folder in a ZIP, duplicates and Undo; export opens again somewhere else", async ({ page, browser }) => {
+  await page.goto("/mine/");
+  await page.waitForLoadState("networkidle");
+  const dialog = page.getByRole("dialog", { name: "Import" });
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await dialog.getByRole("textbox").fill("---\nname: tidy-up\ndescription: Use when files are messy\nallowed-tools: Read\n---\n\nTidy {{FOLDER}}.");
+  expect(await axe(page), "import").toEqual([]);
+  await dialog.getByRole("button", { name: "Continue" }).click();
+  await expect(dialog.getByLabel("Type of Tidy up")).toHaveValue("skill");
+  await dialog.getByRole("button", { name: "Add 1 entry" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tidy up" })).toBeVisible();
+  await page.locator("input[type=file][aria-label='Files to add to this skill']").setInputFiles({ name: "run.sh", mimeType: "text/x-sh", buffer: Buffer.from("echo hi") });
+  await page.getByRole("button", { name: /^run\.sh/ }).click();
+  await expect(page.getByRole("dialog", { name: "run.sh" })).toContainText("never runs scripts");
+  expect(await axe(page), "a skill's file").toEqual([]);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/mine/");
+  await page.getByRole("button", { name: "Export" }).click();
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("menuitem", { name: /^Everything/ }).click()]);
+  expect(zip.suggestedFilename()).toMatch(/^ai-vault-entries-\d{4}-\d\d-\d\d\.zip$/);
+  const buffer = readFileSync(await zip.path());
+  const pick = async (p: Page) => {
+    await p.locator("main").getByRole("button", { name: "New" }).or(p.locator("header").getByRole("button", { name: "New" })).first().click();
+    await p.getByRole("menuitem", { name: "Import…" }).click();
+    await p.locator("input[aria-label='Files to import']").setInputFiles({ name: "mine.zip", mimeType: "application/zip", buffer });
+  };
+  await pick(page);
+  await expect(dialog.getByText("You already have this one.")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /^Add/ })).toBeDisabled();
+
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/mine/");
+  await other.waitForLoadState("networkidle");
+  await pick(other);
+  await expect(other.getByText("Comes with a script.")).toBeVisible();
+  expect(await axe(other), "what was found").toEqual([]);
+  await other.getByRole("button", { name: "Add 1 entry" }).click();
+  await expect(other.getByRole("button", { name: /^run\.sh/ })).toBeVisible();
+  await other.getByRole("button", { name: "Undo" }).click();
+  await expect(other.getByText("This entry isn’t in this browser")).toBeVisible();
+  await other.context().close();
+});
+
+test("files dropped on the page open Import", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.items.add(new File(["Explain {{TOPIC}} simply."], "explain-simply.md", { type: "text/markdown" }));
+    document.body.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }));
+  });
+  await expect(page.getByRole("dialog", { name: "Import" }).getByRole("checkbox", { name: "Explain simply" })).toBeChecked();
+});
+
 /** Puts an entry of the user's own straight into the database: there's no editor yet. */
 const addOwn = (page: Page, title: string) => page.evaluate((title) => new Promise<void>((resolve, reject) => {
   const req = indexedDB.open("ai-vault");

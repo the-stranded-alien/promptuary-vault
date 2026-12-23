@@ -33,8 +33,9 @@ export function chatUrl(app: "claude" | "chatgpt", text: string): { url: string;
   return { url: base + q, truncated };
 }
 
-export function downloadText(filename: string, text: string, type = "text/markdown") {
-  const blob = new Blob([text], { type: `${type};charset=utf-8` });
+export const downloadText = (filename: string, text: string, type = "text/markdown") => downloadBlob(filename, new Blob([text], { type: `${type};charset=utf-8` }));
+
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

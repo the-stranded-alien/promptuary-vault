@@ -22,7 +22,7 @@ export function slug(title: string): string {
 export function toItem(e: OwnEntry): ItemMeta {
   return {
     key: ownKey(e.id), id: slug(e.title), sectionId: MINE, categoryId: e.kind, title: e.title, description: e.description, tags: e.tags,
-    collections: e.collections, file: `${slug(e.title)}.md`, kind: "markdown", vars: extractVars(e.body), words: e.body.split(/\s+/).filter(Boolean).length,
+    collections: e.collections, file: e.kind === "skill" ? "SKILL.md" : `${slug(e.title)}.md`, kind: "markdown", vars: extractVars(e.body), words: e.body.split(/\s+/).filter(Boolean).length,
   };
 }
 

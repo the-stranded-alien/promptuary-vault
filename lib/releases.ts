@@ -1,5 +1,5 @@
 /** Release notes shown in Settings → Versions. Newest first; at most 4 points each. */
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
 
 export interface Release {
   version: string;
@@ -8,6 +8,16 @@ export interface Release {
 }
 
 export const RELEASES: Release[] = [
+  {
+    version: "1.6.0",
+    date: "2026-12-23",
+    notes: [
+      "Import prompts, skills and commands: paste them, choose files, or drop a folder or a ZIP.",
+      "See what was found before it’s saved, with what you already have and any scripts pointed out.",
+      "Export one entry, a collection or everything as Markdown files.",
+      "Skills keep their other files. Open a skill of yours to see, add or remove them.",
+    ],
+  },
   {
     version: "1.5.0",
     date: "2026-12-23",

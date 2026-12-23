@@ -17,6 +17,11 @@ const TOPICS: { title: string; items: { q: string; a: string; open?: [string, Se
     { q: "Tags and collections", a: "Separate them with commas. A collection groups entries in Yours, for example by project or client." },
     { q: "Get an older version back", a: "Open your entry, then More ways to use this, then Version history. The last 30 versions are kept." },
   ] },
+  { title: "Import and export", items: [
+    { q: "Bring in what I already have", a: "Choose New, then Import. You can paste text, or choose Markdown files, a skill folder or a ZIP. Dropping them anywhere in AI Vault works too. You see what was found, and what you already have, before anything is saved." },
+    { q: "Is it safe to import a skill with scripts?", a: "AI Vault shows scripts and never runs them. Your AI tool can run them, so read them first and only use skills from people you trust." },
+    { q: "Take my entries out", a: "In Yours, choose Export for everything or one collection. You get a ZIP of Markdown files, with skills in folders your AI tool can use. For one entry, open its menu." },
+  ] },
   { title: "Using an entry", items: [
     { q: "Preview, source or both", a: "Choose Preview, Source or Split above an entry. Split shows both side by side, and needs a wide window." },
     { q: "Copy as a skill or a command", a: "Open More ways to use this, next to Copy. It makes a SKILL.md or a slash command for Claude Code, or a Markdown file." },

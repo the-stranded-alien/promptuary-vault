@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Contrast, Help, History, Moon, Plus, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon } from "@/icons";
+import { Contrast, Help, History, Moon, Plus, Search, Settings, Star, Storage, Sun, Zap, iconByName, type Icon, Upload } from "@/icons";
 import { KINDS, hrefOf, newHref } from "@/lib/mine";
 import { search } from "@/lib/search";
 import { Dialog, Kbd } from "./ui";
@@ -68,6 +68,7 @@ export function CommandPalette() {
 
     const actions: Option[] = [
       ...KINDS.map((k): Option => ({ id: `a:new-${k.id}`, group: "Actions", title: `New ${k.name.toLowerCase()}`, end: k.id === "prompt" ? "N" : undefined, icon: Plus, run: () => router.push(newHref(k.id)) })),
+      { id: "a:import", group: "Actions", title: "Import files, a skill or a ZIP", icon: Upload, run: () => ui.setImporting(true) },
       { id: "a:fav", group: "Actions", title: "Open favourites", icon: Star, run: go("/favourites/") },
       resolvedTheme === "dark"
         ? { id: "a:light", group: "Actions", title: "Switch to light theme", icon: Sun, run: () => setPrefs({ theme: "light" }) }

@@ -638,7 +638,9 @@ section:first-of-type > .v-group-title { margin-top: 0; }
 .v-ref-sources p { margin: 12px 0 0; }
 
 /* ── Your own entries ──────────────────────────────────────────────── */
-.v-page-head > .end { margin-left: auto; flex: none; }
+.v-page-head > .end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; }
+.v-page-head > .end.v-narrow { display: none; }
+@media (max-width: 759px) { .v-page-head > .end.v-narrow { display: flex; } }
 .v-save-state { font-size: 13px; color: var(--text-3); }
 .v-save-state[data-bad] { color: var(--danger); font-weight: 600; }
 .v-editor-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin-bottom: var(--space-4); }
@@ -676,8 +678,8 @@ section:first-of-type > .v-group-title { margin-top: 0; }
 .v-dialog.v-history { width: min(860px, calc(100vw - 32px)); }
 .v-history-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: min(520px, 66vh); }
 .v-history .v-related { overflow-y: auto; border-right: 1px solid var(--border); }
-.v-history .v-related button { display: flex; flex-direction: column; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none; text-align: left; }
-.v-history .v-related button:hover { background: var(--surface-2); }
+.v-related button { display: flex; flex-direction: column; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none; text-align: left; }
+.v-related button:hover { background: var(--surface-2); }
 .v-history .v-related button[aria-current] { background: var(--accent-soft); }
 .v-history .v-related button[aria-current] .t { color: var(--accent-ink); }
 .v-history-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -695,3 +697,33 @@ section:first-of-type > .v-group-title { margin-top: 0; }
 .v-prose ol { list-style: decimal; }
 .v-whats-new ul, .v-release ul { list-style: disc; }
 .contains-task-list { list-style: none; padding-left: 4px; }
+
+/* ── Import and export ─────────────────────────────────────────────── */
+.v-dialog.v-import { width: min(680px, calc(100vw - 32px)); }
+.v-import-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.v-dialog-body .v-import-pick { justify-content: flex-start; margin-bottom: var(--space-4); font-size: 13px; }
+.v-import .v-textarea { min-height: 160px; font-family: var(--font-mono); font-size: 13px; }
+.v-import-error { display: flex; align-items: center; gap: 8px; margin: var(--space-3) var(--space-5) 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warning-soft); color: var(--text-1); font-size: 13px; }
+.v-dialog-body .v-import-error { margin-inline: 0; }
+.v-import-error svg, .v-import-list .warn svg { flex: none; }
+.v-import-list { max-height: min(440px, 56vh); margin: 0; padding: 0; overflow-y: auto; list-style: none; border-bottom: 1px solid var(--border); }
+.v-import-list > li { display: flex; align-items: flex-start; gap: 12px; padding: 14px var(--space-5); border-bottom: 1px solid var(--border-light); }
+.v-import-list > li:last-child { border-bottom: 0; }
+.v-import-list > li[data-off] label { color: var(--text-3); }
+.v-import-list input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+.v-import-list .main { flex: 1; min-width: 0; }
+.v-import-list label { font-size: 14px; font-weight: 650; overflow-wrap: anywhere; cursor: pointer; }
+.v-import-list p { margin: 3px 0 0; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.v-import-list .d { color: var(--text-3); }
+.v-import-list .warn { display: flex; gap: 6px; align-items: flex-start; }
+.v-import-list select { padding: 4px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-xs); background: var(--surface); color: var(--text-1); font-size: 13px; }
+.v-import summary { width: fit-content; padding: 4px 0; font-size: 13px; color: var(--accent-ink); cursor: pointer; overflow-wrap: anywhere; }
+.v-import-list details details { margin-left: 12px; }
+.v-import pre { max-height: 260px; margin: 4px 0; padding: 12px; overflow: auto; border-radius: var(--radius-sm); background: var(--code-bg); color: var(--code-fg); font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.v-import pre.v-file { max-height: 56vh; margin: var(--space-4) var(--space-5); }
+.v-import-left { padding: 10px var(--space-5) 0; font-size: 13px; color: var(--text-3); }
+.v-import-left p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.v-import .v-dialog-foot { padding-top: var(--space-4); }
+.v-drop { position: fixed; inset: 12px; z-index: 90; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: var(--radius-lg); background: var(--accent-soft); backdrop-filter: blur(4px); pointer-events: none; }
+.v-drop p { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-lg); font-weight: 650; }
+@media (max-width: 479px) { .v-import-list > li { flex-wrap: wrap; } .v-import-list .kind { margin-left: 30px; } }

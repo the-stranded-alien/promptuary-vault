@@ -9,10 +9,12 @@ import {
 } from "@/icons";
 import { SITE_URL, chatUrl, copyText, downloadText, readingTime, toSkillMd, toSlashCommand } from "@/lib/formats";
 import { blankEntry, editHref, hrefOf, kindOf, kindOfSection } from "@/lib/mine";
+import { exportOne } from "@/lib/exportOwn";
 import { ownKey, type OwnEntry } from "@/lib/own";
 import { readFiles, saveEntry, saveFiles } from "@/lib/ownDb";
 import type { ReferenceData } from "@/lib/types";
 import { extractVars, fillVars, fillVarsForPreview, varLabel } from "@/lib/vars";
+import { FilesPanel } from "./FilesPanel";
 import { HistoryDialog } from "./HistoryDialog";
 import { FavouriteButton } from "./ItemCard";
 import { MarkdownPreview, ReferenceView, SourceView } from "./Renderers";
@@ -188,7 +190,8 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
     ...(own ? [{ label: "Duplicate", icon: Copy, onSelect: () => void makeCopy() }] : []),
     { divider: true },
     ...(own ? [] : [{ label: "Copy link", icon: LinkIcon, onSelect: () => copyAs(`${SITE_URL}/${itemKey}/`, "a link") }]),
-    { label: "Download as Markdown", icon: Download, hint: ".md", onSelect: () => downloadText(filename, filled) },
+    ...(own ? [{ label: own.kind === "skill" ? "Export this skill" : "Export this file", icon: Download, onSelect: () => void exportOne(own).then((name) => toast({ message: `Exported “${name}”.` }), () => toast({ tone: "error", message: "The export couldn’t be made. Try again." })) }] : []),
+    { label: own ? "Download the text only" : "Download as Markdown", icon: Download, hint: ".md", onSelect: () => downloadText(filename, filled) },
     ...(item.kind === "markdown" ? [
       { divider: true } as const,
       { heading: "Copy for Claude Code" } as const,
@@ -302,6 +305,7 @@ export function ItemView({ itemKey, markdown, reference, own }: Props) {
         <aside className="v-rail" aria-label="Tools for this entry">
           {varsPanel && <div className="v-wide-only">{varsPanel}</div>}
           <NotesPanel itemKey={itemKey} title={item.title} />
+          {own && <FilesPanel entry={own} />}
           <section className="v-panel" aria-labelledby="related-h">
             <div className="v-panel-head">
               <NamedIcon name={category.icon} size={16} />

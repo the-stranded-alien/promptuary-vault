@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { IconStyleContext } from "@/icons";
+import type { RawFile } from "@/lib/files";
 import { mineSection } from "@/lib/mine";
 import { mergeOwn, ownKey, type OwnEntry } from "@/lib/own";
 import { changeOwn, deleteEntry, ownStore, type OwnState } from "@/lib/ownDb";
@@ -58,6 +59,8 @@ interface VaultContextValue {
   toast: (t: ToastInput) => void;
   confirm: (c: ConfirmInput) => Promise<boolean>;
   ui: {
+    /** True opens Import empty; files that were dropped open it with them. */
+    importing: Promise<RawFile[]> | true | null; setImporting: (files: Promise<RawFile[]> | true | null) => void;
     palette: boolean; setPalette: (open: boolean) => void;
     settings: SettingsTab | null; setSettings: (tab: SettingsTab | null) => void;
     help: boolean; setHelp: (open: boolean) => void;
@@ -95,6 +98,7 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   const systemDark = useSystemDark();
   const resolvedTheme = prefs.theme === "system" ? (systemDark ? "dark" : "light") : prefs.theme;
 
+  const [importing, setImporting] = useState<Promise<RawFile[]> | true | null>(null);
   const [palette, setPalette] = useState(false);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
   const [help, setHelp] = useState(false);
@@ -213,7 +217,7 @@ export function VaultProvider({ index, children }: { index: VaultIndex; children
   const value: VaultContextValue = {
     index, mine, own, ownText, removeOwn, entries, byKey, total, data, prefs, resolvedTheme, setPrefs,
     isFavourite, toggleFavourite, setNote, setVars, markViewed, replaceData, toast, confirm,
-    ui: { palette, setPalette, settings, setSettings, help, setHelp, drawer, setDrawer },
+    ui: { importing, setImporting, palette, setPalette, settings, setSettings, help, setHelp, drawer, setDrawer },
     toasts, dismissToast, pendingConfirm,
   };
 

@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { Contrast, Help, Menu as MenuIcon, Moon, More, PanelLeft, Search, Settings, Sun, iconByName } from "@/icons";
+import { Contrast, Help, Menu as MenuIcon, Moon, More, PanelLeft, Search, Settings, Sun, Upload, iconByName } from "@/icons";
 import { KINDS, newHref } from "@/lib/mine";
 import { CommandPalette } from "./CommandPalette";
 import { SettingsDialog } from "./SettingsDialog";
 import { HelpDialog } from "./HelpDialog";
+import { DropToImport, ImportDialog } from "./ImportDialog";
 import { NewButton } from "./NewButton";
 import { Notices } from "./Notices";
 import { WhatsNew } from "./WhatsNew";
@@ -68,6 +69,7 @@ function Header() {
         <span className="v-narrow">
           <Menu label="More" items={[
             ...KINDS.map((k) => ({ label: `New ${k.name.toLowerCase()}`, icon: iconByName(k.icon), onSelect: () => router.push(newHref(k.id)) })),
+            { label: "Import…", icon: Upload, onSelect: () => ui.setImporting(true) },
             { divider: true },
             { label: themeLabel, icon: resolvedTheme === "dark" ? Sun : Moon, onSelect: () => setPrefs({ theme: nextTheme }) },
             { label: prefs.highContrast ? "Turn off high contrast" : "Turn on high contrast", icon: Contrast, onSelect: () => setPrefs({ highContrast: !prefs.highContrast }) },
@@ -135,6 +137,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <GlobalKeys />
       <CommandPalette />
       <SettingsDialog />
+      <ImportDialog />
+      <DropToImport />
       <HelpDialog />
       <Notices />
       <WhatsNew />

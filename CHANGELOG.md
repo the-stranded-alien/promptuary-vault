@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 (2026-12-23)
+
+- Import: pasted text, Markdown files, skill folders and ZIP files, also by dropping them. A preview shows duplicates and scripts before anything is saved. Undo takes an import back.
+- Export: one entry, a collection or everything, as Markdown files in a ZIP with a `vault.json` that keeps titles, tags and collections.
+- A skill's other files can be seen, added, downloaded and removed.
+
 ## 1.5.0 (2026-12-23)
 
 - Your own entries: an editor with live preview, blanks, tags, collections and front matter for skills and commands. It saves as you type.
